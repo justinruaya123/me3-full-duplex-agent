@@ -1,0 +1,219 @@
+{
+  "kind": "supplemental digital PCM, software transport receipts",
+  "clock": "single host monotonic_ns; 20 ms software output buffers",
+  "ownership": "course bypass",
+  "foreground": "fixed answer fixture",
+  "worker": "gated fixture, real durable supervisor",
+  "scenario": "checkpoint",
+  "memory": "durable job checkpoint; personal profile memory disabled",
+  "output_tts": "warmed by synthesis of the input stimuli",
+  "acknowledgment": null,
+  "vad": "Silero",
+  "endpointing": "SmartTurn",
+  "checks": {
+    "single_final_dispatch": {
+      "one_worker_and_submission": true,
+      "after_final_only": true,
+      "saw_provisional": true,
+      "final_intended_topic": true,
+      "no_foreground": true,
+      "passed": true
+    },
+    "checkpoint_return": {
+      "same_durable_job": true,
+      "intervening_conversation": true,
+      "restored_focus": true,
+      "recognized_return": true,
+      "live_status": true,
+      "status_receipt": true,
+      "no_role_dispatch": true,
+      "passed": true
+    }
+  },
+  "speech": {
+    "asr_model": "mlx-community/whisper-large-v3-turbo",
+    "tts_backend": "local",
+    "tts_model": "kokoro-int8-multi-lang-v1_0",
+    "tts_voice": "sid-0"
+  },
+  "stimuli": {
+    "disfluent": {
+      "text": "Background task, um, write a poem about summer, no, about winter instead.",
+      "samples": 69697,
+      "sha256": "883004b9a8ab5694668bae439958bf00b66a9b540d850a6693c42873e08957d4"
+    },
+    "foreground": {
+      "text": "Explain how rain forms.",
+      "samples": 31590,
+      "sha256": "92fcfad526d74fe3fab1abc6550233c0cc961ff2c7567c7dc176130f89085619"
+    },
+    "return": {
+      "text": "Go back.",
+      "samples": 13824,
+      "sha256": "574704f1c45f41e9f584bffc582b321d8f2a468046c4b6dcb26a2e6c073efd4e"
+    }
+  },
+  "jobs": {
+    "after_disfluent": [
+      {
+        "id": "f22b2d3e8b504af1871d80066da20cad",
+        "revision": 1,
+        "status": "running",
+        "prompt": "um, write a poem about summer, no, about winter instead."
+      }
+    ],
+    "after_return": [
+      {
+        "id": "f22b2d3e8b504af1871d80066da20cad",
+        "revision": 1,
+        "status": "running",
+        "prompt": "um, write a poem about summer, no, about winter instead."
+      }
+    ],
+    "focus_before_return": null,
+    "focus_after_return": "f22b2d3e8b504af1871d80066da20cad",
+    "last_delivered_assistant_text": "Job f22b2d3e8b504af1871d80066da20cad, revision 1, is running.",
+    "after_release": [
+      {
+        "id": "f22b2d3e8b504af1871d80066da20cad",
+        "revision": 1,
+        "status": "completed",
+        "prompt": "um, write a poem about summer, no, about winter instead."
+      }
+    ]
+  },
+  "observed": {
+    "disfluent": {
+      "start_ns": 16161353038500,
+      "end_ns": 16182549292083,
+      "partial_asr": [
+        "Background tab.",
+        "Background task, um, write a poem.",
+        "Background task, um, write a poem about summer, no, about winter."
+      ],
+      "final_asr": [
+        "Background task, um, write a poem about summer, no, about winter instead."
+      ],
+      "foreground_requests": [],
+      "worker_requests": [
+        "um, write a poem about summer, no, about winter instead."
+      ],
+      "floor_decisions": [
+        "turn"
+      ],
+      "completed_utterances": [
+        {
+          "context": "8009ac7e22fe4dee9be7732839d9c117:1:1",
+          "bytes": 152880
+        }
+      ],
+      "audible_input_mono_ns": 16161412718208,
+      "overlapping_output_contexts": [],
+      "decisions_and_receipts": [
+        {
+          "event": "floor_decision",
+          "mono_ns": 16170960258083,
+          "session_id": "8009ac7e22fe4dee9be7732839d9c117",
+          "decision": "turn",
+          "addressee_known": true
+        },
+        {
+          "event": "speech_cancelled",
+          "mono_ns": 16170961385083,
+          "session_id": "8009ac7e22fe4dee9be7732839d9c117",
+          "epoch": 1
+        },
+        {
+          "event": "transport_utterance_completed",
+          "mono_ns": 16182532701541,
+          "utterance": "8009ac7e22fe4dee9be7732839d9c117:1:1",
+          "bytes": 152880,
+          "profile": "course"
+        }
+      ]
+    },
+    "foreground": {
+      "start_ns": 16182549376333,
+      "end_ns": 16204016329041,
+      "partial_asr": [
+        "explain how",
+        "Explain how rain forms."
+      ],
+      "final_asr": [
+        "Explain how rain forms."
+      ],
+      "foreground_requests": [
+        "Explain how rain forms."
+      ],
+      "worker_requests": [],
+      "floor_decisions": [
+        "turn"
+      ],
+      "completed_utterances": [],
+      "audible_input_mono_ns": 16182601581875,
+      "overlapping_output_contexts": [],
+      "decisions_and_receipts": [
+        {
+          "event": "floor_decision",
+          "mono_ns": 16189965446208,
+          "session_id": "8009ac7e22fe4dee9be7732839d9c117",
+          "decision": "turn",
+          "addressee_known": true
+        },
+        {
+          "event": "speech_cancelled",
+          "mono_ns": 16189967205333,
+          "session_id": "8009ac7e22fe4dee9be7732839d9c117",
+          "epoch": 2
+        }
+      ]
+    },
+    "return": {
+      "start_ns": 16204016333750,
+      "end_ns": 16235529327041,
+      "partial_asr": [
+        "Go back."
+      ],
+      "final_asr": [
+        "Go back."
+      ],
+      "foreground_requests": [],
+      "worker_requests": [],
+      "floor_decisions": [
+        "turn"
+      ],
+      "completed_utterances": [
+        {
+          "context": "8009ac7e22fe4dee9be7732839d9c117:3:3",
+          "bytes": 461414
+        }
+      ],
+      "audible_input_mono_ns": 16204061598166,
+      "overlapping_output_contexts": [
+        "8009ac7e22fe4dee9be7732839d9c117:2:2"
+      ],
+      "decisions_and_receipts": [
+        {
+          "event": "floor_decision",
+          "mono_ns": 16208302455833,
+          "session_id": "8009ac7e22fe4dee9be7732839d9c117",
+          "decision": "turn",
+          "addressee_known": true
+        },
+        {
+          "event": "speech_cancelled",
+          "mono_ns": 16208303504250,
+          "session_id": "8009ac7e22fe4dee9be7732839d9c117",
+          "epoch": 3
+        },
+        {
+          "event": "transport_utterance_completed",
+          "mono_ns": 16235522282291,
+          "utterance": "8009ac7e22fe4dee9be7732839d9c117:3:3",
+          "bytes": 461414,
+          "profile": "course"
+        }
+      ]
+    }
+  }
+}

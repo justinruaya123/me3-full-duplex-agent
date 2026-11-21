@@ -183,10 +183,17 @@ class OwnedLauncher:
         # own the entire group instead of treating leader exit as cleanup.
         while time.monotonic() < deadline:
             self.process.poll()
-            if not self._signal_group(0):
-                break
+            try:
+                if not self._signal_group(0):
+                    break
+            except PermissionError:
+                # Darwin can return EPERM while a signalled child is exiting.
+                # Keep polling and reaping. A persistent denial still fails
+                # when the deadline requires an actual group signal.
+                pass
             time.sleep(0.01)
-        self._signal_group(signal.SIGKILL)
+        else:
+            self._signal_group(signal.SIGKILL)
         try:
             self.process.wait(timeout=timeout)
         except subprocess.TimeoutExpired as exc:

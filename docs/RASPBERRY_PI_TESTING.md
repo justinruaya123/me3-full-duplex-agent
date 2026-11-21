@@ -1,5 +1,7 @@
 # Planned Raspberry Pi testing
 
+For new setups, follow the [November 18 two-host deployment](DEPLOYMENT_2026-11-18.md). The earlier Mac profile below uses `ME3_TTS_BACKEND=server` for historical comparisons.
+
 **This procedure has not been executed or validated on a Raspberry Pi here.**
 The existing measurements are Mac measurements. Python package resolution,
 ARM64 wheels/builds, Pi audio devices, model access, latency and sustained
@@ -297,6 +299,7 @@ mkdir -p "$me3_project/.local/qualification"
 export FDBENCH_PROJECT="$me3_project"
 export FDBENCH_ENTRY="$me3_project/integrations/fdbench_entry.py"
 export FDBENCH_ASSISTANT_PYTHON="$me3_pi_python"
+export ME3_TTS_BACKEND=server  # Historical MLX Kokoro reproduction.
 export ME3_BENCHMARK_PROFILE=course
 
 me3_assistant_cmd=$(

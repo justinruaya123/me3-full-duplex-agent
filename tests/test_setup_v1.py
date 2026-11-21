@@ -14,6 +14,7 @@ class SetupTests(unittest.TestCase):
             os.environ,
             {
                 "ME3_PI_BIN": sys.executable,
+                "ME3_WORKER_PROVIDER": "catalog",
                 "ME3_WORKER_MODEL": "operator/exact-model",
             },
             clear=True,

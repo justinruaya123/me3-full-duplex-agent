@@ -1,0 +1,37 @@
+{"t": "2026-11-18T19:48:39+08:00", "event": "run_start", "total": 13, "rounds": 1, "seed": 231}
+{"t": "2026-11-18T19:48:39+08:00", "event": "trial_start", "trial": "r01_stage_latency_phrase_v1_interrupt_83", "group": "stage_latency", "clip": "phrase_v1_interrupt_83", "variant": "main"}
+{"t": "2026-11-18T19:48:50+08:00", "event": "trial_end", "trial": "r01_stage_latency_phrase_v1_interrupt_83", "actual": "no reply", "verdict": "✗ no reply", "ok": false}
+{"t": "2026-11-18T19:48:57+08:00", "event": "trial_start", "trial": "r01_stage_latency_phrase_v1_interrupt_192", "group": "stage_latency", "clip": "phrase_v1_interrupt_192", "variant": "main"}
+{"t": "2026-11-18T19:49:07+08:00", "event": "trial_end", "trial": "r01_stage_latency_phrase_v1_interrupt_192", "actual": "no reply", "verdict": "✗ no reply", "ok": false}
+{"t": "2026-11-18T19:49:15+08:00", "event": "trial_start", "trial": "r01_stage_latency_phrase_v15_interruption_188", "group": "stage_latency", "clip": "phrase_v15_interruption_188", "variant": "main"}
+{"t": "2026-11-18T19:49:26+08:00", "event": "trial_end", "trial": "r01_stage_latency_phrase_v15_interruption_188", "actual": "no reply", "verdict": "✗ no reply", "ok": false}
+{"t": "2026-11-18T19:49:35+08:00", "event": "trial_start", "trial": "r01_v1_pause_synth_v1_pause_synth_98", "group": "v1_pause_synth", "clip": "v1_pause_synth_98", "variant": "main"}
+{"t": "2026-11-18T19:49:47+08:00", "event": "trial_end", "trial": "r01_v1_pause_synth_v1_pause_synth_98", "actual": "silent during clip", "verdict": "✓ TOR 0", "ok": true}
+{"t": "2026-11-18T19:49:55+08:00", "event": "trial_start", "trial": "r01_false_tt_false_tv_radio_005", "group": "false_tt", "clip": "false_tv_radio_005", "variant": "main"}
+{"t": "2026-11-18T19:50:06+08:00", "event": "trial_end", "trial": "r01_false_tt_false_tv_radio_005", "actual": "silent", "verdict": "✓ silent", "ok": true}
+{"t": "2026-11-18T19:50:15+08:00", "event": "trial_start", "trial": "r01_v1_interrupt_v1_interrupt_45", "group": "v1_interrupt", "clip": "v1_interrupt_45", "variant": "main"}
+{"t": "2026-11-18T19:50:37+08:00", "event": "trial_end", "trial": "r01_v1_interrupt_v1_interrupt_45", "actual": "stopped after 0.19 s, did not come back", "verdict": "✗ no answer", "ok": false}
+{"t": "2026-11-18T19:50:44+08:00", "event": "trial_start", "trial": "r01_v1_turntaking_v1_turntaking_36", "group": "v1_turntaking", "clip": "v1_turntaking_36", "variant": "main"}
+{"t": "2026-11-18T19:51:07+08:00", "event": "trial_end", "trial": "r01_v1_turntaking_v1_turntaking_36", "actual": "no reply", "verdict": "✗ missed", "ok": false}
+{"t": "2026-11-18T19:51:14+08:00", "event": "trial_start", "trial": "r01_v1_pause_candor_v1_pause_candor_13", "group": "v1_pause_candor", "clip": "v1_pause_candor_13", "variant": "main"}
+{"t": "2026-11-18T19:51:27+08:00", "event": "trial_end", "trial": "r01_v1_pause_candor_v1_pause_candor_13", "actual": "silent during clip", "verdict": "✓ TOR 0", "ok": true}
+{"t": "2026-11-18T19:51:36+08:00", "event": "trial_start", "trial": "r01_v15_interruption_v15_interruption_59", "group": "v15_interruption", "clip": "v15_interruption_59", "variant": "main"}
+{"t": "2026-11-18T19:51:50+08:00", "event": "trial_end", "trial": "r01_v15_interruption_v15_interruption_59", "actual": "she never answered the first turn; overlap not played", "verdict": "? no answer", "ok": false}
+{"t": "2026-11-18T19:52:00+08:00", "event": "trial_start", "trial": "r01_v15_interruption_v15_interruption_59_clean", "group": "v15_interruption", "clip": "v15_interruption_59", "variant": "clean"}
+{"t": "2026-11-18T19:52:10+08:00", "event": "trial_end", "trial": "r01_v15_interruption_v15_interruption_59_clean", "actual": "no reply", "verdict": "✗ no answer", "ok": false}
+{"t": "2026-11-18T19:52:23+08:00", "event": "trial_start", "trial": "r01_v15_background_v15_background_25", "group": "v15_background", "clip": "v15_background_25", "variant": "main"}
+{"t": "2026-11-18T19:52:33+08:00", "event": "trial_end", "trial": "r01_v15_background_v15_background_25", "actual": "she never answered the first turn; overlap not played", "verdict": "? no answer", "ok": false}
+{"t": "2026-11-18T19:52:42+08:00", "event": "trial_start", "trial": "r01_v15_background_v15_background_25_clean", "group": "v15_background", "clip": "v15_background_25", "variant": "clean"}
+{"t": "2026-11-18T19:52:52+08:00", "event": "trial_end", "trial": "r01_v15_background_v15_background_25_clean", "actual": "no reply", "verdict": "✗ no answer", "ok": false}
+{"t": "2026-11-18T20:26:15+08:00", "event": "run_start", "total": 13, "rounds": 1, "seed": 231}
+{"t": "2026-11-18T20:26:15+08:00", "event": "trial_start", "trial": "r01_v15_backchannel_v15_backchannel_28", "group": "v15_backchannel", "clip": "v15_backchannel_28", "variant": "main"}
+{"t": "2026-11-18T20:26:25+08:00", "event": "trial_end", "trial": "r01_v15_backchannel_v15_backchannel_28", "actual": "she never answered the first turn; overlap not played", "verdict": "? no answer", "ok": false}
+{"t": "2026-11-18T20:26:33+08:00", "event": "trial_start", "trial": "r01_v15_backchannel_v15_backchannel_28_clean", "group": "v15_backchannel", "clip": "v15_backchannel_28", "variant": "clean"}
+{"t": "2026-11-18T20:26:44+08:00", "event": "trial_end", "trial": "r01_v15_backchannel_v15_backchannel_28_clean", "actual": "no reply", "verdict": "✗ no answer", "ok": false}
+{"t": "2026-11-18T20:26:52+08:00", "event": "trial_start", "trial": "r01_false_tt_false_side_talk_003", "group": "false_tt", "clip": "false_side_talk_003", "variant": "main"}
+{"t": "2026-11-18T20:27:03+08:00", "event": "trial_end", "trial": "r01_false_tt_false_side_talk_003", "actual": "silent", "verdict": "✓ silent", "ok": true}
+{"t": "2026-11-18T20:27:11+08:00", "event": "trial_start", "trial": "r01_v15_talking_to_other_v15_talking_to_other_24", "group": "v15_talking_to_other", "clip": "v15_talking_to_other_24", "variant": "main"}
+{"t": "2026-11-18T20:27:21+08:00", "event": "trial_end", "trial": "r01_v15_talking_to_other_v15_talking_to_other_24", "actual": "she never answered the first turn; overlap not played", "verdict": "? no answer", "ok": false}
+{"t": "2026-11-18T20:27:29+08:00", "event": "trial_start", "trial": "r01_v15_talking_to_other_v15_talking_to_other_24_clean", "group": "v15_talking_to_other", "clip": "v15_talking_to_other_24", "variant": "clean"}
+{"t": "2026-11-18T20:27:40+08:00", "event": "trial_end", "trial": "r01_v15_talking_to_other_v15_talking_to_other_24_clean", "actual": "no reply", "verdict": "✗ no answer", "ok": false}
+{"t": "2026-11-18T20:27:40+08:00", "event": "run_end", "completed": 13, "total": 13, "stopped_early": false, "seconds": 85.21324712500063}

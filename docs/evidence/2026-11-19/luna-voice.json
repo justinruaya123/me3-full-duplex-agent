@@ -1,0 +1,84 @@
+{
+  "input": "Synthesized speech injected into Chromium microphone on the Mac",
+  "foreground": "openai-codex/gpt-6-luna",
+  "worker": "openai-codex/gpt-6.1-sol",
+  "tts": "local Kokoro",
+  "reasoning_effort": "none",
+  "reasoning_verification": "Separate four-request probe observed the outgoing model and effort in a Pi before_provider_request hook.",
+  "browser_events": [
+    {
+      "host_elapsed_ms": 26592,
+      "event": "asr.final",
+      "text": "What is half of 80? Sir in one short sentence.",
+      "group": "f381b107c40c4e938d2908b3c6f5242f-1"
+    },
+    {
+      "host_elapsed_ms": 27722,
+      "event": "llm_request",
+      "text": "",
+      "group": "f381b107c40c4e938d2908b3c6f5242f-1"
+    },
+    {
+      "host_elapsed_ms": 29092,
+      "event": "llm_first_token",
+      "text": "",
+      "group": "f381b107c40c4e938d2908b3c6f5242f-1"
+    },
+    {
+      "host_elapsed_ms": 29286,
+      "event": "tts.text",
+      "text": "Half of 80 is 40.",
+      "group": "f381b107c40c4e938d2908b3c6f5242f-1"
+    },
+    {
+      "host_elapsed_ms": 34884,
+      "event": "playback.ended",
+      "text": "",
+      "group": "f381b107c40c4e938d2908b3c6f5242f-1"
+    },
+    {
+      "host_elapsed_ms": 41560,
+      "event": "asr.final",
+      "text": "Please draft a one-sentence invitation for our cycling club picnic.",
+      "group": "f381b107c40c4e938d2908b3c6f5242f-2"
+    },
+    {
+      "host_elapsed_ms": 41607,
+      "event": "llm_request",
+      "text": "",
+      "group": "f381b107c40c4e938d2908b3c6f5242f-2"
+    },
+    {
+      "host_elapsed_ms": 43299,
+      "event": "llm_first_token",
+      "text": "",
+      "group": "f381b107c40c4e938d2908b3c6f5242f-2"
+    },
+    {
+      "host_elapsed_ms": 43400,
+      "event": "tts.text",
+      "text": "I queued the task. We can keep talking.",
+      "group": "f381b107c40c4e938d2908b3c6f5242f-2"
+    },
+    {
+      "host_elapsed_ms": 47168,
+      "event": "job_completed",
+      "text": "",
+      "group": "e640b83cfd924c52ab44d693feaf2015"
+    },
+    {
+      "host_elapsed_ms": 47232,
+      "event": "tts.text",
+      "text": "Join us for our cycling club picnic—a fun day of good food, great company, and a shared love of riding!",
+      "group": "22d5970e-9948-4c0c-a0f4-06e01c8ee7a2"
+    },
+    {
+      "host_elapsed_ms": 60915,
+      "event": "playback.ended",
+      "text": "",
+      "group": "22d5970e-9948-4c0c-a0f4-06e01c8ee7a2"
+    }
+  ],
+  "worker_report": "Confirmed playback of the saved one-sentence invitation",
+  "live_brave_retrieval": false
+}

@@ -1,0 +1,31 @@
+{
+  "kind": "two synthesis requests; software PCM; playback devices closed",
+  "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "backend": "local",
+  "model": "kokoro-int8-multi-lang-v1_0",
+  "voice": "sid-0",
+  "rows": [
+    {
+      "state": "cold_client",
+      "first_pcm_seconds": 5.54602262499975,
+      "pcm_bytes": 101000,
+      "audio_seconds": 2.1041666666666665,
+      "seconds": 5.546139624999796,
+      "rtf": 2.6357891287127746,
+      "sha256": "a609707a07bbb0de0b234c805d3dbdad1910432f874cfcc1c39d9abf964a2eb0"
+    },
+    {
+      "state": "warm_client",
+      "first_pcm_seconds": 3.246494375000111,
+      "pcm_bytes": 101048,
+      "audio_seconds": 2.105166666666667,
+      "seconds": 3.246607749999839,
+      "rtf": 1.542209365845858,
+      "sha256": "803ac49ade2ceafbdf461a5323fc7b130576035f8af258b49668579a6c7c44c0"
+    }
+  ],
+  "child_peak_rss_bytes": 438140928,
+  "child_cpu_seconds": 8.321976,
+  "synthetic_asr": null
+}

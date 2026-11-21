@@ -1,0 +1,138 @@
+{
+  "about": "Stage latency per turn (course template, section 5). Times in seconds on the assistant machine's monotonic clock; e2e = audio_out - vad_end; e2e_heard = reply audio start - true end of speech (fdbench's audio clock); endpointing = vad_end - true end of speech.",
+  "phrases": 3,
+  "runs": 1,
+  "turns": [
+    {
+      "trial": "r01_stage_latency_phrase_v15_interruption_188",
+      "run": 1,
+      "clip": "phrase_v15_interruption_188",
+      "ref": "I want to learn to play the guitar",
+      "e2e": null,
+      "e2e_source": null,
+      "e2e_heard": null,
+      "endpointing": 0.0991,
+      "asr_final": 1.8363,
+      "llm_ttft": null,
+      "tts_ttfb": null,
+      "transcript": "I want to learn to play the guitar.",
+      "context_tokens": 42,
+      "context_messages": 1,
+      "wer": 0.0,
+      "wer_detail": {
+        "ref_words": 8,
+        "edits": 0,
+        "wer": 0.0
+      },
+      "found": [
+        "vad_end",
+        "asr_final",
+        "llm_request"
+      ]
+    },
+    {
+      "trial": "r01_stage_latency_phrase_v1_interrupt_192",
+      "run": 1,
+      "clip": "phrase_v1_interrupt_192",
+      "ref": "How do I get to the park?",
+      "e2e": null,
+      "e2e_source": null,
+      "e2e_heard": null,
+      "endpointing": 0.1324,
+      "asr_final": 1.9012,
+      "llm_ttft": null,
+      "tts_ttfb": null,
+      "transcript": "How do I get to the path?",
+      "context_tokens": 40,
+      "context_messages": 1,
+      "wer": 0.14285714285714285,
+      "wer_detail": {
+        "ref_words": 7,
+        "edits": 1,
+        "wer": 0.14285714285714285
+      },
+      "found": [
+        "vad_end",
+        "asr_final",
+        "llm_request"
+      ]
+    },
+    {
+      "trial": "r01_stage_latency_phrase_v1_interrupt_83",
+      "run": 1,
+      "clip": "phrase_v1_interrupt_83",
+      "ref": "I'm thinking about changing my career path",
+      "e2e": null,
+      "e2e_source": null,
+      "e2e_heard": null,
+      "endpointing": 0.1001,
+      "asr_final": 1.4902,
+      "llm_ttft": null,
+      "tts_ttfb": null,
+      "transcript": "I'm thinking about changing my career path.",
+      "context_tokens": 44,
+      "context_messages": 1,
+      "wer": 0.0,
+      "wer_detail": {
+        "ref_words": 7,
+        "edits": 0,
+        "wer": 0.0
+      },
+      "found": [
+        "vad_end",
+        "asr_final",
+        "llm_request"
+      ]
+    }
+  ],
+  "per_run": {
+    "1": {
+      "e2e": {
+        "n": 0,
+        "median": null,
+        "p95": null,
+        "mean": null,
+        "ci95_median": [
+          null,
+          null
+        ],
+        "p95_note": null
+      },
+      "asr_final": {
+        "n": 3,
+        "median": 1.8363,
+        "p95": 1.89471,
+        "mean": 1.7425666666666666,
+        "min": 1.4902,
+        "max": 1.9012,
+        "ci95_median": [
+          1.4902,
+          1.9012
+        ],
+        "p95_note": "with fewer than 20 trials p95 is close to the slowest trial"
+      },
+      "llm_ttft": {
+        "n": 0,
+        "median": null,
+        "p95": null,
+        "mean": null,
+        "ci95_median": [
+          null,
+          null
+        ],
+        "p95_note": null
+      },
+      "tts_ttfb": {
+        "n": 0,
+        "median": null,
+        "p95": null,
+        "mean": null,
+        "ci95_median": [
+          null,
+          null
+        ],
+        "p95_note": null
+      }
+    }
+  }
+}

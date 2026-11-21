@@ -1,5 +1,6 @@
-> Current authority: the [November 4 specification](ME3_SPEC_2026-11-04.md)
-> selects Pi.dev by default and separates foreground inference. The implementation
+> The [November 18 deployment profile](DEPLOYMENT_2026-11-18.md) keeps Whisper on
+> the speech server and defaults to client Kokoro. The [November 4 specification](ME3_SPEC_2026-11-04.md)
+> selected Pi.dev and separated foreground inference. [D1 and R5](ARCHITECTURE_REVIEW.md) show the independently configurable conversation and worker routes. The implementation
 > and current limitations are described in [SETUP](SETUP.md) and
 > [DUPLEX_STATUS](DUPLEX_STATUS.md). The November 2 design below is historical.
 

@@ -1,5 +1,39 @@
 # Reproducible setup and qualification
 
+For new setups, follow the [November 18 two-host deployment](DEPLOYMENT_2026-11-18.md). The earlier Mac profile below uses `ME3_TTS_BACKEND=server` for historical comparisons.
+
+## Main Pi tools
+
+Launch the main terminal with `./scripts/me3.sh agent`. To keep the microphone closed, add `--me3-voice-mode off`.
+
+| Tool | Setup | Try it |
+| --- | --- | --- |
+| Brave Answers | Run `python3 start.py --brave-key` in a private terminal, and enter the credential for each plan you use. Restart Pi. Answers uses `BRAVE_ANSWERS_API_KEY` if supplied, otherwise `BRAVE_SEARCH_API_KEY`. | “Why do leaves change color?” requests a short, cited answer. |
+| Brave Web Search | Uses `BRAVE_SEARCH_API_KEY` for the Search plan. | “What is the latest news about offshore wind?” or “Research offshore wind in the Philippines.” The terminal shows source links. |
+| GitHub | Mac setup installs Git and GitHub CLI. Use `gh auth login` with the account that owns the action. The bundled `me3-github` skill describes the tool. Git needs a configured commit name and email. | “Clone OWNER/REPO.” “Commit index.html to OWNER/REPO with message Add homepage.” “Push OWNER/REPO.” “Publish GitHub Pages for OWNER/REPO from main at /.” |
+| OpenIntelligentUI prototype | Mac setup installs the pinned streaming renderer. On an existing checkout run `./scripts/setup-openintelligentui.sh` with Node 22.19+ and npm. Uses the foreground Pi model. | “Prototype a tide dashboard with a range slider.” Open the loopback URL while Pi is writing. The finished HTML appears in `/me3 files`. |
+
+A normal public question selects Brave automatically. Private workspace questions and contextual follow-ups stay in the conversation. News and research use Web Search with matching sources. Answers uses Brave’s generated text covered by citations, or excerpts if only those are available. A provider failure is reported to the operator.
+
+GitHub checkouts live inside the current chat’s private work folder. Each operation shows its target and effect for confirmation in the terminal. Commit selects named session files. Push uploads the approved branch revision. Pages configures GitHub’s publishing source, and GitHub handles the subsequent deployment. A voice request uses a committed operator turn and the same terminal confirmation. The terminal reports tool results, and the voice controller can announce completion while the request is current.
+
+The prototype preview renders partial HTML and CSS using the pinned OpenIntelligentUI renderer. Native controls such as sliders and disclosures work locally. The preview closes on chat shutdown, replacement by another prototype, or after 15 minutes. Saved HTML persists in the chat folder.
+
+## One-command Mac setup
+
+Run `python3 start.py` in the checkout. It checks the Mac prerequisites, installs the project’s Python environment and pinned Pi.dev CLI when needed, installs Chromium, and verifies or downloads the pinned local Kokoro bundle. The installer uses Homebrew for missing Git, GitHub CLI, Python 3.13, Node/npm, pkg-config or PortAudio. A Mac that already provides these prerequisites can run without Homebrew.
+
+The hidden credential prompts cover Whisper, optional server Kokoro, OpenRouter, Brave, direct conversation and worker endpoints, and the speaker verifier. Enter keeps an existing value, including a reference to an environment variable. It also skips a key you do not use. Entered replacements are saved to the private client `.env` (or `ME3_ENV_FILE`). Pi account login is available through `/login` in the terminal. The selected speech and model services still require their own credentials when used.
+
+| Command | Result |
+| --- | --- |
+| `python3 start.py` | Set up the client and open the configured Pi terminal. |
+| `python3 start.py --setup-only` | Run the hidden key wizard and install the client, then exit with the microphone closed. |
+| `python3 scripts/setup.py` | Run the same key wizard on its own. Enter keeps a saved value or skips an unused key. |
+| `python3 start.py --demo` | Open Pi with trusted-room voice, using the configured Whisper endpoint. |
+| `python3 start.py --no-prompt --setup-only` | Install or verify dependencies and assets, skip every key prompt, then exit. |
+| `python3 start.py --speech-server --setup-only` | Also install the Apple Silicon MLX service. A supplied shared speech token configures client and server together. Run `./scripts/me3.sh speech` in the server terminal. |
+
 ## Environment
 
 Validated development setup: macOS arm64, Python 3.13.6, Node 24.13.0,
@@ -20,10 +54,99 @@ install its lock with `python -m pip install -r LOCK`, then `pip install -e .`.
 
 ## Operator settings
 
-Edit the ignored `.env`, then use `scripts/me3.sh` to load it. No key values are
+Edit the client’s private `.env` and the speech host’s private `.env.speech-server`. The launcher selects the speech file for the `speech` command and the client file for other commands. Older installations with just `.env` can still start their speech service. On the first speech-server setup, existing speech credentials migrate from `.env` into this mode-0600 file. Subsequent setup runs preserve operator edits. Use `ME3_ENV_FILE=/path/to/profile` to select a specific configuration. The launcher rejects a missing explicit profile. No key values are
 printed by `doctor`. A missing provider produces an explicit error, never mock
 inference. The default `doctor` reports configuration only; `--pi-rpc` checks
-local Pi protocol/model selection; `--inference` explicitly invokes models.
+local Pi protocol/model selection for a Pi worker; `--inference` explicitly invokes both selected models.
+
+For a shared Mac running client Kokoro, start the speech host with `ME3_SPEECH_PREWARM=0 ./scripts/me3.sh speech` and the usual host and port arguments. This defers model loading until the first request. The default startup exercises both speech models before listening.
+
+### Native Pi.dev terminal
+
+Run `./scripts/me3.sh agent` from this checkout. The default invocation and `pi` and `course` aliases start the same terminal extension. The old `web` command is retired. Set `ME3_FOREGROUND_PROFILE=pi-fast`, a signed-in Pi catalog provider and an exact model ID. The Mac uses `openai-codex/gpt-6-luna` with explicit reasoning effort none. Worker settings remain independent.
+
+Interactive Pi opens full-duplex voice on startup. The normal profile uses wake and owner verification. The Mac demo launcher explicitly selects trusted-room voice. Set `ME3_PI_VOICE_MODE=off` for a keyboard-first terminal, or set `verified` or `demo` to choose the interactive startup profile. The flag `--me3-voice-mode` overrides this setting. RPC requires an explicit flag for automatic microphone attachment. Print and JSON runs leave audio closed. It communicates over private process pipes. The allowlisted `me3_route` tool receives the original committed operator prompt for delegation or authorized public lookup. Configure `BRAVE_SEARCH_API_KEY` for live lookup. The local terminal owner can also invoke existing controller commands directly, for example `/me3 /revise JOB_ID new requirements` and `/me3 /memory`.
+
+`ME3_PI_STATE` selects the terminal's durable state directory and defaults to `ME3_STATE_DIR`. `ME3_PI_OWNER` selects the trusted terminal owner (default `local-operator`). For a clean conversation store, use `ME3_PI_STATE=.local/conversation`. Each store has its own jobs, artifacts and memory. One terminal owns a state directory at a time. Switching Pi chats closes the old audio session and reattaches the previously enabled voice profile. A manual pause carries across the switch. Quitting the owning terminal shuts down its runtime and marks unfinished jobs interrupted.
+
+The host binds each Pi chat ID and terminal owner to a private directory at `<ME3_PI_STATE>/workfolders/<id>`. Use `/me3 folder` to see its path. `/new` and forks start with an empty folder. Reloading or resuming the same Pi chat reopens its files. Pausing the microphone leaves the folder accessible to typed turns. Worker revisions stay in the supervisor's job store.
+
+| In the main Pi terminal | Result |
+| --- | --- |
+| `/me3 files` or say “What are my files here?” | Lists visible regular files in this chat. |
+| `/me3 save plan.txt = Meet at noon` or say “Save plan dot txt as meet at noon” | Creates a new text file and reports the result. Existing filenames require a new name. |
+| Type “Create packing.md with a three-item packing list” | Pi can write a generated draft to that explicitly named file. |
+| `/me3 read plan.txt` or say “Read plan dot txt” | Returns the file's text. An owner can also ask a question about a named file. |
+
+The host accepts up to 64 visible regular files in a flat folder and reads or creates UTF-8 text up to 16 KiB per file. File contents requested for inference can reach the configured provider. Hidden files, links, directories and special devices are outside the file tool. Folder access in verified voice requires enrollment as the terminal owner.
+
+For local audio install the Pipecat local transport and the MCP and Kokoro dependencies. Keep Whisper on the configured authenticated speech server. `/me3 voice` requires the normal local verifier, wake phrase and enrollment. Choose `/me3 voice demo` explicitly to trust the local microphone as the terminal owner. Voice connects ASR, TTS and task MCP over a private Unix socket. No browser is required.
+
+The voice widget keeps the latest six turns or speech clauses in memory. Below the Pi input, **Mic** shows the peak level of captured audio in dBFS, updated at most eight times per second. The full-duplex status requires output transport startup and a microphone frame from the same attachment. After three seconds without frames, the status reports a capture stall. Fresh frames restore the listening status. A silent frame shows an empty bar and −∞ dBFS. **Hearing** shows the latest accepted Whisper partial and updates in place. On commit the partial clears and the transcript appears above as **You**. ME3 displays the exact text submitted for synthesis, marks the first PCM received by the output transport, and labels the clause complete, interrupted or failed. The script can publish companion details, such as search sources, in the same view. Mic mute and session end clear the widget. The widget never submits a prompt. Delegated drafts have their own worker widget.
+
+For a headset demo, double-click [ME3 Voice Demo.command](../scripts/ME3%20Voice%20Demo.command), wait for **Full duplex · listening**, and ask “Why does a rainbow have different colors?” While the answer is playing, ask “Actually, what is two plus three?” Watch the old clause change to interrupted and the new question replace its rolling hypothesis. Enter `/me3 duplex` in Pi to release the microphone and speaker. Enter the same command again to resume. **F6** is the keyboard shortcut. On Mac keyboards configured for media keys, use Fn + F6. If you already have a host from an older checkout, finish its active jobs and quit that Pi process before opening the updated terminal.
+
+### Choose the two LLM roles
+
+Choose a foreground row and a worker row independently. The example environment
+selects Pi.dev Luna for conversation and a separately configured Pi.dev worker. Each model
+ID is the exact value served by its endpoint, including any slashes.
+
+| Foreground conversation | Settings in the client environment |
+| --- | --- |
+| Direct Qwen | `ME3_FOREGROUND_PROFILE=qwen`, `ME3_FOREGROUND_BASE_URL`, `ME3_FOREGROUND_MODEL`, optional `ME3_FOREGROUND_API_KEY`. Disables thinking with the Qwen chat-template option. |
+| Generic OpenAI-compatible endpoint, including a local Mac benchmark model | `ME3_FOREGROUND_PROFILE=compatible`, the same URL, model and optional key. Requires streaming chat completions with final text, an exact model ID on each data record and the SSE completion marker. Configure the server to emit final answer text. |
+| OpenRouter Flash-Lite | `ME3_FOREGROUND_PROFILE=openrouter`, `ME3_FOREGROUND_BASE_URL=https://openrouter.ai/api/v1`, `ME3_FOREGROUND_MODEL=google/gemini-2.5-flash-lite`, `ME3_FOREGROUND_PROVIDER=google-ai-studio`, `OPENROUTER_API_KEY`. |
+| Local Pi.dev with a reasoning-capable model | `ME3_FOREGROUND_PROFILE=pi-chat`, `ME3_FOREGROUND_PROVIDER` and `ME3_FOREGROUND_MODEL`. Selects the lowest supported reasoning level and speaks only the visible answer. |
+| Local Pi.dev conversation (reasoning off) | `ME3_FOREGROUND_PROFILE=pi-fast`, `ME3_FOREGROUND_PROVIDER` and `ME3_FOREGROUND_MODEL` from the signed-in Pi catalog. See the Pi-only example below. |
+
+| Delegated worker inference | Settings in the client environment |
+| --- | --- |
+| Direct Qwen or generic OpenAI-compatible endpoint | `ME3_HARNESS=direct`, `ME3_WORKER_PROVIDER=qwen` or `compatible`, `ME3_WORKER_BASE_URL`, `ME3_WORKER_MODEL`, optional `ME3_WORKER_API_KEY`. |
+| OpenRouter GPT-OSS via Cerebras | `ME3_HARNESS=pi` (default) or `direct`, `ME3_WORKER_PROVIDER=openrouter`, `ME3_WORKER_MODEL=openai/gpt-oss-120b`, `OPENROUTER_API_KEY`. Leave `ME3_WORKER_BASE_URL` empty. Both adapters request medium reasoning and require Cerebras to serve the response. |
+| Local Pi.dev with a different catalog provider | `ME3_HARNESS=pi`, `ME3_WORKER_PROVIDER`, `ME3_WORKER_MODEL` and a Pi login or an explicitly forwarded provider key in `ME3_WORKER_API_KEY_ENV`. |
+
+**Other OpenRouter model and provider pairs** use the same `openrouter`
+profiles. Set the foreground model ID, its routing slug in
+`ME3_FOREGROUND_PROVIDER`, and its exact returned display name in
+`ME3_FOREGROUND_PROVIDER_NAME`. For either worker harness, set its model ID,
+the slug in `ME3_WORKER_ROUTING_PROVIDER`, and the returned display name in
+`ME3_WORKER_ROUTING_PROVIDER_NAME`. Quote display names containing spaces in
+the shell environment. The default pairs have built-in serving identities.
+Changing a model or routing slug requires a complete explicit pair. The gateway
+must support the requested profile parameters. Foreground requires disabled
+reasoning and action proposals, while the worker requires medium reasoning.
+The Pi worker also requires the exact model in its installed catalog.
+`doctor --inference` checks the selected roles against the serving responses.
+
+Set `ME3_FOREGROUND_STOP` when a compatible foreground server needs a literal stop string.
+
+For **Qwen in both roles**, fill these fields in the client’s ignored `.env`.
+Replace the example host and model ID with the endpoint and exact ID you serve.
+The two roles can use the same endpoint and model. Fill their separate key
+fields if the endpoint requires authentication.
+
+```sh
+ME3_FOREGROUND_PROFILE=qwen
+ME3_FOREGROUND_BASE_URL=http://llm-host:8000/v1
+ME3_FOREGROUND_MODEL=Qwen/Qwen3.8-27B
+ME3_FOREGROUND_API_KEY=
+ME3_HARNESS=direct
+ME3_WORKER_PROVIDER=qwen
+ME3_WORKER_BASE_URL=http://llm-host:8000/v1
+ME3_WORKER_MODEL=Qwen/Qwen3.8-27B
+ME3_WORKER_API_KEY=
+```
+
+To mix roles, replace only the group you want to change. Keep LLM serving
+off the ASR/TTS-only inference host in the two-host deployment. The client
+supervises each job, checks revisions, verifies artifacts and controls delivery
+for every selection. A direct worker sends one bounded text-completion request
+per invocation. The local Pi CLI is needed only for a selected Pi role.
+Run `./scripts/me3.sh doctor` to see both selections and
+`./scripts/me3.sh doctor --inference` to exercise both accounts or endpoints.
+
+### Historical Mac configuration
 
 | Role | Settings | Expected selection |
 | --- | --- | --- |
@@ -59,19 +182,15 @@ while a real job ran and retrieval after ending/reopening its session. See
 remain separate. These checks complete D1's model-access/runtime gate; they do
 not qualify speech inference or the real website workflow.
 
-## Explicit Pi-only LLM demo profile (November 7)
+## Pi.dev voice and worker profiles
 
-Operator-selected `pi-fast` replaces Qwen/Nemotron foreground inference for a
-Pi-agent-only LLM demo. It does not move ASR/TTS onto the Raspberry Pi. Microphone,
-speaker, foreground control, durable jobs and both Pi harness processes remain
-local; the Mac still serves speech inference. Provider LLM inference still uses
-the selected account, not local Raspberry Pi model weights.
+The Mac demo selects `openai-codex/gpt-6-luna` with reasoning off for conversation. Its voice prompt streams short replies and neutral acknowledgments, delegates requested deliverables to the independent worker, and proposes public web lookups. The controller handles ordinary listening cues, validates committed requests and owns all tool execution. Set `BRAVE_SEARCH_API_KEY` in the private client environment for live search.
 
 ```sh
 # In ignored .env, using an exact model available to your own account:
 export ME3_FOREGROUND_PROFILE=pi-fast
 export ME3_FOREGROUND_PROVIDER=openai-codex
-export ME3_FOREGROUND_MODEL=gpt-6.1-sol
+export ME3_FOREGROUND_MODEL=gpt-6-luna
 # Existing worker provider/model remain independently configured.
 ./scripts/me3.sh pi          # /login in the configured isolated auth directory
 ./scripts/me3.sh doctor --inference
@@ -91,11 +210,7 @@ otherwise Pi uses the configured `PI_CODING_AGENT_DIR` login. Worker credentials
 are not automatically forwarded. Returning to `qwen`/`nemotron` requires its
 existing endpoint/model settings; there is no automatic fallback.
 
-Streaming and reasoning-off are configuration features, **not a realtime latency
-guarantee**. Current hardware/provider smoke is blocked by an empty isolated auth
-store. The separately configured Mac speech token was rejected with HTTP 401.
-Normal voice also requires wake and independent speaker-verifier configuration;
-this profile does not bypass ownership or qualify physical audio/AEC.
+For this Luna profile, a bundled Pi extension explicitly sends `reasoning.effort=none` on the provider request. Normal voice requires a configured wake phrase and speaker verifier. The course launcher uses the trusted local demo owner. See [Mac verification](DUPLEX_STATUS.md) for the measured software path.
 
 ## Local personalized memory
 
@@ -312,6 +427,7 @@ mkdir -p "$me3_project/.local/qualification"
 export FDBENCH_PROJECT="$me3_project"
 export FDBENCH_ENTRY="$me3_project/integrations/fdbench_entry.py"
 export FDBENCH_ASSISTANT_PYTHON="$me3_python"
+export ME3_TTS_BACKEND=server  # Historical MLX Kokoro reproduction.
 export ME3_BENCHMARK_PROFILE=course
 
 me3_assistant_cmd=$(

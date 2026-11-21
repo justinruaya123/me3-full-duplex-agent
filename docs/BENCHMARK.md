@@ -1,5 +1,46 @@
 # Benchmark methods and results
 
+## Current BMO benchmark
+
+Run `./benchmark.sh` for the full AI231 class protocol against the BMO voice agent. This checkout locates the linked `hermes/voicechat-trial` worktree. Set `ME3_BMO_ROOT` to select its location explicitly. From an independent BMO checkout, use its own `./benchmark.sh`. Use `--smoke` for one class round and three stage phrases. The full run uses three rounds and ten phrases repeated three times with seed 231.
+
+BMO sends speech to Deepgram Nova-3, runs Pi.dev locally with DeepSeek V4.1 Flash Nitro through OpenRouter, and synthesizes replies locally with its pinned BMO Piper ONNX voice. The class harness supplies digital audio through a loopback socket. The supplemental suites test listening-cue policy, compare recorded audio with BMO's cached phrases during three speech gaps, and check live Pi job routing with three typed requests and the same requests played as synthesized speech. Each routing run gets its own isolated chat and reports tool results and job identity. The runner prints a private report directory. `course/course.json` points to the official results. Configure the provider keys in the BMO checkout's private `.local/benchmark.env`. Unattended runs use `expect` to acknowledge the upstream silence prompt and retain its misses.
+
+## Historical Whisper and Kokoro benchmark
+
+Use `./benchmark.sh --legacy` to repeat the older profile, or `./benchmark.sh --legacy --resume PATH_TO_CLASS_RUN` to resume one of its saved runs. This profile uses `ME3_ENV_FILE` and writes `status.tsv`, class results, spoken acknowledgment and checkpoint checks, a cold/warm synthesis probe and control simulation under `.local/benchmarks/`.
+
+## Run the class benchmark with the selected client configuration
+
+Start the configured ASR service and foreground endpoint first. From the ME3 root, the following command uses the installed class repository, its real audio, its assistant and reset hooks, and its own scoring code. The default smoke has one duplex round and three stage phrases. Every recording gets a fresh ME3 session. Its reports live in the class checkout under `runs/`.
+
+```sh
+./scripts/course-benchmark.sh --student me3-local
+# Full three-round comparison with the same seed and 30 stage attempts
+./scripts/course-benchmark.sh --student me3-local --rounds 3 --phrases 10 --runs 3
+```
+
+Set `FDBENCH_DIR` for a different installed checkout. Set `ME3_ENV_FILE` to select a private client configuration. Scoring uses faster-whisper small with the class defaults for thresholds. Semantic judging and UTMOS are disabled in these examples. The direct transport opens no audio devices. Run in a terminal. At this revision, after five missing replies the upstream runner pauses even with `--yes`; press Space to continue and retain the misses. After an interrupted run, pass `--resume runs/STUDENT/RUN_ID` to the same command to record only its pending queue items.
+
+The [November 18 Mac run](evidence/2026-11-18/mac-class/README.md) records the retired OpenJev foreground profile. New runs use the configured foreground provider and Pipecat Smart Turn for local end-of-turn detection.
+
+## Supplemental spoken routing and checkpoint checks
+
+On a configured client with authenticated Whisper and the selected Kokoro route, run each scenario in a fresh directory. The examples use the macOS client environment. On the Pi use `.venv-pi/bin/python`.
+
+```sh
+set -a
+source .env
+set +a
+.venv313/bin/python -m integrations.spoken_behavior_eval --output .local/spoken-mm-hmm
+.venv313/bin/python -m integrations.spoken_behavior_eval --output .local/spoken-yeah --acknowledgment yeah
+.venv313/bin/python -m integrations.spoken_behavior_eval --output .local/spoken-return --scenario checkpoint
+```
+
+Kokoro synthesizes each user utterance. The test resamples it to 16 kHz and feeds PCM into ME3, where Silero, Whisper, SmartTurn and the controller make the turn and routing decisions. The first two scenarios play an acknowledgment over a foreground reply, then request a correction while a durable draft job is active. The checkpoint scenario includes a self-correction, an unrelated foreground question, and a spoken “go back” request for current job status.
+
+Each directory contains the input WAVs, one output WAV per speech context, timestamped events, and `report.json`. A failed expectation produces exit code 1. The course ownership bypass, fixed foreground response and gated worker make the tests repeatable. Transport receipts measure 24 kHz output inside the software sink. Physical audibility, verifier accuracy, personal profile recall after restart, and live model answer quality require separate measurements.
+
 ## Final canonical ME3 run: November 7
 
 Run `2026-11-07_06-10-46` measured the published source `6bbbfd5`, using only
@@ -179,6 +220,7 @@ set +a
 export FDBENCH_PROJECT="$PWD"
 export FDBENCH_ENTRY="$PWD/integrations/fdbench_entry.py"
 export FDBENCH_ASSISTANT_PYTHON="$PWD/.venv313/bin/python"
+export ME3_TTS_BACKEND=server  # Historical MLX Kokoro reproduction.
 export ME3_BENCHMARK_PROFILE=course
 cd .local/fd-benchmark-20261107
 .venv/bin/python -m fdbench run --student me3-local --rounds 1 \

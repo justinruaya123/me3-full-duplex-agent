@@ -1,5 +1,7 @@
 # ME3: Pi-default full-duplex agent
 
+The [two-host deployment guide](docs/DEPLOYMENT_2026-11-18.md) covers client Kokoro and server Whisper. Choose conversation and delegated inference independently in the [client role settings](docs/SETUP.md#choose-the-two-llm-roles). Run `./benchmark.sh` for the current BMO agent in the linked voice worktree (Deepgram Nova-3, DeepSeek on Pi.dev, and BMO Piper ONNX). The earlier Whisper/Kokoro benchmark is available via `./benchmark.sh --legacy`. See the [benchmark guide](docs/BENCHMARK.md) for the smoke run and report locations.
+
 Continues `prototype/hermes-duplex-v1` at `642cc73` through
 `feat/pi-full-duplex-v1` and `hermes/benchmark-latency-v1`; the published branch
 for setup and testing is `main`. The [November 4 specification](docs/ME3_SPEC_2026-11-04.md)
@@ -11,10 +13,41 @@ turns and playback. Ending/muting a voice session leaves delegated work running.
 Only committed, owner-verified speech can authorize jobs or previews. Pi workers
 never speak and have arbitrary shell/tools disabled; the host validates static
 website files, runs trusted syntax checks, and starts read-only loopback previews
-only on request. Foreground inference uses a separately configured Qwen or
-Nemotron endpoint, with reasoning disabled and exact response model checks.
+only on request. Foreground inference is configured independently. Historical Qwen and Nemotron profiles remain available.
 
-## Set up and configure
+For development, start with the [architecture review and diagrams](docs/ARCHITECTURE_REVIEW.md).
+Comment on diagram or decision IDs in chat; the agent maintains the design,
+implementation and verification behind those comments.
+
+## Main Pi tools
+
+Ask a public factual question for a brief Brave answer, or ask for news or research to get web sources. Ask Pi to prototype a page to watch it render as the model writes. The GitHub tool can clone, pull, commit selected chat files, push, and configure GitHub Pages with terminal approval. Setup, examples, and microphone-off launch instructions are in the [main Pi tools guide](docs/SETUP.md#main-pi-tools).
+
+## November 18 deployment
+
+The client owns playback and synthesizes speech with local Kokoro ONNX by default. Whisper stays on the authenticated speech server. Select `ME3_TTS_BACKEND=server` to send synthesis to that server too. The template selects GPT-6 Luna with reasoning off through local Pi.dev for conversation. A separate local Pi.dev process handles jobs. A direct Qwen or compatible HTTP endpoint is also selectable for either role. Brave handles requested lookups. Personalized sites use explicitly public profile fields. The [two-host deployment guide](docs/DEPLOYMENT_2026-11-18.md) includes installation, model hashes, commands and unpassed gates.
+
+## Run ME3 in Pi.dev
+
+On the Mac, run `python3 start.py` from the checkout. It installs the client dependencies, Pi.dev, Chromium and local Kokoro, prompts for optional credentials in the terminal, then opens Pi. **Press Enter at any key prompt to keep its current value or skip it.** Run `python3 start.py --setup-only` to install and configure without launching Pi. Run `python3 scripts/setup.py` later to update only credentials in the persistent `.env`. Use `python3 start.py --demo` for the trusted-room voice demo. If this Mac also hosts Whisper, see the [setup options](docs/SETUP.md#one-command-mac-setup).
+
+On the Mac, double-click [ME3 Voice Demo.command](scripts/ME3%20Voice%20Demo.command) to open Pi in trusted-room full-duplex mode. Wear headphones. When the terminal says **Full duplex · listening**, speak naturally. Ask Pi to draft something, keep talking while the worker runs, or interrupt a spoken answer. Enter `/me3 duplex` in Pi to pause or resume voice. **F6** does the same. The mic meter below the input responds to sound. Whisper partials appear beside it under **Hearing**. Final transcripts, spoken replies and the worker’s draft appear above. This demo treats nearby speech as the terminal owner.
+
+For the regular owner-verified profile, run `./scripts/me3.sh`. It opens the microphone automatically and uses the configured wake phrase and enrollment flow. Typing remains available at any point.
+
+| In Pi | What happens |
+| --- | --- |
+| Say “Please delegate a task to write a checklist for a stargazing night.” | The local worker drafts it while the voice conversation continues. |
+| Speak again while Pi is answering. | The trusted-room demo stops its current reply and listens for the new turn. |
+| Enter `/me3 duplex` or press **F6** (Fn + F6 on media-key Mac keyboards). | Pauses or resumes full-duplex mode for the whole conversation. |
+| Type `/me3 jobs` or `/me3 result JOB_ID`. | Inspect recent jobs or read the full result in the terminal. |
+| Type `/me3 enroll OWNER` after the configured wake phrase. | Deliberately arms enrollment for the owner-verified profile. |
+
+Every main Pi chat has a private work folder. Type `/me3 folder` for its path, or ask “What are my files here?” Save a note with `/me3 save plan.txt = Meet at noon`. You can then ask by voice, “What time is the meeting in plan dot txt?” A new chat gets a fresh folder. Resuming a chat restores its folder.
+
+The package manifest registers the extension in `me3/pi_extension.mjs`. The launcher loads the client environment, selects Luna with reasoning off, and allowlists the ME3 routing and session file tools. The interactive Pi model handles typed turns. Voice uses a separately interruptible Pi RPC session through the same local runtime. [Setup and session lifecycle](docs/SETUP.md#native-pidev-terminal)
+
+## Historical Mac setup and reproduction
 
 Python 3.13 and Node are required for the Mac setup. Pi `0.84.2` is already
 installed in the validation environment. Setup uses isolated environments:
@@ -45,7 +78,9 @@ ME3 does not change provider accounts, billing or model selection. See the
 [setup guide](docs/SETUP.md) for exact fields, the speaker-verifier contract and
 precise remaining acceptance gates.
 
-## Launch
+## Historical Mac launch
+
+Set `ME3_TTS_BACKEND=server` in the historical client environment.
 
 ```sh
 # Terminal 1: separate authenticated MLX Whisper/Kokoro service.
@@ -69,7 +104,10 @@ clears capture/reference state independently of inference. Use `/end` and
 ## Personalized memory (optional)
 
 Set `ME3_MEMORY_ENABLED=1` in your private `.env` to retain owner-scoped text
-conversations across sessions/restarts in `.local/runtime/memory.sqlite3`.
+conversations across sessions/restarts in the selected runtime's `memory.sqlite3`.
+Voice can recall relevant exchanges from the current conversation and the same
+owner's two most recently closed sessions. An explicitly saved preference or
+project decision stays available across that window.
 Say “remember that I prefer concise answers,” ask about earlier conversations,
 or save named projects with `/project NAME = DETAILS`. Relevant saved notes can
 personalize explicit worker requests while you keep talking. No extra model,

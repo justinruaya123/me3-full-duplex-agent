@@ -1,0 +1,14 @@
+{
+  "first_token_seconds": 19.57169433299714,
+  "total_seconds": 21.816917500000272,
+  "answer": "4",
+  "profile": "Mac APUS stage-only diagnostic",
+  "run": "2026-11-18_21-07-28",
+  "asr_warmup": "Explain how rain forms.",
+  "startup_deadline_seconds": 40,
+  "official_recordings": 0,
+  "reason": "launcher connection timed out",
+  "prompt_cache_size": 1,
+  "decode_concurrency": 1,
+  "prompt_concurrency": 1
+}

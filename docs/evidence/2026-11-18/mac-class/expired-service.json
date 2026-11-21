@@ -1,0 +1,13 @@
+{
+  "run": "2026-11-18_21-03-35",
+  "queue": {
+    "rounds": 0,
+    "seed": 231,
+    "total": 3,
+    "done": 0,
+    "skipped": 0,
+    "failed": 3
+  },
+  "scored_recordings": 0,
+  "reason": "Temporary ASR service lease expired. The first client disconnected on ConnectError. The other queue items had no connected client."
+}

@@ -1,0 +1,35 @@
+{
+  "editable_distribution": "me3-full-duplex-agent 0.1.0",
+  "base_revision": "edae1a19c5d9b7256490474fe9d9f99867a59651",
+  "tests": {
+    "v1": {
+      "passed": 298,
+      "ran": 298,
+      "seconds": 44.621,
+      "skipped": 0,
+      "sha256": "3853dae9a346cc7acae3fba08bb0fdcc3162e25019b8573fcb79107229369376"
+    },
+    "full": {
+      "passed": 328,
+      "ran": 328,
+      "seconds": 45.952,
+      "skipped": 0,
+      "sha256": "720e1e707bdf47a47c0e61631cd54ccb01782f2c9a621975685a58ee58024d11"
+    }
+  },
+  "duplex_demo": {
+    "mode": "SIMULATOR, in-memory; not acoustic qualification",
+    "backchannel_preserved_speech": true,
+    "speech_stop_preserved_job": true,
+    "notice_deferred_during_user_turn": true,
+    "notice_acknowledged_after_delivery": true,
+    "focus_unchanged": true,
+    "spoken": [
+      "SIMULATOR: foreground response while a job remains active.",
+      "By the way, a background task is ready. Its result has been saved."
+    ]
+  },
+  "compileall": "passed",
+  "initial_v1": "298 ran, one error from a 5-second shell fixture timeout and one failing cleanup fixture that expected the child Python process to write a file within 150 ms. The final test obtains the child PID from its parent state.",
+  "initial_full": "328/328 passed, zero skips"
+}

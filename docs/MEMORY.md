@@ -4,6 +4,11 @@ ME3 has an **opt-in, local, dependency-free text memory** for the voice/text
 agent. This is separate from the Pi coding assistant's `pi-memory` extension.
 It needs no vector database, embeddings, third LLM, or extra service.
 
+The November 18 deployment keeps ordinary notes and conversation history private.
+Publication requires an explicit owner edit in the **Public-approved bio** section
+of the owner's profile. Upgrading creates empty new SQLite tables and leaves
+existing notes private.
+
 ## Enable and use
 
 In the ignored operator `.env`:
@@ -49,7 +54,10 @@ Recall portfolio
 
 The first two create notes with announced `fact-...` keys. Normal conversational
 questions receive bounded retrieved context through the selected foreground
-model. `recall QUERY` is a provider-independent, deterministic history listing;
+model. Both the foreground and `/recall` search the current conversation and
+the owner's two most recently closed sessions with recorded conversation.
+Another open session is excluded. Explicit notes and project decisions stay
+available until edited or forgotten. `recall QUERY` is a provider-independent, deterministic history listing;
 it returns historical data, not a claim of current task completion.
 
 For named notes, corrections and projects, use the trusted console syntax:
@@ -69,12 +77,40 @@ text must contain the colon). You can also say `forget memory KEY`.
 Memory commands and their displayed contents are not themselves archived, so
 forgetting a note does not immediately rediscover its original save command.
 
+### Owner profile and project vocabulary
+
+Use `/profile` to read the three sections and current version. Save a field
+with `/profile SECTION KEY = VALUE`. The client writes the versioned Markdown
+file atomically to `.local/owners/<owner-id>/USER.md` with mode 0600. Owner
+directories use mode 0700. A custom state directory keeps profiles in its
+`owners/` subdirectory. Non-path-safe owner labels use a deterministic digest.
+
+```text
+/profile public name = Ana Reyes
+/profile public bio = I make ceramics in Baguio.
+/profile private response style = Keep answers short.
+/profile vocabulary stoneware = vitreous ceramic
+/profile forget public bio
+```
+
+Each project or task has its own history of explicit aliases and decisions.
+A read returns the current value. An explicit history query includes superseded
+versions and the session that supplied each one. Multiple matching scopes
+require clarification.
+
+```text
+/alias project/orchid clay = Japanese stoneware
+/decision project/orchid glaze = Blue celadon
+/history project/orchid glaze
+/forget project/orchid glaze
+```
+
 ### Tasks during the same voice session
 
 Keep talking while using existing explicit job commands, for example:
 
 ```text
-/project portfolio = My painting portfolio uses a green palette
+/profile public bio = I paint coastal landscapes.
 /site build my portfolio website
 What did we decide about my portfolio?
 /jobs
@@ -88,12 +124,29 @@ owner-filtered** job IDs, revisions, requests and statuses. Job truth still come
 from the durable job store, never a remembered claim. Retrieval does not switch
 focus, deliver a notice, authorize work or replay a task.
 
-At worker inference time, up to eight lexically relevant saved notes can be
-included in a bounded, labelled data block. Workers do **not** get the whole
-conversation archive, direct database access, or memory-writing tools. The
-website JSON/build/verification path, revision checks and permission boundaries
-remain unchanged. No autonomous task routing, calendar integration, public
-deployment, or unrestricted personalized actions are added.
+The host selects a worker context within the existing 2,500-character budget.
+A draft can receive relevant approved fields, scoped aliases, and the current
+decisions in that scope. A website receives only relevant public-approved
+profile fields alongside the owner's explicit task. The host asks for missing
+bio or explicitly requested contact fields before queuing a personal site.
+On each revision the website must pass host syntax checks, desktop and mobile
+Chromium rendering, navigation target and overflow checks, and a visible-content
+check for supplied public fields. The browser uses an isolated, offline context.
+Each website revision gets a fresh Pi session and the host's bounded brief.
+For ordinary sites the brief retains the original goal and the owner's ordered
+changes. The host rechecks file hashes before including the preceding verified
+source when it fits the worker budget. Larger sites receive a manifest reference
+and an explicit instruction to rebuild from the brief. Old receipts without a
+privacy classification, incomplete builds, and artifacts that used profile
+fields cannot supply source. A personal checkpoint retains presentation choices
+and re-reads the current public fields at each revision.
+
+For an about-me site, the worker receives the public fields and recognized
+presentation choices such as blue, dark, minimalist, grid, or serif. Unrecognized
+free-form personal details require an explicit profile edit. The verifier checks
+the initially rendered visible text against approved facts and neutral navigation
+labels on both viewports. These samples cannot establish arbitrary future
+JavaScript behavior. Use `/preview JOB_ID` to open the verified revision on loopback.
 
 ## Privacy and forgetting
 
@@ -102,18 +155,20 @@ deployment, or unrestricted personalized actions are added.
 - `/memory on` or `turn memory on`: resume. Does not restore deleted records.
 - `/forget KEY` or `forget memory KEY`: delete a note and archived messages
   containing its literal value, case-insensitively.
-- `/memory clear` or `forget all memories`: delete this owner's notes,
+- `/memory clear` or `forget all memories`: delete this owner's profile, notes, project records,
   conversation messages and session metadata, then pause memory. Other owners
   are unaffected. Use `/memory on` to start remembering again.
 - Replacing/forgetting notes or changing memory settings clears rolling context
   and fences in-flight foreground output in that owner's memory-enabled sessions.
-  It does not cancel background jobs or interrupt opted-out/benchmark sessions.
+  A digest of the context used for each dependent job lets the host fence
+  affected revisions after a correction, pause, or deletion. Independent work
+  continues. Opted-out sessions cannot retrieve memory.
 
 **Deletion limits:** literal matching cannot find every paraphrase or derived
 fact. Use `/memory clear` for the whole conversation archive. Job requests,
 artifacts, worker harness sessions, operator backups and data already sent to
 an inference provider are separate records and are not erased by these commands.
-Existing worker inference is not recalled or cancelled by forgetting. SQLite
+The host can stop a dependent local job and withdraw a pending result. SQLite
 secure deletion is enabled, but this is not a forensic-erasure guarantee.
 
 Do not store passwords, tokens or other secrets. Local storage is not encrypted.
@@ -124,7 +179,7 @@ using memory but does not delete its database.
 
 ## Bounds and evidence
 
-Per owner, the default retention is **64 notes, 32 sessions and 256 messages**.
+Per owner, the default bounds are **64 notes, 64 profile fields, 64 scoped record versions, 32 sessions and 256 messages**.
 Each note has a key of at most 64 and a value of at most 1,000 characters.
 Archived messages keep at most 4,000 characters with an explicit truncation
 flag. Old conversation/session records are evicted; the note limit requires

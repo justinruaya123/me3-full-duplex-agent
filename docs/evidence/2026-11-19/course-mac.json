@@ -1,0 +1,452 @@
+{
+  "date": "2026-11-19",
+  "host": "Apple M2 Mac, 16 GiB",
+  "launcher": "scripts/me3.sh course",
+  "input": "Synthesized speech injected through the Chromium microphone path",
+  "models": {
+    "asr": "authenticated MLX Whisper large-v3-turbo",
+    "tts": "local sherpa-onnx Kokoro int8, sid-0",
+    "foreground": "Pi.dev openai-codex/gpt-6.1-sol",
+    "worker": "separate local Pi.dev process, openai-codex/gpt-6.1-sol"
+  },
+  "mcp_transport": "Streamable HTTP over one private Unix socket, three servers",
+  "job_id": "5fed51921f3a41fa9787077abd8301fd",
+  "revision": 1,
+  "spoken_request": "Build a website about rooftop gardening. Include a planting calendar, watering checklist, and container tips. Use one short HTML file without scripts or imports.",
+  "interrupted_reply": "Rain forms when moist air rises, cools, and condenses into tiny water droplets in clouds.",
+  "correction": "Actually, what is 2 plus 3? Trust the number.",
+  "delivered_answer": "5",
+  "timing_ms": {
+    "browser_injected_clip_start_to_old_source_stopped": 234,
+    "host_barge_event_to_foreground_stream_closed": 9,
+    "host_barge_event_to_same_job_completed": 85062,
+    "host_corrected_vad_end_to_first_pcm": 6459
+  },
+  "mac_browser_runs_in_timing_sample": 1,
+  "physical_latency_measured": false,
+  "verification": {
+    "passed": true,
+    "kind": "trusted-static-build",
+    "job_id": "5fed51921f3a41fa9787077abd8301fd",
+    "revision": 1,
+    "checks": [
+      "viewport",
+      "scoped paths",
+      "node --check",
+      "browser"
+    ],
+    "browser": {
+      "engine": "chromium",
+      "version": "145.0.7632.6",
+      "viewports": [
+        "desktop",
+        "mobile"
+      ],
+      "network": "offline",
+      "required_fields": 0
+    },
+    "reusable_source": true,
+    "sha256": {
+      "index.html": "3cceb4e663edeaa038efeffcdfdd8ef5d29f25c6b2a3a46ba0efbaaf3e2e0087"
+    }
+  },
+  "events": [
+    {
+      "host_elapsed_ms": 345770,
+      "event": "mcp_tool",
+      "group": "4709dd30ea35492a9097fbd42d08a3b6-3",
+      "details": {
+        "tool": "speak",
+        "server": "tts",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 347089,
+      "event": "course_barge_in",
+      "group": "4709dd30ea35492a9097fbd42d08a3b6-3",
+      "details": {
+        "session_id": "46b642b6bdde413683f0f7c4420e0c48",
+        "interrupted_epoch": 7,
+        "foreground_cancel_requested": false
+      }
+    },
+    {
+      "host_elapsed_ms": 347100,
+      "event": "mcp_tool",
+      "group": "4709dd30ea35492a9097fbd42d08a3b6-3",
+      "details": {
+        "tool": "tts_cancel",
+        "server": "tts",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 349416,
+      "event": "mcp_tool",
+      "group": "4709dd30ea35492a9097fbd42d08a3b6-3",
+      "details": {
+        "tool": "transcribe",
+        "server": "asr",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 350697,
+      "event": "mcp_tool",
+      "group": "4709dd30ea35492a9097fbd42d08a3b6-3",
+      "details": {
+        "tool": "transcribe",
+        "server": "asr",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 351968,
+      "event": "mcp_tool",
+      "group": "4709dd30ea35492a9097fbd42d08a3b6-3",
+      "details": {
+        "tool": "transcribe",
+        "server": "asr",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 353201,
+      "event": "mcp_tool",
+      "group": "4709dd30ea35492a9097fbd42d08a3b6-3",
+      "details": {
+        "tool": "transcribe",
+        "server": "asr",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 354432,
+      "event": "mcp_tool",
+      "group": "4709dd30ea35492a9097fbd42d08a3b6-3",
+      "details": {
+        "tool": "transcribe",
+        "server": "asr",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 355678,
+      "event": "mcp_tool",
+      "group": "4709dd30ea35492a9097fbd42d08a3b6-3",
+      "details": {
+        "tool": "transcribe",
+        "server": "asr",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 356943,
+      "event": "mcp_tool",
+      "group": "4709dd30ea35492a9097fbd42d08a3b6-3",
+      "details": {
+        "tool": "transcribe",
+        "server": "asr",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 358218,
+      "event": "mcp_tool",
+      "group": "4709dd30ea35492a9097fbd42d08a3b6-3",
+      "details": {
+        "tool": "transcribe",
+        "server": "asr",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 359459,
+      "event": "mcp_tool",
+      "group": "4709dd30ea35492a9097fbd42d08a3b6-3",
+      "details": {
+        "tool": "transcribe",
+        "server": "asr",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 359462,
+      "event": "job_started",
+      "group": "5fed51921f3a41fa9787077abd8301fd",
+      "details": {
+        "job_id": "5fed51921f3a41fa9787077abd8301fd",
+        "revision": 1
+      }
+    },
+    {
+      "host_elapsed_ms": 359464,
+      "event": "mcp_tool",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-1",
+      "details": {
+        "tool": "submit_job",
+        "server": "tasks",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 359482,
+      "event": "mcp_tool",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-1",
+      "details": {
+        "tool": "speak",
+        "server": "tts",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 359755,
+      "event": "course_barge_in",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-1",
+      "details": {
+        "session_id": "46b642b6bdde413683f0f7c4420e0c48",
+        "interrupted_epoch": 9,
+        "foreground_cancel_requested": false
+      }
+    },
+    {
+      "host_elapsed_ms": 359767,
+      "event": "mcp_tool",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-1",
+      "details": {
+        "tool": "tts_cancel",
+        "server": "tts",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 361825,
+      "event": "mcp_tool",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-1",
+      "details": {
+        "tool": "transcribe",
+        "server": "asr",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 362954,
+      "event": "mcp_tool",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-1",
+      "details": {
+        "tool": "transcribe",
+        "server": "asr",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 364929,
+      "event": "mcp_tool",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-2",
+      "details": {
+        "tool": "speak",
+        "server": "tts",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 370033,
+      "event": "tts.first_pcm",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-2",
+      "details": {}
+    },
+    {
+      "host_elapsed_ms": 370052,
+      "event": "mcp_tool",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-2",
+      "details": {
+        "tool": "tts_cancel",
+        "server": "tts",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 370256,
+      "event": "course_barge_in",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-2",
+      "details": {
+        "session_id": "46b642b6bdde413683f0f7c4420e0c48",
+        "interrupted_epoch": 11,
+        "foreground_cancel_requested": true
+      }
+    },
+    {
+      "host_elapsed_ms": 370265,
+      "event": "foreground.stream_closed",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-2",
+      "details": {}
+    },
+    {
+      "host_elapsed_ms": 372183,
+      "event": "mcp_tool",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-2",
+      "details": {
+        "tool": "transcribe",
+        "server": "asr",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 373220,
+      "event": "mcp_tool",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-2",
+      "details": {
+        "tool": "transcribe",
+        "server": "asr",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 374269,
+      "event": "mcp_tool",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-2",
+      "details": {
+        "tool": "transcribe",
+        "server": "asr",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 375312,
+      "event": "mcp_tool",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-2",
+      "details": {
+        "tool": "transcribe",
+        "server": "asr",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 379160,
+      "event": "foreground.stream_closed",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-3",
+      "details": {}
+    },
+    {
+      "host_elapsed_ms": 379166,
+      "event": "mcp_tool",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-3",
+      "details": {
+        "tool": "speak",
+        "server": "tts",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 379751,
+      "event": "tts.first_pcm",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-3",
+      "details": {}
+    },
+    {
+      "host_elapsed_ms": 379757,
+      "event": "mcp_tool",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-3",
+      "details": {
+        "tool": "tts_cancel",
+        "server": "tts",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 380524,
+      "event": "playback.ended",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-3",
+      "details": {}
+    },
+    {
+      "host_elapsed_ms": 381523,
+      "event": "mcp_tool",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-3",
+      "details": {
+        "tool": "speak",
+        "server": "tts",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 383439,
+      "event": "tts.first_pcm",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-3",
+      "details": {}
+    },
+    {
+      "host_elapsed_ms": 385817,
+      "event": "mcp_tool",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-3",
+      "details": {
+        "tool": "tts_cancel",
+        "server": "tts",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 389193,
+      "event": "playback.ended",
+      "group": "a48a5d9523bb4e9ab25195080b14c9e8-3",
+      "details": {}
+    },
+    {
+      "host_elapsed_ms": 455318,
+      "event": "job_completed",
+      "group": "5fed51921f3a41fa9787077abd8301fd",
+      "details": {
+        "job_id": "5fed51921f3a41fa9787077abd8301fd",
+        "revision": 1
+      }
+    },
+    {
+      "host_elapsed_ms": 455334,
+      "event": "mcp_tool",
+      "group": "82447891-2342-494d-b2ce-5bb930ba979a",
+      "details": {
+        "tool": "get_result",
+        "server": "tasks",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 455337,
+      "event": "mcp_tool",
+      "group": "82447891-2342-494d-b2ce-5bb930ba979a",
+      "details": {
+        "tool": "speak",
+        "server": "tts",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 455355,
+      "event": "mcp_tool",
+      "group": "f5b22991-edd4-48b9-9ec6-b9cccbe7819f",
+      "details": {
+        "tool": "preview_job",
+        "server": "tasks",
+        "ok": true
+      }
+    },
+    {
+      "host_elapsed_ms": 455365,
+      "event": "mcp_tool",
+      "group": "f5b22991-edd4-48b9-9ec6-b9cccbe7819f",
+      "details": {
+        "tool": "tts_cancel",
+        "server": "tts",
+        "ok": true
+      }
+    }
+  ],
+  "artifact": "rooftop-garden.html",
+  "preview_checks": [
+    "Planting calendar visible",
+    "Four watering checkboxes; first toggled successfully",
+    "Container guide visible"
+  ],
+  "qualification": "Single Mac digital input and browser playback; no Pi or physical latency claim."
+}

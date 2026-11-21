@@ -1,0 +1,37 @@
+{
+  "kind": "two synthesis requests; software PCM; playback devices closed",
+  "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "backend": "server",
+  "model": "mlx-community/Kokoro-82M-bf16",
+  "voice": "af_heart",
+  "rows": [
+    {
+      "state": "cold_client",
+      "first_pcm_seconds": 1.5757519999997385,
+      "pcm_bytes": 111600,
+      "audio_seconds": 2.325,
+      "seconds": 1.799279999999726,
+      "rtf": 0.773883870967624,
+      "sha256": "65c00339f4eb3f169b0c84616b492cc4b225377bc750fc7d11b22ceed46c7ef7"
+    },
+    {
+      "state": "warm_client",
+      "first_pcm_seconds": 0.45640929199998936,
+      "pcm_bytes": 111600,
+      "audio_seconds": 2.325,
+      "seconds": 0.48588045800033797,
+      "rtf": 0.208980842150683,
+      "sha256": "a8b4f8df419a8b9ae5b6a27424465222ba9973439d099efc75a8e6e2be24275e"
+    }
+  ],
+  "child_peak_rss_bytes": 448118784,
+  "child_cpu_seconds": 15.370772,
+  "synthetic_asr": {
+    "expected": "The local speech check is ready.",
+    "transcript": "The local speech check is ready.",
+    "seconds": 3.225542457999836,
+    "model": "mlx-community/whisper-large-v3-turbo"
+  },
+  "topology": "Mac client and authenticated Mac speech service over loopback"
+}

@@ -228,3 +228,4 @@ __marimo__/
 .speech-venv/
 
 .speech-venv312/
+!.env.speech.example

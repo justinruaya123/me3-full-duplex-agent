@@ -1,0 +1,108 @@
+{
+  "queue_summary": {
+    "rounds": 1,
+    "seed": 231,
+    "total": 13,
+    "done": 6,
+    "skipped": 0,
+    "failed": 7
+  },
+  "trials": 6,
+  "per_group": {
+    "v1_pause_synth": 1,
+    "v1_pause_candor": 0,
+    "v1_turntaking": 0,
+    "v1_interrupt": 1,
+    "false_tt": 1,
+    "v15_interruption": 0,
+    "v15_backchannel": 0,
+    "v15_talking_to_other": 0,
+    "v15_background": 0,
+    "stage_latency": 3
+  },
+  "asr": "faster-whisper/small",
+  "judge": null,
+  "run": "2026-11-18_19-33-46",
+  "reason": "Launcher exited on repeated VAD stop notifications for one generation while ASR was pending. Remaining recordings had no assistant transport.",
+  "class_revision": "57eaddbc188ce9a19b8fd002b575f703426956f4",
+  "deck_table": [
+    {
+      "key": "e2e",
+      "metric": "E2E latency",
+      "definition": "end of speech \u2192 audio out",
+      "target": 4.0,
+      "mean": 5.788066666666666,
+      "p95": 6.50735,
+      "median": 6.3773,
+      "n": 3,
+      "unit": "s",
+      "status": "over",
+      "note": null
+    },
+    {
+      "key": "asr_final",
+      "metric": "ASR final",
+      "definition": "end of speech \u2192 transcript",
+      "target": 0.8,
+      "mean": 1.6569333333333331,
+      "p95": 1.72011,
+      "median": 1.7175,
+      "n": 3,
+      "unit": "s",
+      "status": "over",
+      "note": null
+    },
+    {
+      "key": "llm_ttft",
+      "metric": "LLM TTFT",
+      "definition": "transcript \u2192 first token",
+      "target": 1.5,
+      "mean": 1.6099666666666668,
+      "p95": 2.11645,
+      "median": 1.9747,
+      "n": 3,
+      "unit": "s",
+      "status": "over",
+      "note": null
+    },
+    {
+      "key": "tts_ttfb",
+      "metric": "TTS TTFB",
+      "definition": "text \u2192 first audio chunk",
+      "target": 0.6,
+      "mean": 1.8585333333333331,
+      "p95": 2.06364,
+      "median": 1.8624,
+      "n": 3,
+      "unit": "s",
+      "status": "over",
+      "note": null
+    },
+    {
+      "key": "barge_in",
+      "metric": "Barge-in",
+      "definition": "speech \u2192 playback stopped",
+      "target": 0.8,
+      "mean": 0.18799999999999883,
+      "p95": 0.18799999999999883,
+      "median": 0.18799999999999883,
+      "n": 1,
+      "unit": "s",
+      "status": "met",
+      "note": null
+    },
+    {
+      "key": "wer",
+      "metric": "WER",
+      "definition": "ASR accuracy on test set",
+      "target": 0.15,
+      "mean": 0.045454545454545456,
+      "p95": null,
+      "median": null,
+      "n": 3,
+      "unit": "ratio",
+      "status": "met",
+      "note": null
+    }
+  ]
+}

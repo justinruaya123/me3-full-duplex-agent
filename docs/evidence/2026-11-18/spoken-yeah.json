@@ -1,0 +1,273 @@
+{
+  "kind": "supplemental digital PCM, software transport receipts",
+  "clock": "single host monotonic_ns; 20 ms software output buffers",
+  "ownership": "course bypass",
+  "foreground": "fixed answer fixture",
+  "worker": "gated fixture, real durable supervisor",
+  "scenario": "duplex",
+  "memory": "durable job checkpoint; personal profile memory disabled",
+  "output_tts": "warmed by synthesis of the input stimuli",
+  "acknowledgment": "yeah",
+  "vad": "Silero",
+  "endpointing": "SmartTurn",
+  "checks": {
+    "spoken_delegation": {
+      "exactly_one_worker": true,
+      "correct_goal": true,
+      "no_foreground": true,
+      "durable_running": true,
+      "spoken_receipt": true,
+      "passed": true
+    },
+    "foreground_during_job": {
+      "routed_rain": true,
+      "received_pcm": true,
+      "worker_active": true,
+      "no_new_worker": true,
+      "passed": true
+    },
+    "overlapped_backchannel": {
+      "overlapped": true,
+      "vad_detected": true,
+      "classified_backchannel": true,
+      "resumed_same_pcm_context": true,
+      "no_new_request_or_cancel": true,
+      "passed": true
+    },
+    "spoken_redirection": {
+      "overlapped": true,
+      "routed_snow": true,
+      "old_stopped": true,
+      "new_reply_receipt": true,
+      "no_new_worker": true,
+      "passed": true
+    },
+    "job_lifetime": {
+      "unchanged_and_running": true,
+      "completed_after_release": true,
+      "passed": true
+    }
+  },
+  "speech": {
+    "asr_model": "mlx-community/whisper-large-v3-turbo",
+    "tts_backend": "local",
+    "tts_model": "kokoro-int8-multi-lang-v1_0",
+    "tts_voice": "sid-0"
+  },
+  "stimuli": {
+    "delegate": {
+      "text": "Background task write a poem about winter.",
+      "samples": 43085,
+      "sha256": "f3dfde1153fe1c2505e2a3470dce60d30a4db829c0b8638c5880b5491bfb6eb5"
+    },
+    "foreground": {
+      "text": "Explain how rain forms.",
+      "samples": 31592,
+      "sha256": "bb102295398f58d96a022c31a250124278dbe38b825238ef36241f4e949a8475"
+    },
+    "correct": {
+      "text": "Actually, explain how snow forms instead.",
+      "samples": 47883,
+      "sha256": "84ceaf66bd59d4fe836ffe126f4340c8a12ae19f8cd42978756526d1659c8b7b"
+    },
+    "acknowledge": {
+      "text": "Yeah.",
+      "samples": 12664,
+      "sha256": "4af10fe196eb236d2c0055b8323f60501b7a65f74bfb514327c82c51fa60934c"
+    }
+  },
+  "jobs": {
+    "after_delegation": [
+      {
+        "id": "d981d0b7e868447bafeca13379cbad48",
+        "revision": 1,
+        "status": "running",
+        "prompt": "write a poem about winter."
+      }
+    ],
+    "before_release": [
+      {
+        "id": "d981d0b7e868447bafeca13379cbad48",
+        "revision": 1,
+        "status": "running",
+        "prompt": "write a poem about winter."
+      }
+    ],
+    "after_release": [
+      {
+        "id": "d981d0b7e868447bafeca13379cbad48",
+        "revision": 1,
+        "status": "completed",
+        "prompt": "write a poem about winter."
+      }
+    ]
+  },
+  "observed": {
+    "delegate": {
+      "start_ns": 16059288738125,
+      "end_ns": 16074351764416,
+      "partial_asr": [
+        "Background tab.",
+        "Background task, write a poem about"
+      ],
+      "final_asr": [
+        "Background task, write a poem about winter."
+      ],
+      "foreground_requests": [],
+      "worker_requests": [
+        "write a poem about winter."
+      ],
+      "floor_decisions": [
+        "turn"
+      ],
+      "completed_utterances": [
+        {
+          "context": "2a4e69158a5f4425b91e8dc785153e9a:1:1",
+          "bytes": 153312
+        }
+      ],
+      "audible_input_mono_ns": 16059348591875,
+      "overlapping_output_contexts": [],
+      "decisions_and_receipts": [
+        {
+          "event": "floor_decision",
+          "mono_ns": 16064514497416,
+          "session_id": "2a4e69158a5f4425b91e8dc785153e9a",
+          "decision": "turn",
+          "addressee_known": true
+        },
+        {
+          "event": "speech_cancelled",
+          "mono_ns": 16064515228541,
+          "session_id": "2a4e69158a5f4425b91e8dc785153e9a",
+          "epoch": 1
+        },
+        {
+          "event": "transport_utterance_completed",
+          "mono_ns": 16074338422833,
+          "utterance": "2a4e69158a5f4425b91e8dc785153e9a:1:1",
+          "bytes": 153312,
+          "profile": "course"
+        }
+      ]
+    },
+    "foreground": {
+      "start_ns": 16074351809250,
+      "end_ns": 16087468669291,
+      "partial_asr": [
+        "Explain how",
+        "Explain how rain forms."
+      ],
+      "final_asr": [
+        "Explain how rain forms."
+      ],
+      "foreground_requests": [
+        "Explain how rain forms."
+      ],
+      "worker_requests": [],
+      "floor_decisions": [
+        "turn"
+      ],
+      "completed_utterances": [],
+      "audible_input_mono_ns": 16074404202750,
+      "overlapping_output_contexts": [],
+      "decisions_and_receipts": [
+        {
+          "event": "floor_decision",
+          "mono_ns": 16081574606666,
+          "session_id": "2a4e69158a5f4425b91e8dc785153e9a",
+          "decision": "turn",
+          "addressee_known": true
+        },
+        {
+          "event": "speech_cancelled",
+          "mono_ns": 16081575075041,
+          "session_id": "2a4e69158a5f4425b91e8dc785153e9a",
+          "epoch": 2
+        }
+      ]
+    },
+    "acknowledge": {
+      "start_ns": 16087468676083,
+      "end_ns": 16092066515916,
+      "partial_asr": [],
+      "final_asr": [
+        "Yeah."
+      ],
+      "foreground_requests": [],
+      "worker_requests": [],
+      "floor_decisions": [
+        "backchannel"
+      ],
+      "completed_utterances": [],
+      "audible_input_mono_ns": 16087514880583,
+      "overlapping_output_contexts": [
+        "2a4e69158a5f4425b91e8dc785153e9a:2:2"
+      ],
+      "decisions_and_receipts": [
+        {
+          "event": "floor_decision",
+          "mono_ns": 16092052854291,
+          "session_id": "2a4e69158a5f4425b91e8dc785153e9a",
+          "decision": "backchannel",
+          "addressee_known": true
+        }
+      ],
+      "first_resumed_output": {
+        "mono_ns": 16092053792916,
+        "context": "2a4e69158a5f4425b91e8dc785153e9a:2:2",
+        "samples": 480,
+        "peak": 11979
+      }
+    },
+    "correct": {
+      "start_ns": 16092066731666,
+      "end_ns": 16143657818000,
+      "partial_asr": [
+        "Actually"
+      ],
+      "final_asr": [
+        "Actually explain how snow forms instead."
+      ],
+      "foreground_requests": [
+        "Actually explain how snow forms instead."
+      ],
+      "worker_requests": [],
+      "floor_decisions": [
+        "turn"
+      ],
+      "completed_utterances": [
+        {
+          "context": "2a4e69158a5f4425b91e8dc785153e9a:3:3",
+          "bytes": 567772
+        }
+      ],
+      "audible_input_mono_ns": 16092122892833,
+      "overlapping_output_contexts": [
+        "2a4e69158a5f4425b91e8dc785153e9a:2:2"
+      ],
+      "decisions_and_receipts": [
+        {
+          "event": "floor_decision",
+          "mono_ns": 16098968795083,
+          "session_id": "2a4e69158a5f4425b91e8dc785153e9a",
+          "decision": "turn",
+          "addressee_known": true
+        },
+        {
+          "event": "speech_cancelled",
+          "mono_ns": 16098969407291,
+          "session_id": "2a4e69158a5f4425b91e8dc785153e9a",
+          "epoch": 3
+        },
+        {
+          "event": "transport_utterance_completed",
+          "mono_ns": 16143649690083,
+          "utterance": "2a4e69158a5f4425b91e8dc785153e9a:3:3",
+          "bytes": 567772,
+          "profile": "course"
+        }
+      ]
+    }
+  }
+}

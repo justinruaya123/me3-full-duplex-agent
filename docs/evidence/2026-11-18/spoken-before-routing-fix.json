@@ -1,0 +1,212 @@
+{
+  "kind": "supplemental digital PCM, software transport receipts",
+  "clock": "single host monotonic_ns; 20 ms software output buffers",
+  "ownership": "course bypass",
+  "foreground": "fixed answer fixture",
+  "worker": "gated fixture, real durable supervisor",
+  "vad": "Silero",
+  "endpointing": "SmartTurn",
+  "checks": {
+    "spoken_delegation": {
+      "exactly_one_worker": false,
+      "correct_goal": false,
+      "no_foreground": false,
+      "durable_running": false,
+      "spoken_receipt": false,
+      "passed": false
+    },
+    "foreground_during_job": {
+      "routed_rain": true,
+      "received_pcm": true,
+      "worker_active": false,
+      "no_new_worker": true,
+      "passed": false
+    },
+    "overlapped_backchannel": {
+      "overlapped": true,
+      "vad_detected": true,
+      "classified_backchannel": false,
+      "resumed_same_pcm_context": false,
+      "no_new_request_or_cancel": true,
+      "passed": false
+    },
+    "spoken_redirection": {
+      "overlapped": false,
+      "routed_snow": true,
+      "old_stopped": true,
+      "new_reply_receipt": true,
+      "no_new_worker": true,
+      "passed": false
+    },
+    "job_lifetime": {
+      "unchanged_and_running": false,
+      "completed_after_release": false,
+      "passed": false
+    }
+  },
+  "speech": {
+    "asr_model": "mlx-community/whisper-large-v3-turbo",
+    "tts_backend": "local",
+    "tts_model": "kokoro-int8-multi-lang-v1_0",
+    "tts_voice": "sid-0"
+  },
+  "stimuli": {
+    "delegate": {
+      "text": "Background task write a poem about winter.",
+      "samples": 43083,
+      "sha256": "507098f4f019baa77723827c3d800c364497b52ebf73adaf523db2a644b28898"
+    },
+    "foreground": {
+      "text": "Explain how rain forms.",
+      "samples": 31590,
+      "sha256": "ac58c90326a59ac1ddaab31f371d897970dbfc5df83a3101543287206c1b59c6"
+    },
+    "acknowledge": {
+      "text": "Mm-hmm.",
+      "samples": 16250,
+      "sha256": "182eaca742a9ac21df03b7e709a13e4f23c00a0cb883a39025139b23cbe9f441"
+    },
+    "correct": {
+      "text": "Actually, explain how snow forms instead.",
+      "samples": 47781,
+      "sha256": "b93278acb8519ce654995f720eb6175d06bed2bb9c1dd0d409257139f442f35b"
+    }
+  },
+  "observed": {
+    "delegate": {
+      "start_ns": 12481676355125,
+      "end_ns": 12503384823291,
+      "partial_asr": [
+        "Background tab."
+      ],
+      "final_asr": [
+        "Background task, write a poem about winter."
+      ],
+      "foreground_requests": [
+        "Background task, write a poem about winter."
+      ],
+      "worker_requests": [],
+      "floor_decisions": [
+        "turn"
+      ],
+      "completed_utterances": [],
+      "audible_input_mono_ns": 12481735996333,
+      "overlapping_output_contexts": [],
+      "decisions_and_receipts": [
+        {
+          "event": "floor_decision",
+          "mono_ns": 12487216448583,
+          "session_id": "72e35550353c41f1be34c095f85f06b0",
+          "decision": "turn",
+          "addressee_known": true
+        },
+        {
+          "event": "speech_cancelled",
+          "mono_ns": 12487218543500,
+          "session_id": "72e35550353c41f1be34c095f85f06b0",
+          "epoch": 1
+        }
+      ]
+    },
+    "foreground": {
+      "start_ns": 12503396919875,
+      "end_ns": 12530116040166,
+      "partial_asr": [],
+      "final_asr": [
+        "Explain how rain forms."
+      ],
+      "foreground_requests": [
+        "Explain how rain forms."
+      ],
+      "worker_requests": [],
+      "floor_decisions": [
+        "turn"
+      ],
+      "completed_utterances": [],
+      "audible_input_mono_ns": 12503516053416,
+      "overlapping_output_contexts": [],
+      "decisions_and_receipts": [
+        {
+          "event": "floor_decision",
+          "mono_ns": 12516372146625,
+          "session_id": "72e35550353c41f1be34c095f85f06b0",
+          "decision": "turn",
+          "addressee_known": true
+        },
+        {
+          "event": "speech_cancelled",
+          "mono_ns": 12516375070250,
+          "session_id": "72e35550353c41f1be34c095f85f06b0",
+          "epoch": 2
+        }
+      ]
+    },
+    "acknowledge": {
+      "start_ns": 12530116071166,
+      "end_ns": 12540140107333,
+      "partial_asr": [
+        "MM HUM"
+      ],
+      "final_asr": [],
+      "foreground_requests": [],
+      "worker_requests": [],
+      "floor_decisions": [],
+      "completed_utterances": [],
+      "audible_input_mono_ns": 12530169513291,
+      "overlapping_output_contexts": [
+        "72e35550353c41f1be34c095f85f06b0:2:2"
+      ],
+      "decisions_and_receipts": []
+    },
+    "correct": {
+      "start_ns": 12540140115541,
+      "end_ns": 12582513068125,
+      "partial_asr": [],
+      "final_asr": [
+        "and Memhum actually explain how snow forms instead."
+      ],
+      "foreground_requests": [
+        "and Memhum actually explain how snow forms instead."
+      ],
+      "worker_requests": [],
+      "floor_decisions": [
+        "turn"
+      ],
+      "completed_utterances": [
+        {
+          "context": "72e35550353c41f1be34c095f85f06b0:3:3",
+          "bytes": 567430
+        }
+      ],
+      "audible_input_mono_ns": 12540196401375,
+      "overlapping_output_contexts": [],
+      "decisions_and_receipts": [
+        {
+          "event": "floor_decision",
+          "mono_ns": 12545790594625,
+          "session_id": "72e35550353c41f1be34c095f85f06b0",
+          "decision": "turn",
+          "addressee_known": true
+        },
+        {
+          "event": "speech_cancelled",
+          "mono_ns": 12545795847750,
+          "session_id": "72e35550353c41f1be34c095f85f06b0",
+          "epoch": 3
+        },
+        {
+          "event": "transport_utterance_completed",
+          "mono_ns": 12582495606791,
+          "utterance": "72e35550353c41f1be34c095f85f06b0:3:3",
+          "bytes": 567430,
+          "profile": "course"
+        }
+      ]
+    }
+  },
+  "jobs": {
+    "after_delegation": [],
+    "before_release": [],
+    "after_release": []
+  }
+}

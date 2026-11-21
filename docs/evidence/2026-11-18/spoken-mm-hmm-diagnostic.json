@@ -1,0 +1,171 @@
+{
+  "kind": "supplemental digital PCM, software transport receipts",
+  "clock": "single process monotonic_ns; 20 ms software sink buffers",
+  "ownership": "course bypass",
+  "foreground": "fixed answer fixture",
+  "worker": "gated fixture, real durable supervisor",
+  "scenario": "duplex",
+  "memory": "durable job checkpoint; personal profile memory disabled",
+  "output_tts": "warmed by synthesis of the input stimuli",
+  "acknowledgment": "mm-hmm",
+  "vad": "Silero",
+  "endpointing": "SmartTurn",
+  "checks": {
+    "spoken_delegation": {
+      "exactly_one_worker": true,
+      "correct_goal": true,
+      "no_foreground": true,
+      "durable_running": true,
+      "spoken_receipt": false,
+      "passed": false
+    },
+    "foreground_during_job": {
+      "routed_rain": false,
+      "received_pcm": false,
+      "worker_active": true,
+      "no_new_worker": true,
+      "passed": false
+    },
+    "overlapped_backchannel": {
+      "overlapped": false,
+      "vad_detected": true,
+      "classified_backchannel": false,
+      "resumed_same_pcm_context": false,
+      "no_new_request_or_cancel": true,
+      "passed": false
+    },
+    "spoken_redirection": {
+      "overlapped": false,
+      "routed_snow": true,
+      "old_stopped": false,
+      "new_reply_receipt": false,
+      "no_new_worker": true,
+      "passed": false
+    },
+    "job_lifetime": {
+      "unchanged_and_running": true,
+      "completed_after_release": true,
+      "passed": true
+    }
+  },
+  "speech": {
+    "asr_model": "mlx-community/whisper-large-v3-turbo",
+    "tts_backend": "local",
+    "tts_model": "kokoro-int8-multi-lang-v1_0",
+    "tts_voice": "sid-0"
+  },
+  "stimuli": {
+    "delegate": {
+      "text": "Background task write a poem about winter.",
+      "samples": 42943,
+      "sha256": "1a4173bd8299eaedd63e1266d43f1179c67020b959e0f8547f42cc904bbf4172"
+    },
+    "foreground": {
+      "text": "Explain how rain forms.",
+      "samples": 31609,
+      "sha256": "da8d6444f078d7d30f519602097820bcff4bf0a366c8419ced99d6ab1b71a218"
+    },
+    "correct": {
+      "text": "Actually, explain how snow forms instead.",
+      "samples": 47752,
+      "sha256": "83528fbe8e61e70a0ffdfb788ff6f7c38d18c13f6185dcb13ab0fd88d6e87f16"
+    },
+    "acknowledge": {
+      "text": "Mm-hmm.",
+      "samples": 16053,
+      "sha256": "9f1f193db0172008357f6e7de91b0d458a45b520ce66e05739ae9db497366ec0"
+    }
+  },
+  "jobs": {
+    "after_delegation": [
+      {
+        "id": "2f955575258a4638898ece04976598f1",
+        "revision": 1,
+        "status": "running",
+        "prompt": "write a poem about winter."
+      }
+    ],
+    "before_release": [
+      {
+        "id": "2f955575258a4638898ece04976598f1",
+        "revision": 1,
+        "status": "running",
+        "prompt": "write a poem about winter."
+      }
+    ],
+    "after_release": [
+      {
+        "id": "2f955575258a4638898ece04976598f1",
+        "revision": 1,
+        "status": "completed",
+        "prompt": "write a poem about winter."
+      }
+    ]
+  },
+  "observed": {
+    "delegate": {
+      "start_ns": 17241067592833,
+      "end_ns": 17262902562875,
+      "partial_asr": [
+        "Background tab."
+      ],
+      "final_asr": [
+        "Background task, write a poem about winter."
+      ],
+      "foreground_requests": [],
+      "worker_requests": [
+        "write a poem about winter."
+      ],
+      "floor_decisions": [
+        "turn"
+      ],
+      "completed_utterances": []
+    },
+    "foreground": {
+      "start_ns": 17262902869291,
+      "end_ns": 17286345426416,
+      "partial_asr": [],
+      "final_asr": [],
+      "foreground_requests": [],
+      "worker_requests": [],
+      "floor_decisions": [],
+      "completed_utterances": []
+    },
+    "acknowledge": {
+      "start_ns": 17286345451375,
+      "end_ns": 17288901490833,
+      "partial_asr": [],
+      "final_asr": [],
+      "foreground_requests": [],
+      "worker_requests": [],
+      "floor_decisions": [],
+      "completed_utterances": []
+    },
+    "correct": {
+      "start_ns": 17288901494500,
+      "end_ns": 17383018397541,
+      "partial_asr": [],
+      "final_asr": [
+        "Explain how rain forms. Memhum. Actually explain how snow forms instead."
+      ],
+      "foreground_requests": [
+        "Explain how rain forms. Memhum. Actually explain how snow forms instead."
+      ],
+      "worker_requests": [],
+      "floor_decisions": [
+        "turn"
+      ],
+      "completed_utterances": []
+    }
+  },
+  "trial": "one predeclared warm-service diagnostic repeat of the original, unchanged scoring",
+  "sink_pcm_bytes": 131764,
+  "playback_failures": [
+    {
+      "event": "playback_failed",
+      "mono_ns": 17298080834041,
+      "session_id": "38bdf139e72a403791b80cc157aa5142",
+      "error_type": "TimeoutError"
+    }
+  ]
+}

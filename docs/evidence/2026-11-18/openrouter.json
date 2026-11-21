@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-18",
+  "kind": "Public endpoint catalog and local transport checks",
+  "live_authenticated_inference": "unmeasured; OPENROUTER_API_KEY absent",
+  "catalog": [
+    {
+      "url": "https://openrouter.ai/api/v1/models/google/gemini-2.5-flash-lite/endpoints",
+      "provider_name": "Google AI Studio",
+      "tag": "google-ai-studio",
+      "relevant_advertised_parameters": ["reasoning", "tools", "tool_choice", "max_tokens"]
+    },
+    {
+      "url": "https://openrouter.ai/api/v1/models/openai/gpt-oss-120b/endpoints",
+      "provider_name": "Cerebras",
+      "tag": "cerebras/fp16",
+      "relevant_advertised_parameters": ["reasoning", "reasoning_effort", "max_tokens"]
+    }
+  ],
+  "transport": {
+    "command": ".venv313/bin/python -m unittest tests.test_openrouter_v1 tests.test_setup_v1 tests.test_pi_foreground_v1 tests.test_harness_v1 tests.test_lookup_v1",
+    "tests": 55,
+    "skipped": 0,
+    "failed": 0,
+    "installed_pi_rpc": "Pi CLI to local fixture OpenRouter HTTP endpoint; captured three worker requests and three generation-accounting queries. A removed profile alias appeared in revision 1 and was absent from the complete revision 2 request messages",
+    "worker_request_projection": {
+      "model": "openai/gpt-oss-120b",
+      "reasoning": {"effort": "medium"},
+      "provider": {"only": ["cerebras"], "allow_fallbacks": false, "require_parameters": true},
+      "tool_count": 0
+    },
+    "accepted_fixture_provider": "Cerebras",
+    "rejected_fixture_provider": "Unexpected",
+    "spoken_output": "Fixture text only; thinking excluded"
+  }
+}
