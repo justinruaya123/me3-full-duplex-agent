@@ -14,7 +14,7 @@ export function lectureSiteRequest(text) {
 
 // The bridge inherits only the worker's inference configuration and host basics.
 export function workerEnv(env, project) {
-  const keys = ["PATH", "HOME", "LANG", "TMPDIR", "SSL_CERT_FILE", "SSL_CERT_DIR",
+  const keys = ["PATH", "HOME", "LANG", "TMPDIR", "SSL_CERT_FILE", "SSL_CERT_DIR", "PLAYWRIGHT_BROWSERS_PATH",
     "NODE_EXTRA_CA_CERTS", "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY",
     "ME3_LECTURE_SOURCE", "ME3_LECTURE_CACHE", "ME3_FOREGROUND_PROFILE", "ME3_FOREGROUND_MODEL",
     "ME3_FOREGROUND_PROVIDER", "ME3_FOREGROUND_THINKING", "ME3_PI_BIN", "PI_CODING_AGENT_DIR",

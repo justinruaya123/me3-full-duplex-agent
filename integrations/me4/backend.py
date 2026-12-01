@@ -219,7 +219,7 @@ class Host:
         from beemo.runtime.me3.job_service import request as send
         runtime = Path(self.env["ME4_BEEMO_RUNTIME"])
         keys = {"PATH", "HOME", "LANG", "TMPDIR", "TEMP", "TMP", "SystemRoot", "USERPROFILE",
-                "APPDATA", "LOCALAPPDATA", "ME3_CLIENT_HOME", "ME3_NODE", "ME3_PI_BIN",
+                "APPDATA", "LOCALAPPDATA", "PLAYWRIGHT_BROWSERS_PATH", "ME3_CLIENT_HOME", "ME3_NODE", "ME3_PI_BIN",
                 "PI_CODING_AGENT_DIR", "ME3_LECTURE_CACHE", "ME3_LECTURE_SOURCE",
                 "SSL_CERT_FILE", "SSL_CERT_DIR", "HTTPS_PROXY", "NO_PROXY", "PYTHONUTF8",
                 "ME3_WORKER_PROVIDER", "ME3_WORKER_MODEL", "ME3_FOREGROUND_PROFILE",

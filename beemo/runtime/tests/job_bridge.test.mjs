@@ -27,3 +27,8 @@ test("the window can poll pending job notices on a new chat", {timeout:15000}, a
     await rm(temp, {recursive:true, force:true});
   }
 });
+
+test("portable website jobs inherit the packaged Chromium directory", () => {
+  const env = workerEnv({PLAYWRIGHT_BROWSERS_PATH:"D:/Beemo/runtime/browsers"}, "D:/Beemo");
+  assert.equal(env.PLAYWRIGHT_BROWSERS_PATH, "D:/Beemo/runtime/browsers");
+});

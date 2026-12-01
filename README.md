@@ -21,6 +21,19 @@ implementation and verification behind those comments.
 
 ## Native Windows Beemo
 
+For a second Windows x64 testing machine, extract the portable distribution
+and double-click `Beemo.cmd`. Run `Beemo.cmd check` for an offline smoke test.
+The kit includes Python, Node, Pi, Chromium, the lecture PDFs and the Rust
+executable. First use downloads the pinned Beemo voice and uses the tester's
+own Pi login and Deepgram key. [Testing and sign-in instructions](beemo/portable/START-HERE.txt)
+
+To build the ZIP from a prepared Windows checkout, run the following in
+PowerShell with the path to the app-local x64 CRT from Visual Studio Build Tools.
+
+```powershell
+.local/windows-frontend/venv/Scripts/python.exe beemo/portable/build.py --crt "C:/path/to/x64/Microsoft.VC143.CRT" --output dist/Beemo-Windows-x64.zip
+```
+
 Run `python beemo/setup.py` to build the ME4 replacement and open the Beemo
 window. Its Rust session controller uses the existing `.env`, microphone picker,
 face, Files and Agents panels. Pi.dev is the default delegated worker. The
