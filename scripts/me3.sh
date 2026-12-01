@@ -29,6 +29,9 @@ if [[ -z "${ME3_PI_BIN:-}" && -x .local/pi-cli/node_modules/.bin/pi ]]; then
 fi
 if [[ $# -gt 0 ]]; then shift; fi
 case "$mode" in
+  context) exec "$runtime_python" -m me3.context "$@" ;;
+  study) exec "$runtime_python" -m me3.study "$@" ;;
+  files) exec "$runtime_python" -m me3.files "$@" ;;
   tts-probe) exec "$runtime_python" -m me3.tts_probe "$@" ;;
   doctor) exec "$runtime_python" -m me3.doctor "$@" ;;
   agent|pi|course)
@@ -37,10 +40,21 @@ case "$mode" in
       exit 2
     fi
     extensions=(--extension "$PWD/me3/pi_extension.mjs")
+    pi_tools=me3_route,me3_files,me3_github,me3_prototype
+    if [[ "$mode" != course && -n "${ME3_LECTURE_SOURCE:-}" ]]; then
+      if [[ ! -d "$ME3_LECTURE_SOURCE" ]]; then
+        echo "The selected lecture folder is unavailable." >&2
+        exit 2
+      fi
+      export ME3_LECTURE_PYTHON="${ME3_LECTURE_PYTHON:-$PWD/$runtime_python}"
+      export ME3_LECTURE_SOURCE
+      extensions+=(--extension "$PWD/integrations/bmo_lectures.mjs")
+      pi_tools+=,lecture_material
+    fi
     if [[ "$ME3_FOREGROUND_PROVIDER/$ME3_FOREGROUND_MODEL" == openai-codex/gpt-6-luna ]]; then
       extensions+=(--extension "$PWD/me3/pi_luna_voice.mjs")
     fi
-    exec "${ME3_PI_BIN:-pi}" --tools me3_route,me3_files,me3_github,me3_prototype --no-extensions --no-skills --skill "$PWD/me3/skills/github/SKILL.md" --no-prompt-templates \
+    exec "${ME3_PI_BIN:-pi}" --tools "$pi_tools" --no-extensions --no-skills --skill "$PWD/me3/skills/github/SKILL.md" --no-prompt-templates \
       --no-context-files "${extensions[@]}" --provider "${ME3_FOREGROUND_PROVIDER:?}" \
       --model "${ME3_FOREGROUND_MODEL:?}" --thinking off \
       --append-system-prompt "$(<me3/skills/github/SKILL.md)" \
@@ -50,5 +64,5 @@ case "$mode" in
   console) exec "$runtime_python" -m me3.runtime "$@" ;;
   voice) exec "$runtime_python" -m me3.runtime --voice "$@" ;;
   speech) exec .speech-venv312/bin/python -m me3.speech_server "$@" ;;
-  *) printf '%s\n' 'Usage: scripts/me3.sh {agent|pi|course|doctor|console|voice|speech|tts-probe} [args]' >&2; exit 2 ;;
+  *) printf '%s\n' 'Usage: scripts/me3.sh {agent|pi|course|context|files|study|doctor|console|voice|speech|tts-probe} [args]' >&2; exit 2 ;;
 esac

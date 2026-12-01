@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:me4:presentation:v1",
+  "title": "ME4 Presentation v1",
+  "type": "object",
+  "properties": {
+    "kind": {
+      "type": "string",
+      "enum": [
+        "answer",
+        "clarification",
+        "progress",
+        "error"
+      ]
+    },
+    "speech": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "text_without_visual": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "after_visual_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "text",
+          "text_without_visual",
+          "after_visual_id",
+          "evidence_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "visuals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "markdown",
+              "table",
+              "source_view",
+              "artifact"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "markdown": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "source_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "artifact_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "markdown",
+          "columns",
+          "rows",
+          "source_ref",
+          "artifact_ref",
+          "evidence_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "terminal": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "kind",
+    "speech",
+    "visuals",
+    "terminal"
+  ],
+  "additionalProperties": false
+}

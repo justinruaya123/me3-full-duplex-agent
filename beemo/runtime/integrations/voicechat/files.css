@@ -1,0 +1,33 @@
+#file-view {display:grid;grid-template-columns:minmax(145px,36%) minmax(0,1fr);min-height:0;flex:1;color:inherit}
+#file-view[hidden] {display:none}
+#file-view aside,#file-view article {overflow:auto;min-width:0;padding:16px}
+#file-view aside {border-right:1px solid #66836e55}
+#file-view h2 {font-size:1rem;margin:0 0 .8rem}
+#file-view h3 {font-size:.87rem;margin:1rem 0 .4rem}
+#file-view h4 {font-size:.86rem;margin:.2rem 0;overflow-wrap:anywhere}
+#file-view small {font-size:.76rem;color:#475e51}
+#file-path {display:flex;flex-wrap:wrap;gap:.16rem;margin-bottom:.8rem}
+#file-path button {font-size:.75rem;overflow-wrap:anywhere}
+#file-path button+button::before {content:"› ";color:#657669}
+#file-tree {border-left:1px solid #85998a77;padding-left:.4rem}
+#file-tree button {display:flex;align-items:center;gap:.55rem;width:100%;min-height:34px;text-align:left;background:transparent;border-radius:4px;overflow-wrap:anywhere}
+#file-tree button:hover,#file-tree button:focus-visible {background:#adc8af55}
+#file-tree button {padding-inline-start:calc(.45rem + var(--depth,0)*.75rem)}
+#file-tree .file-ancestor {min-height:25px;color:#49624f;font-size:.83rem}
+#file-tree button.in-context {box-shadow:inset 3px 0 #33784a;background:#a9d7b344}
+#file-preview p,#file-view pre {font:inherit;font-size:.83rem;white-space:pre-wrap;overflow-wrap:anywhere;margin:.4rem 0}
+#file-preview:not(:empty) {margin-top:1rem;padding-top:1rem;border-top:1px solid #66836e55}
+#file-request {margin:.3rem 0;font-weight:600;overflow-wrap:anywhere}
+#file-inputs section {display:flex;align-items:flex-start;gap:.65rem;padding:.7rem 0;border-top:1px solid #66836e44}
+#file-inputs section div {min-width:0}
+#file-inputs img {width:min(24%,120px);max-height:130px;object-fit:contain;border:1px solid #66836e44}
+@media(max-width:560px){#file-view{grid-template-columns:1fr;grid-template-rows:minmax(110px,36%) minmax(0,1fr)}#file-view aside{border-right:0;border-bottom:1px solid #66836e55}#file-view aside,#file-view article{padding:10px}#workspace header nav{min-width:0;overflow-x:auto}}
+@media(max-width:560px){
+  #workspace header{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto}
+  #workspace header nav{grid-column:1/-1;grid-row:2;padding-bottom:3px}
+  #workspace #appearance-work{grid-column:2}
+  #workspace header nav button{flex:1;padding:6px 4px}
+  #workspace #fullscreen,#workspace #close{width:32px;height:32px}
+  #file-tree .file-ancestor{min-height:22px}
+  #file-path{margin-bottom:.3rem}
+}

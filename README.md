@@ -19,9 +19,76 @@ For development, start with the [architecture review and diagrams](docs/ARCHITEC
 Comment on diagram or decision IDs in chat; the agent maintains the design,
 implementation and verification behind those comments.
 
+## Native Windows Beemo
+
+Run `python beemo/setup.py` to build the ME4 replacement and open the Beemo
+window. Its Rust session controller uses the existing `.env`, microphone picker,
+face, Files and Agents panels. Pi.dev is the default delegated worker. The
+same controller accepts Hermes; foreground inference is configured separately.
+Use the [ME4 launch and harness settings](docs/SETUP.md#me4-replacement).
+
+Run `python beemo/setup.py --legacy` for the previous Pi terminal.
+Use **Pi state and streams → Files** beside **Agents** to explore the attached
+collection. Moving over folders reveals their children. Moving over a file
+previews its text. The other pane shows the source excerpts and page images
+supplied for the current question and the checked text attached to the voice
+agent. For example, ask “Why do the orange dots spread out in the CNN receptive
+field?” Browsing and asking questions work independently.
+
+Run `python beemo/benchmark.py` for the native regression and retrieval checks.
+[Installation and benchmark options](docs/SETUP.md#native-windows-beemo)
+
 ## Main Pi tools
 
 Ask a public factual question for a brief Brave answer, or ask for news or research to get web sources. Ask Pi to prototype a page to watch it render as the model writes. The GitHub tool can clone, pull, commit selected chat files, push, and configure GitHub Pages with terminal approval. Setup, examples, and microphone-off launch instructions are in the [main Pi tools guide](docs/SETUP.md#main-pi-tools).
+
+### Read and ask about local files
+
+Put reference files in `context/` and run the indexer after adding or changing them. This project-wide folder is shared by the local operator's chats. Files added there and the SQLite index under `.local/file-index/` are Git-ignored. The four public lecture decks are available in `LE3/corpus/`. To seed a fresh checkout, run `mkdir -p context/LE3` and `cp LE3/corpus/*.pdf context/LE3/`. For a minimal Python installation, install the optional readers and web client with `.venv313/bin/python -m pip install -e '.[context,web]'`.
+
+```sh
+./scripts/me3.sh context index
+./scripts/me3.sh context search "evidence lower bound true posterior"
+./scripts/me3.sh context ask "On the VAE slide with four arrows, which KL measures the gap to the evidence?"
+./scripts/me3.sh context ask --file LE3/VAE.pdf --page 14 "Explain the two KL terms."
+./scripts/me3.sh context web --site ocw.mit.edu "linear algebra projections"
+```
+
+In Pi, type `/me3 context QUESTION` to ask about the same folder. The host sends the result back to the attached chat. The terminal also accepts an individual file, another directory or a ZIP via `./scripts/me3.sh files COMMAND SOURCE ...`.
+
+| Command | What it does |
+| --- | --- |
+| `context status` | Shows indexed passages, skipped files and reasons. |
+| `context search "QUESTION"` | Ranks local text and filenames and reopens the best passages. PDF page numbers count from one, including front matter. |
+| `context prompt "QUESTION"` | Previews the text request and lists selected images in order, locally. |
+| `context ask "QUESTION"` | Sends the question, selected excerpts and up to four rendered pages or images to the configured foreground. Visual answers require an image-capable model. |
+| `context ask --file NAME --summary` | Summarizes a bounded sample of the named source. Use an exact relative filename. |
+| `context read ID` | Reopens the original cited passage. For comparisons, repeat `--ref ID` on an `ask` request. |
+| `context crop ID LEFT TOP RIGHT BOTTOM --out crop.png` | Writes the cited region from the same source. Add `--mark` to outline it on the full page. Use the returned four integers (0–1000 from the upper left) and a new output filename. |
+| `context web "PUBLIC QUERY" --site DOMAIN` | Sends an explicitly entered query to Brave. The domain is optional. Returns dated search excerpts and deduplicated source URLs. With a domain restriction, returned hosts must match the domain or a subdomain. |
+
+PDFs use native text and local English OCR. PNG/JPEG figures can be found by OCR labels, filenames and Markdown image captions. DOCX and PPTX yield paragraph text and their embedded PNG/JPEG images, with the container name and slide or body part in each citation. Export editable shapes, charts and SmartArt to PDF when the rendered layout matters. Select a known PDF page with `--file NAME --page N` or an image with `--file NAME`. A visual answer includes the cited region on the original source. Text answers include exact quotations and line numbers. [Setup and transfer](docs/SETUP.md#local-document-retrieval)
+
+Collections may be deep directories, single documents or stored/deflated ZIPs. The reader enforces a 64 MiB input and extraction budget, 1,024 pages per PDF and 4,096 entries. PDF and Office containers may use the collection budget, while other individual files are limited to 4 MiB. Common UTF-8 prose and structured-text formats are supported. Check `status` for skipped files and reasons. A successful reindex assigns new citation IDs. Compatible indexes reuse OCR for unchanged members. [Supported text types](me3/file_sources.py) · [Measured slide accuracy](LE3/results/visual/report.md)
+
+### Try BMO with lecture slides and teaching guides
+
+Load the selected public lectures and start a lecture session from this checkout:
+
+```sh
+python3 docs/evidence/2026-12-01-lecture/load.py
+./scripts/me3.sh files index .local/lecture-source
+./scripts/bmo-lectures.sh .local/lecture-source --terminal
+```
+
+Try “CNN receptive field, what's with the orange dots?” or “Make me a website about the different neural nets.” The local website shows the full cited page. Expand **Inspect cited detail** to see the selected crop. For the same artifact path directly from the terminal, use `./scripts/me3.sh study .local/lecture-source "Make me a website about the different neural nets." --out networks.html` with an unused filename. [Lecture test and source manifest](docs/evidence/2026-12-01-lecture/README.md)
+
+To keep the collection selected on subsequent Pi launches, set
+`ME3_LECTURE_SOURCE` in the operator's `.env` to the indexed folder. The
+normal Pi tools remain available. Try “Use my slides to explain convolution;
+also search the web for PyTorch Conv2d documentation.” The lecture citation
+identifies a source page and the web lookup supplies public links. Remove the
+setting to deselect the folder. [BMO setup](docs/SETUP.md)
 
 ## November 18 deployment
 
@@ -41,11 +108,19 @@ For the regular owner-verified profile, run `./scripts/me3.sh`. It opens the mic
 | Speak again while Pi is answering. | The trusted-room demo stops its current reply and listens for the new turn. |
 | Enter `/me3 duplex` or press **F6** (Fn + F6 on media-key Mac keyboards). | Pauses or resumes full-duplex mode for the whole conversation. |
 | Type `/me3 jobs` or `/me3 result JOB_ID`. | Inspect recent jobs or read the full result in the terminal. |
-| Type `/me3 enroll OWNER` after the configured wake phrase. | Deliberately arms enrollment for the owner-verified profile. |
+| Say the configured wake phrase, then type `/me3 enroll OWNER`. | Speak a second clean sample in the same voice. Each recording needs at least two seconds. Once verified, the caller can ask follow-ups without repeating the phrase. |
 
 Every main Pi chat has a private work folder. Type `/me3 folder` for its path, or ask “What are my files here?” Save a note with `/me3 save plan.txt = Meet at noon`. You can then ask by voice, “What time is the meeting in plan dot txt?” A new chat gets a fresh folder. Resuming a chat restores its folder.
 
 The package manifest registers the extension in `me3/pi_extension.mjs`. The launcher loads the client environment, selects Luna with reasoning off, and allowlists the ME3 routing and session file tools. The interactive Pi model handles typed turns. Voice uses a separately interruptible Pi RPC session through the same local runtime. [Setup and session lifecycle](docs/SETUP.md#native-pidev-terminal)
+
+### GPT-Live 1.1 prototype
+
+With `OPENAI_API_KEY` in your private environment, start Pi and enter
+`/me3 voice live`. If voice is already open, enter `/me3 end` first. The
+prototype uses a trusted room and streams microphone audio to OpenAI. ME3
+uses the configured Pi.dev foreground and worker for deeper work, and Brave
+for public lookups. [Setup and matched overlap check](docs/SETUP.md#gpt-live-11-prototype)
 
 ## Historical Mac setup and reproduction
 
@@ -96,8 +171,9 @@ Console commands include `/site build a portfolio`, `/jobs`, `/status ID`,
 `/revise ID make it blue`, `/result ID`, `/preview ID`, `/cancel ID`, `/focus ID`,
 `go back`, `/end`, and `/start OWNER`. `/end` ends the session; `/quit` explicitly
 shuts down the runtime and marks unfinished work interrupted. A restart does
-not replay unknown actions. Voice wake opens a candidate; `/enroll OWNER` must
-be armed locally before a clean reference can establish ownership. `/mute`
+not replay unknown actions. A clean, committed wake opens a candidate. After
+local `/enroll OWNER`, the verifier must match the wake audio to the new
+reference. A failed comparison requires a fresh wake. `/mute`
 clears capture/reference state independently of inference. Use `/end` and
 `/voice` to open a fresh voice session after muting.
 

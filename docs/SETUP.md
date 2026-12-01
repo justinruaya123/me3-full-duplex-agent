@@ -1,6 +1,239 @@
 # Reproducible setup and qualification
 
+## ME4 replacement
+
+From the checkout, run `python beemo/setup.py` on Windows. Setup uses stable
+Rust/Cargo with a working native linker, Git, uv and npm. The first run builds
+`.local/bmod-target/release/bmod.exe`. Subsequent launches can use that binary
+directly. On this machine the checkout has a Rustup Windows GNU override.
+
+```powershell
+$bmod = '.\.local\bmod-target\release\bmod.exe'
+& $bmod doctor
+& $bmod window
+& $bmod ask '/files What does the CNN receptive-field diagram show?'
+& $bmod --profile live doctor
+& $bmod live-smoke
+```
+
+The default window opens with the microphone off. Select a microphone in
+Settings, then click the mic button. The console also accepts typed turns.
+Ask about the attached folder or use `/files <question>`. Original pages can
+be included for visual questions. The Files panel shows the excerpts and page
+images actually sent. For a public lookup use `/lookup <standalone query>`.
+A mixed request can name its public clause explicitly, e.g. “Explain the CNN
+slide and search the web for convolutional receptive fields.”
+
+Use `/task <brief>` or say “Delegate a task: …” to start a local draft.
+`/jobs` lists jobs, `/read <id>` displays the result, and `/cancel <id>`
+cancels that job. A new conversational turn leaves the draft running. Close
+the console with `/quit`. The supervisor records interrupted jobs on shutdown.
+
+The launcher reads `.env` or `ME3_ENV_FILE`; process environment values take
+precedence. It maps transferred macOS Pi paths to the bundled Windows CLI and
+local Pi login directory. The configured foreground role stays independent
+of `ME3_HARNESS`. For example, the following selects the installed Hermes
+worker with an explicit OpenAI API destination and the existing credential
+name. Use a model enabled on your account.
+
+```powershell
+$env:ME3_MODEL = 'gpt-6-luna'
+$env:ME3_MODEL_PROVIDER = 'openai'
+$env:ME3_MODEL_BASE_URL = 'https://api.openai.com/v1'
+$env:ME3_HERMES_API_KEY_ENV = 'OPENAI_API_KEY'
+& $bmod --harness hermes doctor
+& $bmod --harness hermes window
+```
+
+On Windows the adapter can read the Hermes installation's selected Python
+environment. Set `ME3_HERMES_ROOT` and `ME3_HERMES_PYTHON` for an explicit
+checkout and interpreter. The supported source revisions and transport
+boundaries are in [provider contracts](PROVIDER_CONTRACTS.md).
+
+Set `ME3_FOREGROUND_PROFILE=responses`, `ME3_FOREGROUND_MODEL` and
+`ME3_FOREGROUND_THINKING=none` to select hosted Responses. A configured
+Pi or compatible foreground continues to use its existing settings. To use
+native GPT-Live, launch with `--profile live` or enter `/profile live` in the
+console. A switch checks the new configuration, closes the old media session
+and clears its history. `/profile cascaded` restores Beemo speech. Live
+delegations show a timestamp-matched transcript in the console. Use
+`/confirm` to send the displayed request; a later fragment invalidates it.
+Ordinary Live conversation needs no confirmation. `live-smoke` opens and
+closes the provider session with no media.
+
+Use `python beemo/setup.py --legacy` to return to the previous Pi terminal.
+Its benchmark, commands and tool set are described below. ME4 and the legacy
+terminal share the desktop window lock; close the active window before changing
+launchers. Qualification results are in [the Windows baseline](BASELINE.md).
+
+## Native Windows Beemo
+
+Use Windows with Git, uv, npm and Chrome or Edge. The installer uses uv to
+provision Python 3.13 and installs Node 24.13.0 locally. From this checkout:
+
+```powershell
+python beemo/setup.py --setup-only
+python beemo/setup.py
+python beemo/benchmark.py
+```
+
+The Windows runtime source is in `beemo/runtime`. Setup installs it under
+`.local/bmo-windows`, restores both npm packages from their lockfiles,
+downloads and checks the pinned Piper ONNX model and configuration, and
+bakes the local voice cues. The pinned Pipecat package supplies the Silero
+and SmartTurn models. Setup reuses a verified installation and preserves the
+operator profile, microphone choice, jobs and private `.env`. Sign in with
+`/login` in the Pi console when using a fresh Pi profile. Configure the
+Deepgram key in the client `.env` for speech input.
+
+A new installation selects the eight public lecture PDFs. The loader checks
+their SHA-256 hashes. An existing `ME3_LECTURE_SOURCE` selects the operator's
+collection. Set it to an empty value to detach it. Run
+`python beemo/setup.py --setup-only --reindex` after changing the attached
+files. Existing indexes retain their OCR. Fresh indexes use English Tesseract
+when installed. Without it, the eight example PDFs reuse bundled page OCR
+matched by original file SHA-256. Other documents use native text. The
+bundled OCR contains search terms from the working index. At answer time
+Beemo reopens the original PDF to obtain the page image.
+
+The Files tab streams updates from the current window. Hover over a folder,
+zoom into it, or use a folder button and the right arrow key. The path above
+the tree takes you back. Hover or focus a file to preview it. Highlighted
+branches contain document inputs from the current request. The context pane
+shows reader requests in order, including the supplied file, excerpt, page
+or line range and a verified preview of each page image. The voice agent's
+document input appears under those requests.
+
+The default benchmark checks local routing and retrieves the expected CNN and
+Transformer pages from the example index. `--live` uses the configured Pi
+foreground for a typed question. `--browser` uses headless Chrome with a
+temporary window and a real typed Pi turn, renders the supplied page, and
+checks desktop and mobile layouts. Both live options use the public lecture
+fixture and keep the microphone closed. `--full` also runs checkout-wide
+Python discovery. Each option reports its own failures.
+
+## Local document retrieval
+
+From the checkout, install the optional Python readers in the environment used by
+ME3. Install Tesseract with English language data on the indexing machine.
+
+```sh
+python -m pip install -e '.[context,web]'
+# macOS
+brew install tesseract
+# Debian, Ubuntu or Raspberry Pi OS
+# sudo apt-get install tesseract-ocr tesseract-ocr-eng
+```
+
+Place documents in `context/`, then use the same Python environment to run:
+
+```sh
+python -m me3.context index
+python -m me3.context status
+python -m me3.context search "your question"
+python -m me3.context ask "your question"
+```
+
+The launcher equivalents are `./scripts/me3.sh context …` for the project folder
+and `./scripts/me3.sh files index /path/to/collection` for a selected file,
+directory or ZIP. In the native Pi agent terminal (`./scripts/me3.sh agent`),
+type `/me3 context QUESTION` to use the project index. Search runs locally.
+An explicit `ask` or typed context question sends the selected excerpts and
+original page images to the configured foreground. Visual answers require an
+image-capable foreground.
+
+PDF indexing recognizes English text on every page, including tables, diagrams
+and scans. `status` reports the number of pages processed as `ocr_pages`.
+`index --no-ocr` explicitly selects the faster native-text path. Existing indexes
+remain readable. Rebuild once to enable OCR on an older collection. A failed
+OCR refresh preserves the last successful index. A successful refresh assigns
+new citation IDs. The index and operator documents stay on the local machine.
+On a new computer, copy your own documents into `context/` and index them there.
+
+Use `ask --file notes.pdf --page 3 "Explain the table"` to select a page directly.
+`--literal` searches exact substrings in original text. OCR terms help locate a
+page. Substantive visual claims cite the original file, page and bounding box.
+Ordinary text claims cite original quotations and lines.
+
+For hybrid parent retrieval, configure `OPENAI_API_KEY` in the client’s private
+`.env`. The launcher loads that file. Indexing with `--hybrid` sends the selected
+collection’s passage text, filenames and OCR/caption text to OpenAI. Searching
+with `--hybrid` sends the question parts to the same text embedding model.
+Plain search continues to use local BM25 on either kind of index.
+
+```sh
+ME3_OCR_TIMEOUT_SECONDS=180 ./scripts/me3.sh files index LE3/corpus --hybrid
+./scripts/me3.sh files search LE3/corpus --hybrid "Which slide shows the generator training graph?"
+./scripts/me3.sh files ask LE3/corpus --hybrid "Explain the arrows in the generator training graph."
+```
+
+The same flag works with `context index`, `context search`, `context prompt`
+and `context ask`. Each hybrid rebuild embeds the selected collection again.
+Reusing the completed index for a search embeds only the question.
+Tesseract has a 30-second deadline per page by default. For dense figures,
+`ME3_OCR_TIMEOUT_SECONDS` accepts an integer from 1 to 300 seconds.
+
 For new setups, follow the [November 18 two-host deployment](DEPLOYMENT_2026-11-18.md). The earlier Mac profile below uses `ME3_TTS_BACKEND=server` for historical comparisons.
+
+### Add an extracted lecture folder to the built-in Pi in BMO
+
+Run these commands in the ME3 checkout with the context extra and English
+Tesseract installed. The loader retrieves the eight pinned public lecture and
+guide PDFs for the example. To use your own extracted folder, skip the loader
+and use that folder's path in both remaining commands.
+
+```sh
+python3 docs/evidence/2026-12-01-lecture/load.py .local/lecture-source
+./scripts/me3.sh files index .local/lecture-source
+./scripts/bmo-lectures.sh .local/lecture-source --terminal
+```
+
+Type “CNN receptive field, what's with the orange dots?” or “Make me a
+website about the different neural nets.” The existing Pi gains a
+`lecture_material` tool alongside its normal tools. Local matching sends a
+boolean hint to Pi before it chooses a tool. Public queries use BMO’s
+existing Brave tool and its topic checks. To combine both, try “Use my CNN
+lecture slides to explain convolution; also search the web for PyTorch Conv2d
+documentation.” Only the separate public subject is authorized for Brave.
+The configured image-capable foreground receives the selected excerpts and
+original page images. The final text pairs each checked claim with its source
+path and page or lines. Mixed answers list the URLs returned by the public
+search below the lecture evidence. The voice host reads the brief answer
+and keeps source locations on screen. A static course summary sheet returns the
+absolute path to a private, self-contained HTML file under
+`.local/lecture-artifacts/`. Open the file in a browser to read its cited
+claims and the full original page. Expand **Inspect cited detail** below a
+figure to check the cited crop. The caption gives the path inside the selected folder and
+the one-based page number for opening the original document.
+
+For an interactive lecture build, try “Create a 3D Transformer visualization
+from the attached lecture slides.” Beemo returns a job ID. You can close the
+submitting session immediately. In ME4, use `bmod ask "/jobs"` in a fresh
+terminal, then `bmod ask "/read JOB_ID"` to get the local HTML path.
+In native Pi, resume the original chat and open Agents. **View slide** opens
+the cited page embedded in the site. The verified ZIP is beside the site's
+directory in the job revision.
+
+The launcher uses an installed BMO checkout that contains
+`integrations/voicechat/start.sh`. It recognizes this checkout or the linked
+`hermes/bmo-combined-source` worktree. Elsewhere set `ME3_BMO_ROOT` to your
+installed BMO root. Use `ME3_LECTURE_PYTHON` for a nondefault client Python.
+Use `ME3_LECTURE_CACHE` when the collection was indexed in a custom directory.
+For one text-only request, append `--no-session --print "your question"` to
+the terminal command. In an interactive BMO terminal, `/me3 duplex` uses the
+configured live speech path. BMO commits a microphone transcript before the
+lecture tool can use it. The same tools are available in the standard BMO launcher when its client
+`.env` sets `ME3_LECTURE_SOURCE` to the indexed folder. A relative path
+resolves in the ME3 client checkout. Remove this setting or launch with an
+empty `ME3_LECTURE_SOURCE` to leave the collection unattached. The explicit
+folder passed to `bmo-lectures.sh` takes precedence.
+
+For a BMO checkout that predates the lecture hook, apply the small
+[launcher and lookup adapter](../integrations/bmo-lecture-hooks.patch) to that
+checkout once. From the ME3 client root, with `ME3_BMO_ROOT` set, run
+`git -C "$ME3_BMO_ROOT" apply --check "$PWD/integrations/bmo-lecture-hooks.patch"`,
+then the same command without `--check`. The BMO worktree installed on this
+Mac already has the hook.
 
 ## Main Pi tools
 
@@ -33,6 +266,49 @@ The hidden credential prompts cover Whisper, optional server Kokoro, OpenRouter,
 | `python3 start.py --demo` | Open Pi with trusted-room voice, using the configured Whisper endpoint. |
 | `python3 start.py --no-prompt --setup-only` | Install or verify dependencies and assets, skip every key prompt, then exit. |
 | `python3 start.py --speech-server --setup-only` | Also install the Apple Silicon MLX service. A supplied shared speech token configures client and server together. Run `./scripts/me3.sh speech` in the server terminal. |
+
+## GPT-Live 1.1 prototype
+
+Install the optional Live dependencies into the existing ME3 checkout. Keep
+`OPENAI_API_KEY` in the private shell environment or client `.env`. Use an
+OpenAI project key with access to `gpt-live-1.1`.
+
+```sh
+.venv313/bin/python -m pip install -e '.[live]'
+./scripts/me3.sh agent --me3-voice-mode off
+```
+
+In Pi, enter `/me3 voice live`. You can also launch with
+`./scripts/me3.sh agent --me3-voice-mode live`. F6 pauses and resumes the
+selected mode. This prototype treats the microphone as the owner and sends
+its continuous audio to OpenAI while attached. ME3 still uses the configured
+recognizer and SmartTurn for committed requests, Pi.dev for reasoning and jobs,
+and Brave for public lookups. The configured synthesizer reads verified
+backend replies through the same local playback lane as GPT-Live. Voice
+repository and prototype operations remain available through the existing
+owner-verified profile.
+
+Run the matched software transport comparison with both modes selected by
+default. The runner generates each input clip once and feeds the same PCM to
+both modes. It checks “yeah”, “mm-hmm”, and a spoken correction in fresh
+sessions and records overlap eligibility, old and new playback contexts, and
+the time of the host's stop decision. Use `--backend chained` for the baseline
+by itself or `--case correction` to compare only the correction.
+
+```sh
+(
+  set -a
+  source .env
+  set +a
+  .venv313/bin/python -m integrations.gpt_live_overlap --output .local/live-overlap-01
+)
+```
+
+The JSON report measures PCM at the software sink. Test physical barge-in with
+the same headset and prompts in each mode. The Pi transcript shown for the
+prototype is the locally accepted user text. Provider audio fragments lack a
+per-response identity on the primary WebSocket, so ME3 clears its queued audio
+and waits for an observed quiet boundary after a correction.
 
 ## Environment
 
@@ -306,8 +582,16 @@ qualified by the HTTP adapter. Configure an actual service before voice use:
   addressee evidence fails closed. The service must not retain reference/query
   audio. ME3 keeps only the session reference in memory and erases it on close.
 
-Wake opens a candidate. The operator must deliberately arm `/enroll OWNER` in
-the console; the next complete clean enrollment sample may establish ownership.
+Choose a wake phrase long enough to yield at least two seconds of usable audio.
+The client checks the committed wake recording with the verifier's `/enroll`
+quality check and holds one clean candidate in memory. Type `/me3 enroll OWNER`
+in Pi (or `/enroll OWNER` in the console), then speak another clean sample of
+at least two seconds. The client calls `/verify` with that enrollment sample
+as the reference and the original wake as the query. A positive speaker match,
+direct address and unmixed audio establish ownership. A mismatch, mixed sample
+or uncertain result discards the attempt. Start again with the wake phrase.
+Mute, session close and inactivity erase the pending wake. After acceptance
+the client uses the enrollment sample to check each subsequent turn.
 Other wakes cannot steal the session. Owner labels are trusted local-operator
 bindings, not strong authentication for sensitive actions. Unseen/replayed/mixed
 speaker qualification remains required. `--voice` fails explicitly when this

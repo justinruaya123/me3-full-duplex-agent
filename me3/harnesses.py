@@ -24,6 +24,20 @@ async def _drain(reader: asyncio.StreamReader) -> None:
 
 async def _reap(process: asyncio.subprocess.Process) -> None:
     if process.returncode is None:
+        if os.name == "nt":
+            # Windows venv launchers may own a second interpreter with the pipes open.
+            killer = await asyncio.create_subprocess_exec(
+                str(Path(os.environ["SystemRoot"]) / "System32/taskkill.exe"),
+                "/PID", str(process.pid), "/T", "/F",
+                stdout=asyncio.subprocess.DEVNULL, stderr=asyncio.subprocess.DEVNULL,
+            )
+            await killer.wait()
+            try:
+                process.kill()
+            except ProcessLookupError:
+                pass
+            await process.wait()
+            return
         try:
             os.killpg(process.pid, signal.SIGTERM)
         except ProcessLookupError:
@@ -59,12 +73,14 @@ class JsonProcessBackend:
         timeout: float = 180,
         max_bytes: int = 1_048_576,
         env: Mapping[str, str] | None = None,
+        inherit_env: bool = True,
     ) -> None:
         if not command or timeout <= 0 or max_bytes < 1024:
             raise ValueError("Invalid harness process configuration")
         self.command = command
         self.timeout, self.max_bytes = timeout, max_bytes
         self.env = dict(env or {})
+        self.inherit_env = inherit_env
 
     async def _exchange(self, process, prompt: str, foreground: bool) -> str:
         request = json.dumps({"prompt": prompt, "foreground": foreground})
@@ -92,7 +108,7 @@ class JsonProcessBackend:
         if not isinstance(prompt, str) or not prompt.strip():
             raise ValueError("A prompt is required")
         workspace.mkdir(parents=True, exist_ok=True)
-        env = {**os.environ, **self.env}
+        env = {**(os.environ if self.inherit_env else {}), **self.env}
         env["HERMES_HOME"] = str(workspace.resolve() / ".hermes")
         process = await asyncio.create_subprocess_exec(
             *self.command,
@@ -169,7 +185,7 @@ class PiBackend(JsonProcessBackend):
         raise RuntimeError("Pi exited before a settled result was received")
 
 
-def hermes_backend(env: Mapping[str, str] | None = None) -> JsonProcessBackend:
+def hermes_backend(env: Mapping[str, str] | None = None, *, revision=HERMES_REVISION) -> JsonProcessBackend:
     values = os.environ if env is None else env
     required = ("ME3_HERMES_ROOT", "ME3_HERMES_PYTHON", "ME3_MODEL")
     if any(not values.get(key) for key in required):
@@ -181,10 +197,18 @@ def hermes_backend(env: Mapping[str, str] | None = None) -> JsonProcessBackend:
     runner = Path(__file__).with_name("hermes_runner.py").resolve()
     return JsonProcessBackend(
         (str(python), str(runner)),
+        inherit_env=False,
         env={
-            **values,
+            **{k: os.environ[k] for k in (
+                "PATH", "SystemRoot", "HOME", "USERPROFILE", "TMPDIR", "TEMP",
+                "TMP", "LANG", "APPDATA", "LOCALAPPDATA", "SSL_CERT_FILE",
+            ) if k in os.environ},
+            **{k: values[k] for k in (
+                "ME3_MODEL", "ME3_MODEL_BASE_URL", "ME3_MODEL_API_KEY", "ME3_MODEL_PROVIDER",
+            ) if k in values},
             "ME3_HERMES_ROOT": str(root),
-            "ME3_HERMES_REVISION": HERMES_REVISION,
+            "ME3_HERMES_REVISION": revision,
+            "HERMES_DISABLE_LAZY_INSTALLS": "1",
         },
     )
 
@@ -210,8 +234,14 @@ def configured_backend(env: Mapping[str, str] | None = None):
             raise ValueError(
                 "Set ME3_PI_BIN to pi's path and ME3_WORKER_MODEL"
             )
+        executable_args = (str(binary),)
+        if binary.suffix.lower() in {".js", ".mjs"}:
+            node = values.get("ME3_NODE") or shutil.which("node")
+            if not node or not Path(node).is_file():
+                raise ValueError("Set ME3_NODE to the installed Node executable")
+            executable_args = (node, str(binary))
         command = (
-            str(binary),
+            *executable_args,
             "--mode",
             "rpc",
             "--no-tools",

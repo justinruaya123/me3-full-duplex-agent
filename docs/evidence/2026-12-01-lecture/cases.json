@@ -1,0 +1,38 @@
+{
+  "units": "One-based PDF page. Bounding box coordinates are normalized integers (0–1000) from the page's top left. Keep this evaluator file outside the collection.",
+  "cases": [
+    {
+      "id": "cnn-orange",
+      "prompt": "CNN receptive field, what's with the orange dots?",
+      "references": [
+        {"member": "versions/2026/theory/cnn/slides/cnn.pdf", "page": 8, "bbox": [271, 337, 685, 949], "role": "The three rows and the output unit show one, three and five orange units from top to bottom."},
+        {"member": "versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf", "page": 8, "bbox": [77, 273, 916, 459], "role": "The receptive field grows with depth while the 3 x 3 kernel remains small."}
+      ]
+    },
+    {
+      "id": "attention-cat",
+      "prompt": "In attention, why does its point at cat?",
+      "references": [
+        {"member": "versions/2026/theory/transformer/slides/transformer.pdf", "page": 7, "bbox": [249, 278, 689, 878], "role": "The thickest arrow connects its to cat. Arrow width represents attention."},
+        {"member": "versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf", "page": 7, "bbox": [78, 346, 916, 471], "role": "Cat supplies the referent of its. The example illustrates learned relevance between words."}
+      ]
+    },
+    {
+      "id": "networks-site",
+      "prompt": "Make me a website about the different neural nets.",
+      "acceptance": [
+        "A saved standalone website explains the MLP, CNN, RNN and Transformer from the selected four-topic collection.",
+        "Each topic includes an explanatory claim with a citation to a supporting member and physical PDF page.",
+        "The site cites slides and teaching guides and displays at least one authentic diagram traceable to its source page.",
+        "At least one diagram caption correctly describes the visible relationship. An independent reader can locate the diagram in the cited original.",
+        "A page other than the examples below is acceptable if it demonstrates the claim. A saved job or a page title alone is insufficient."
+      ],
+      "example_pairs": {
+        "mlp": {"slide": 7, "guide": 7, "description": "Input, hidden and output layers compose transformations."},
+        "cnn": {"slide": 8, "guide": 8, "description": "The receptive field grows across convolutional layers."},
+        "rnn": {"slide": 12, "guide": 12, "description": "The unrolled hidden states summarize the sequence for classification."},
+        "transformer": {"slide": 7, "guide": 7, "description": "The width of an arrow represents attention between words."}
+      }
+    }
+  ]
+}

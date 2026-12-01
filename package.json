@@ -17,6 +17,8 @@
     "me3/pi_voice_view.mjs",
     "me3/pi_voice_mode.mjs",
     "scripts/me3.sh",
+    "integrations/bmo_lectures.mjs",
+    "scripts/bmo-lectures.sh",
     "scripts/ME3 Voice Demo.command",
     "pyproject.toml",
     "me3/pi_github.mjs",

@@ -133,6 +133,18 @@ class PlaybackLedger:
         return token == self.active and self.did_complete
 
 
+class PlaybackClock:
+    """Keep a small output lead without counting scheduler overhead as silence."""
+
+    def __init__(self, *, lead_seconds: float) -> None:
+        self.lead_seconds = lead_seconds
+        self.end = 0.0
+
+    def submitted(self, duration: float, *, now: float) -> float:
+        self.end = max(self.end, now) + duration
+        return max(0.0, self.end - now - self.lead_seconds)
+
+
 class PCMBuffer:
     """Bounded PCM16 queue; a provisional pause consumes no queued audio."""
 

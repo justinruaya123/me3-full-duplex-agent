@@ -1,0 +1,678 @@
+{
+  "revision": "2c32c17c85d572471400ef8287cf4d257f651ed4",
+  "platform": "Darwin",
+  "arch": "arm64",
+  "python": "3.13.6",
+  "sqlite": "3.50.4",
+  "process_peak_mib": 30.56,
+  "project": {
+    "members": 49,
+    "indexed_lines": 5048,
+    "input_bytes": 406798,
+    "zip_bytes": 186877,
+    "zip_sha256": "d780e9db1bbe178beac2980a2e05b5bd1e682b95469ec9f6d5125eda1ff38ffd",
+    "index_bytes": 798720,
+    "build_ms": 16.969,
+    "warm_search": {
+      "n": 120,
+      "p50_ms": 0.471,
+      "p95_ms": 2.734
+    },
+    "warm_verified": {
+      "n": 120,
+      "p50_ms": 0.836,
+      "p95_ms": 2.855
+    },
+    "reopened_verified": {
+      "n": 120,
+      "p50_ms": 1.135,
+      "p95_ms": 3.203
+    },
+    "queries": [
+      {
+        "kind": "exact",
+        "query": "/defer ID",
+        "literal": false,
+        "targets": [
+          [
+            "docs/JOB_REPORTING.md",
+            17
+          ]
+        ],
+        "found": [
+          [
+            "docs/ARCHITECTURE_REVIEW.md",
+            289
+          ],
+          [
+            "docs/JOB_REPORTING.md",
+            17
+          ],
+          [
+            "docs/JOB_REPORTING.md",
+            51
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "exact",
+        "query": "/defer ID",
+        "literal": true,
+        "targets": [
+          [
+            "docs/JOB_REPORTING.md",
+            17
+          ]
+        ],
+        "found": [
+          [
+            "docs/ARCHITECTURE_REVIEW.md",
+            289
+          ],
+          [
+            "docs/JOB_REPORTING.md",
+            17
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "exact",
+        "query": "openRouterRouting",
+        "literal": false,
+        "targets": [
+          [
+            "docs/OPENROUTER.md",
+            17
+          ]
+        ],
+        "found": [
+          [
+            "docs/OPENROUTER.md",
+            17
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "exact",
+        "query": "openRouterRouting",
+        "literal": true,
+        "targets": [
+          [
+            "docs/OPENROUTER.md",
+            17
+          ]
+        ],
+        "found": [
+          [
+            "docs/OPENROUTER.md",
+            17
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "exact",
+        "query": "pywebrtc-audio==0.2.0",
+        "literal": false,
+        "targets": [
+          [
+            "docs/RASPBERRY_PI_TESTING.md",
+            111
+          ]
+        ],
+        "found": [
+          [
+            "docs/RASPBERRY_PI_TESTING.md",
+            111
+          ],
+          [
+            "docs/DUPLEX_STATUS.md",
+            33
+          ],
+          [
+            "docs/evidence/2026-11-07/realistic-targets/tts/investigation-notes.md",
+            115
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "exact",
+        "query": "pywebrtc-audio==0.2.0",
+        "literal": true,
+        "targets": [
+          [
+            "docs/RASPBERRY_PI_TESTING.md",
+            111
+          ]
+        ],
+        "found": [
+          [
+            "docs/RASPBERRY_PI_TESTING.md",
+            111
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "exact",
+        "query": "600-second deadline",
+        "literal": false,
+        "targets": [
+          [
+            "docs/JOB_REPORTING.md",
+            6
+          ]
+        ],
+        "found": [
+          [
+            "docs/JOB_REPORTING.md",
+            6
+          ],
+          [
+            "docs/evidence/2026-11-07/realistic-targets/development/rejected/foreground/PLAN.md",
+            32
+          ],
+          [
+            "docs/evidence/2026-11-07/realistic-targets/development/rejected/tts/compiled-decoder-plan.md",
+            104
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "exact",
+        "query": "600-second deadline",
+        "literal": true,
+        "targets": [
+          [
+            "docs/JOB_REPORTING.md",
+            6
+          ]
+        ],
+        "found": [
+          [
+            "docs/JOB_REPORTING.md",
+            6
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "paraphrase",
+        "query": "Can I postpone the announcement until I ask for the result?",
+        "literal": false,
+        "targets": [
+          [
+            "docs/JOB_REPORTING.md",
+            17
+          ]
+        ],
+        "found": [
+          [
+            "docs/ARCHITECTURE_REVIEW.md",
+            5
+          ],
+          [
+            "docs/evidence/2026-11-07/realistic-targets/development/rejected/foreground/v2/PLAN.md",
+            45
+          ],
+          [
+            "README.md",
+            111
+          ]
+        ],
+        "targets_found": 0
+      },
+      {
+        "kind": "paraphrase",
+        "query": "Does editing an assignment reuse the old worker process?",
+        "literal": false,
+        "targets": [
+          [
+            "docs/OPENROUTER.md",
+            17
+          ]
+        ],
+        "found": [
+          [
+            "docs/evidence/2026-11-07/realistic-targets/README.md",
+            347
+          ],
+          [
+            "docs/evidence/2026-11-07/realistic-targets/wrapper/fresh-session-control.md",
+            71
+          ],
+          [
+            "docs/evidence/2026-11-07/realistic-targets/vad/README.md",
+            177
+          ]
+        ],
+        "targets_found": 0
+      },
+      {
+        "kind": "paraphrase",
+        "query": "Which library provides echo cancellation on the board?",
+        "literal": false,
+        "targets": [
+          [
+            "docs/RASPBERRY_PI_TESTING.md",
+            111
+          ]
+        ],
+        "found": [
+          [
+            "docs/ME3_SPEC_2026-11-04.md",
+            23
+          ],
+          [
+            "docs/PLAN.md",
+            17
+          ],
+          [
+            "docs/DUPLEX_ARCHITECTURE.md",
+            113
+          ]
+        ],
+        "targets_found": 0
+      },
+      {
+        "kind": "multi-source",
+        "query": "How can I defer a job notice and does revising the task reuse the worker process?",
+        "literal": false,
+        "targets": [
+          [
+            "docs/JOB_REPORTING.md",
+            17
+          ],
+          [
+            "docs/OPENROUTER.md",
+            17
+          ]
+        ],
+        "found": [
+          [
+            "docs/DUPLEX_ARCHITECTURE.md",
+            100
+          ],
+          [
+            "docs/MEMORY.md",
+            125
+          ],
+          [
+            "docs/evidence/2026-11-07/realistic-targets/development/rejected/foreground/v2/PLAN.md",
+            45
+          ]
+        ],
+        "targets_found": 0
+      },
+      {
+        "kind": "absent",
+        "query": "xyloturbine9000",
+        "literal": false,
+        "targets": [],
+        "found": [],
+        "targets_found": 0
+      },
+      {
+        "kind": "absent",
+        "query": "What is the tungsten rating of the voice board?",
+        "literal": false,
+        "targets": [],
+        "found": [
+          [
+            "docs/evidence/2026-11-07/realistic-targets/tts/investigation-notes.md",
+            69
+          ],
+          [
+            "docs/evidence/2026-11-07/realistic-targets/vad/README.md",
+            62
+          ],
+          [
+            "docs/evidence/2026-11-06/d1/authenticated/README.md",
+            39
+          ]
+        ],
+        "targets_found": 0
+      }
+    ]
+  },
+  "scaled": {
+    "members": 177,
+    "indexed_lines": 70584,
+    "input_bytes": 5310888,
+    "zip_bytes": 556044,
+    "zip_sha256": "8d624e076bcbbf0adb4228a391888442f82c88d8e1153f319cdb2c8ca19532b8",
+    "index_bytes": 10612736,
+    "build_ms": 193.581,
+    "warm_search": {
+      "n": 120,
+      "p50_ms": 22.015,
+      "p95_ms": 67.816
+    },
+    "warm_verified": {
+      "n": 120,
+      "p50_ms": 22.174,
+      "p95_ms": 67.924
+    },
+    "reopened_verified": {
+      "n": 120,
+      "p50_ms": 23.187,
+      "p95_ms": 69.062
+    },
+    "queries": [
+      {
+        "kind": "exact",
+        "query": "/defer ID",
+        "literal": false,
+        "targets": [
+          [
+            "docs/JOB_REPORTING.md",
+            17
+          ]
+        ],
+        "found": [
+          [
+            "docs/ARCHITECTURE_REVIEW.md",
+            289
+          ],
+          [
+            "docs/JOB_REPORTING.md",
+            17
+          ],
+          [
+            "README.md",
+            96
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "exact",
+        "query": "/defer ID",
+        "literal": true,
+        "targets": [
+          [
+            "docs/JOB_REPORTING.md",
+            17
+          ]
+        ],
+        "found": [
+          [
+            "docs/ARCHITECTURE_REVIEW.md",
+            289
+          ],
+          [
+            "docs/JOB_REPORTING.md",
+            17
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "exact",
+        "query": "openRouterRouting",
+        "literal": false,
+        "targets": [
+          [
+            "docs/OPENROUTER.md",
+            17
+          ]
+        ],
+        "found": [
+          [
+            "docs/OPENROUTER.md",
+            17
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "exact",
+        "query": "openRouterRouting",
+        "literal": true,
+        "targets": [
+          [
+            "docs/OPENROUTER.md",
+            17
+          ]
+        ],
+        "found": [
+          [
+            "docs/OPENROUTER.md",
+            17
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "exact",
+        "query": "pywebrtc-audio==0.2.0",
+        "literal": false,
+        "targets": [
+          [
+            "docs/RASPBERRY_PI_TESTING.md",
+            111
+          ]
+        ],
+        "found": [
+          [
+            "docs/RASPBERRY_PI_TESTING.md",
+            111
+          ],
+          [
+            "docs/RASPBERRY_PI_TESTING.md",
+            122
+          ],
+          [
+            "docs/evidence/2026-11-18/mac-class/summary.md",
+            12
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "exact",
+        "query": "pywebrtc-audio==0.2.0",
+        "literal": true,
+        "targets": [
+          [
+            "docs/RASPBERRY_PI_TESTING.md",
+            111
+          ]
+        ],
+        "found": [
+          [
+            "docs/RASPBERRY_PI_TESTING.md",
+            111
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "exact",
+        "query": "600-second deadline",
+        "literal": false,
+        "targets": [
+          [
+            "docs/JOB_REPORTING.md",
+            6
+          ]
+        ],
+        "found": [
+          [
+            "docs/JOB_REPORTING.md",
+            6
+          ],
+          [
+            "docs/evidence/2026-11-07/realistic-targets/development/rejected/foreground/PLAN.md",
+            32
+          ],
+          [
+            "docs/evidence/2026-11-07/realistic-targets/development/rejected/tts/compiled-decoder-plan.md",
+            104
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "exact",
+        "query": "600-second deadline",
+        "literal": true,
+        "targets": [
+          [
+            "docs/JOB_REPORTING.md",
+            6
+          ]
+        ],
+        "found": [
+          [
+            "docs/JOB_REPORTING.md",
+            6
+          ]
+        ],
+        "targets_found": 1
+      },
+      {
+        "kind": "paraphrase",
+        "query": "Can I postpone the announcement until I ask for the result?",
+        "literal": false,
+        "targets": [
+          [
+            "docs/JOB_REPORTING.md",
+            17
+          ]
+        ],
+        "found": [
+          [
+            "docs/ARCHITECTURE_REVIEW.md",
+            5
+          ],
+          [
+            "docs/evidence/2026-11-07/realistic-targets/development/rejected/foreground/v2/PLAN.md",
+            45
+          ],
+          [
+            "README.md",
+            111
+          ]
+        ],
+        "targets_found": 0
+      },
+      {
+        "kind": "paraphrase",
+        "query": "Does editing an assignment reuse the old worker process?",
+        "literal": false,
+        "targets": [
+          [
+            "docs/OPENROUTER.md",
+            17
+          ]
+        ],
+        "found": [
+          [
+            "docs/evidence/2026-11-07/realistic-targets/README.md",
+            347
+          ],
+          [
+            "docs/evidence/2026-11-07/realistic-targets/vad/README.md",
+            177
+          ],
+          [
+            "docs/evidence/2026-11-07/realistic-targets/wrapper/fresh-session-control.md",
+            71
+          ]
+        ],
+        "targets_found": 0
+      },
+      {
+        "kind": "paraphrase",
+        "query": "Which library provides echo cancellation on the board?",
+        "literal": false,
+        "targets": [
+          [
+            "docs/RASPBERRY_PI_TESTING.md",
+            111
+          ]
+        ],
+        "found": [
+          [
+            "docs/ME3_SPEC_2026-11-04.md",
+            23
+          ],
+          [
+            "docs/PLAN.md",
+            17
+          ],
+          [
+            "docs/DUPLEX_ARCHITECTURE.md",
+            113
+          ]
+        ],
+        "targets_found": 0
+      },
+      {
+        "kind": "multi-source",
+        "query": "How can I defer a job notice and does revising the task reuse the worker process?",
+        "literal": false,
+        "targets": [
+          [
+            "docs/JOB_REPORTING.md",
+            17
+          ],
+          [
+            "docs/OPENROUTER.md",
+            17
+          ]
+        ],
+        "found": [
+          [
+            "docs/MEMORY.md",
+            125
+          ],
+          [
+            "docs/DUPLEX_ARCHITECTURE.md",
+            100
+          ],
+          [
+            "docs/superpowers/plans/2026-11-02-duplex-plan.md",
+            23
+          ]
+        ],
+        "targets_found": 0
+      },
+      {
+        "kind": "absent",
+        "query": "xyloturbine9000",
+        "literal": false,
+        "targets": [],
+        "found": [],
+        "targets_found": 0
+      },
+      {
+        "kind": "absent",
+        "query": "What is the tungsten rating of the voice board?",
+        "literal": false,
+        "targets": [],
+        "found": [
+          [
+            "docs/evidence/2026-11-07/realistic-targets/tts/clauses-summary.md",
+            27
+          ],
+          [
+            "docs/evidence/2026-11-07/realistic-targets/wrapper/fresh-session-control.md",
+            30
+          ],
+          [
+            "docs/evidence/2026-11-07/latency-improvement/README.md",
+            39
+          ]
+        ],
+        "targets_found": 0
+      }
+    ]
+  }
+}

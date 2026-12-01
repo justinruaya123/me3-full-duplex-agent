@@ -23,6 +23,7 @@ class PiForegroundBackend(PersistentPiBackend):
         self.allow_reasoning = allow_reasoning
         self.directory = None
         self.read_bytes = 0
+        self.prepared = False
 
     async def _start(self):
         if self.process is not None and self.process.returncode is None:
@@ -90,10 +91,24 @@ class PiForegroundBackend(PersistentPiBackend):
             self.model, self.provider
         ):
             raise ValueError("Pi foreground model/provider changed")
+        self.input_types = model.get("input", [])
         if state.get("thinkingLevel") != level:
             raise ValueError("Pi foreground reasoning level differs from the request")
         if state.get("isStreaming") or state.get("isCompacting"):
             raise RuntimeError("Pi foreground has unsettled work")
+
+    async def prewarm(self):
+        """Prepare the first empty session without sending a provider prompt."""
+        async with self.lock:
+            if self.process is not None and self.process.returncode is None:
+                return
+            try:
+                async with asyncio.timeout(self.timeout):
+                    await self._prepare()
+                    self.prepared = True
+            except BaseException:
+                await self._close_process()
+                raise
 
     async def stream_turn(self, prompt, utterance):
         """Stream ordinary speech immediately. Release an action only on settlement."""
@@ -121,7 +136,7 @@ class PiForegroundBackend(PersistentPiBackend):
                 raise ValueError("Invalid or empty Pi voice action")
             yield ActionProposal(action[1:], utterance)
 
-    async def stream(self, prompt):
+    async def stream(self, prompt, *, images=()):
         if (
             not isinstance(prompt, str)
             or not prompt.strip()
@@ -132,14 +147,20 @@ class PiForegroundBackend(PersistentPiBackend):
             settled = False
             try:
                 async with asyncio.timeout(self.timeout):
-                    await self._prepare()
+                    if not self.prepared or self.process is None or self.process.returncode is not None:
+                        await self._prepare()
+                    self.prepared = False
+                    if images and "image" not in self.input_types:
+                        raise ValueError("Configured foreground does not accept images")
                     if self.on_stage:
                         self.on_stage(
                             "llm_request", chars=len(prompt), messages=1
                         )
                     turn_id = uuid.uuid4().hex
-                    await self._send({"type": "prompt", "id": turn_id,
-                                      "message": prompt})
+                    frame = {"type": "prompt", "id": turn_id, "message": prompt}
+                    if images:
+                        frame["images"] = images
+                    await self._send(frame)
                     accepted = ended = False
                     text = ""
                     while True:
@@ -163,6 +184,8 @@ class PiForegroundBackend(PersistentPiBackend):
                                         "Pi foreground did not start"
                                     )
                                 accepted = True
+                                if self.on_stage:
+                                    self.on_stage("llm_accepted")
                         elif kind == "message_update":
                             event = record.get("assistantMessageEvent", {})
                             event_type = event.get("type", "")
@@ -246,6 +269,7 @@ class PiForegroundBackend(PersistentPiBackend):
         return "".join([text async for text in self.stream(prompt)])
 
     async def _close_process(self):
+        self.prepared = False
         try:
             await super()._close_process()
         finally:

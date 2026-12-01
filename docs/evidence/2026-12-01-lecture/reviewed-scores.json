@@ -1,0 +1,54 @@
+{
+  "file": "neural-networks-reviewed.html",
+  "sha256": "27cd45289936ca4300cb56bf859474704707c098e4cda19d4a2b485435707cc4",
+  "figures": [
+    {
+      "heading": "Multilayer Perceptrons (MLPs)",
+      "claim": "A layer transforms fᵢ₋₁ by applying weights and bias, then activation: fᵢ = σᵢ(Wᵢ₋₁fᵢ₋₁ + bᵢ₋₁).",
+      "caption": "versions/2026/theory/mlp/slides/mlp.pdf · p. 6 · region [210, 238, 934, 749]",
+      "verified_source_images": true
+    },
+    {
+      "heading": "Multilayer Perceptrons (MLPs)",
+      "claim": "The guide explains that activation introduces nonlinearity; without it, composing linear maps remains linear and can model only straight lines and hyperplanes.",
+      "caption": "versions/2026/theory/mlp/teaching-guide/mlp-guide.pdf · p. 6 · region [76, 275, 987, 530]",
+      "verified_source_images": true
+    },
+    {
+      "heading": "Convolutional Neural Networks (CNNs)",
+      "claim": "The diagram shows a convolution with padding: filters spanning the input depth d produce f output feature maps, with output dimensions w × h × f. The boxes enclose the full slide context.",
+      "caption": "versions/2026/theory/cnn/slides/cnn.pdf · p. 5 · region [24, 4, 973, 997]",
+      "verified_source_images": true
+    },
+    {
+      "heading": "Convolutional Neural Networks (CNNs)",
+      "claim": "The guide explains that each filter is a small 3-D block matching the input depth, and each filter produces one output feature map.",
+      "caption": "versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf · p. 5 · region [76, 188, 988, 338]",
+      "verified_source_images": true
+    },
+    {
+      "heading": "Recurrent Neural Networks (RNNs)",
+      "claim": "Across the sequence, the RNN reuses the same weights and bias; the slide illustrates this with a recurrent loop around one weights-and-bias block. This is the visible mechanism of parameter sharing.",
+      "caption": "versions/2026/theory/rnn/slides/rnn.pdf · p. 4 · region [564, 646, 746, 799]",
+      "verified_source_images": true
+    },
+    {
+      "heading": "Recurrent Neural Networks (RNNs)",
+      "claim": "The guide explains that each step uses the current input and previous hidden state to produce a new hidden state and output; the hidden state carries information from the past.",
+      "caption": "versions/2026/theory/rnn/teaching-guide/rnn-guide.pdf · p. 5 · region [76, 193, 987, 425]",
+      "verified_source_images": true
+    },
+    {
+      "heading": "Transformers",
+      "claim": "The encoder blocks contain self-attention and MLP layers; the decoder’s encoder-decoder attention also receives a connection from the encoder. The full diagram shows how these parts fit together.",
+      "caption": "versions/2026/theory/transformer/slides/transformer.pdf · p. 23 · region [85, 26, 891, 754]",
+      "verified_source_images": true
+    },
+    {
+      "heading": "Transformers",
+      "claim": "In encoder self-attention, Q, K, and V are learned projections of the same input embeddings, so the sequence attends to itself. By contrast, encoder-decoder attention uses queries from the decoder and keys/values from the encoder.",
+      "caption": "versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf · p. 11 · region [76, 190, 987, 491]",
+      "verified_source_images": true
+    }
+  ]
+}

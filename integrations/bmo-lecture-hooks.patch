@@ -1,0 +1,76 @@
+--- a/integrations/voicechat/start.sh
++++ b/integrations/voicechat/start.sh
+@@ -23,4 +23,6 @@
+ boot_window=0
+ [[ " $* " == *" --window "* ]] && boot_window=1
++lecture_override_set="${ME3_LECTURE_SOURCE+x}"
++lecture_override="${ME3_LECTURE_SOURCE-}"
+ memory_override="${ME3_MEMORY_ENABLED-}"
+ if [[ -f "$client/.env" ]]; then
+@@ -30,4 +32,5 @@
+ fi
+ export ME3_MEMORY_ENABLED="${memory_override:-${ME3_MEMORY_ENABLED:-1}}"
++if [[ -n "$lecture_override_set" ]]; then export ME3_LECTURE_SOURCE="$lecture_override"; fi
+ export PI_COMPUTER_USE_HELPER_APP_PATH="$client/.local/pi/helpers/pi-computer-use.app"
+ export PI_COMPUTER_USE_LINUX_HELPER_PATH="$client/.local/pi/helpers/linux-bridge"
+@@ -146,4 +146,11 @@
+ fi
+ extensions=(--extension "$PWD/integrations/voicechat/pi.mjs")
++if [[ -n "${ME3_LECTURE_SOURCE:-}" && "${ME3_LIVE_BENCHMARK:-0}" != 1 && -z "${ME3_FDBENCH_URL:-}" && " $* " != *" --voicechat-fixture"* ]]; then
++    export ME3_LECTURE_EXTENSION="${ME3_LECTURE_EXTENSION:-$ME3_CLIENT_HOME/integrations/bmo_lectures.mjs}"
++    [[ -r "$ME3_LECTURE_EXTENSION" ]] || boot_error setup "Install the lecture extension in ME3_CLIENT_HOME."
++    export ME3_LECTURE_PYTHON="${ME3_LECTURE_PYTHON:-$VOICECHAT_PYTHON}"
++    session_tools+=",lecture_material"
++    extensions+=(--extension "$ME3_LECTURE_EXTENSION")
++fi
+ if [[ "$desktop" == 1 ]]; then
+     session_tools+=",find_roots,observe_ui,search_ui,expand_ui,inspect_ui,act_ui,read_text,wait_for"
+--- a/integrations/voicechat/pi.mjs
++++ b/integrations/voicechat/pi.mjs
+@@ -601,4 +601,5 @@
+   pi.on("tool_execution_start", ({toolCallId}) => wait.tool(currentTurn(), toolCallId, true));
+   pi.on("tool_call", async ({toolName, input}, context) => {
++    if (toolName === "lecture_material" && active) active.usedLecture = true;
+     if (replayDirectory() && !["delegate_task", "delegated_task_status"].includes(toolName))
+       return {block:true, reason:"Spoken routing replay supports only text drafts and their status."};
+@@ -620,4 +621,8 @@
+     if (bench && active) bench.log("tool", {id:active.id, tool:toolName, failed:isError});
+   });
++  pi.events.on("me3:lecture-reply", receipt => {
++    if (active && currentTurn() === active.id && receipt.prompt === active.prompt.replace(/^Microphone transcript: /, "").trim())
++      active.lectureReply = receipt;
++  });
+   pi.on("message_end", ({message}) => {
+     if (message.role !== "assistant") return;
+@@ -641,8 +646,8 @@
+     const original = !active?.timedOut && final?.stopReason === "stop" ? sayText(final) : "";
+     const render = active?.briefToolReply ? spokenToolReply : spokenReply;
+-    const text = render(finishVoiceText(original, active));
++    const text = render(finishVoiceText(active?.lectureReply?.speech || original, active));
+     if (face) {
+       face.state.foreground = false;
+-      face.state.output = currentTurn() ? clip(text) : "";
++      face.state.output = currentTurn() ? clip(active?.lectureReply?.display || text) : "";
+       paintVoice();
+     }
+@@ -863,5 +868,10 @@
+   });
+ 
+-  function lookupProcess(data, signal) {
++  async function lookupProcess(data, signal) {
++    if (data.op === "resolve" && process.env.ME3_LECTURE_SOURCE && process.env.ME3_LECTURE_EXTENSION) {
++      const {scopeLectureLookup} = await import(process.env.ME3_LECTURE_EXTENSION);
++      data = scopeLectureLookup(data, active?.usedLecture);
++      if (!data) return {error:"Name the public subject separately to search the web.", query:""};
++    }
+     return new Promise((resolve, reject) => {
+       const child = execFile(process.env.VOICECHAT_PYTHON, ["-m","integrations.voicechat.lookup"], {
+@@ -949,4 +959,8 @@
+       turn.searchSupport = evidence.support;
+       const receipt = searchReceipt([evidence],evidence.origin);
++      if (process.env.ME3_LECTURE_SOURCE) pi.events.emit("me3:lecture-public-result", {
++        toolCallId:_id, prompt:turn.prompt.replace(/^Microphone transcript: /,"").trim(),
++        query:evidence.query, urls:evidence.urls,
++      });
+       if (turn.showResults && process.env.ME3_WINDOW_DIR && evidence.items?.length) {
+         windowUpdate("canvas",{board:resultsBoard(evidence),done:true});

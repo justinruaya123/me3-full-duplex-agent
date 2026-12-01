@@ -1,0 +1,81 @@
+{
+  "profile": "pi-fast",
+  "provider": "openai-codex",
+  "model": "gpt-6-luna",
+  "source": "example-collection",
+  "cases": {
+    "question": {
+      "request": "When is the revised Larch pickup and which crates may leave?",
+      "result": {
+        "status": "cited_answer",
+        "model_called": true,
+        "claims": [
+          {
+            "text": "The revised Larch pickup is Thursday at 15:30.",
+            "quote": "The signed revision moves the Larch courier pickup to Thursday at 15:30.",
+            "id": "a187cdf5cf7d47d28ffb0e261e6825df.2",
+            "path": "dispatch.md",
+            "member": -1,
+            "line_start": 4,
+            "line_end": 4
+          },
+          {
+            "text": "Only sealed crates with a blue inspection tag may leave on the Larch courier.",
+            "quote": "Only sealed crates with a blue inspection tag may leave on the Larch courier.",
+            "id": "a187cdf5cf7d47d28ffb0e261e6825df.1",
+            "path": "release.txt",
+            "member": -1,
+            "line_start": 3,
+            "line_end": 3
+          }
+        ],
+        "evidence_count": 2,
+        "prepare_ms": 0.78,
+        "model_ms": 4934.05
+      }
+    },
+    "summary": {
+      "request": "--summary",
+      "result": {
+        "status": "cited_answer",
+        "model_called": true,
+        "claims": [
+          {
+            "text": "Only sealed crates with a blue inspection tag may leave on the Larch courier; unsealed crates remain at intake until the next inspection.",
+            "quote": "Only sealed crates with a blue inspection tag may leave on the Larch courier.\nUnsealed crates remain at intake until the next inspection.",
+            "id": "a187cdf5cf7d47d28ffb0e261e6825df.1",
+            "path": "release.txt",
+            "member": -1,
+            "line_start": 3,
+            "line_end": 4
+          },
+          {
+            "text": "The signed revision moves the Larch courier pickup from the originally planned Tuesday at noon to Thursday at 15:30 at the east loading bay.",
+            "quote": "The original plan scheduled the Larch courier for Tuesday at noon.\nThe signed revision moves the Larch courier pickup to Thursday at 15:30.\nThe pickup point is the east loading bay.",
+            "id": "a187cdf5cf7d47d28ffb0e261e6825df.2",
+            "path": "dispatch.md",
+            "member": -1,
+            "line_start": 3,
+            "line_end": 5
+          }
+        ],
+        "evidence_count": 2,
+        "prepare_ms": 2.03,
+        "selection_passages": 2,
+        "model_ms": 5226.16
+      }
+    },
+    "missing": {
+      "request": "How much does the Larch courier charge per crate?",
+      "result": {
+        "status": "insufficient_evidence",
+        "model_called": true,
+        "claims": [],
+        "evidence_count": 2,
+        "prepare_ms": 0.97,
+        "model_ms": 2909.5
+      }
+    }
+  },
+  "earlier_attempt": "The first summary run using the default speech-oriented system prompt was rejected for extra data after the JSON object."
+}

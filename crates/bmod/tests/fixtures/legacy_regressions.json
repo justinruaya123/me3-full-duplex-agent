@@ -1,0 +1,382 @@
+{
+  "schema_version": 1,
+  "provenance": "Supplied December 1, 2026 handoffs; not rerun here",
+  "physical_pages_are_one_based": true,
+  "final_parent_budget": 4,
+  "sources": [
+    {
+      "document": "AE",
+      "url": "https://drive.google.com/file/d/1KLCEY8VTBMvbjcxn-bEdK6Ai1XjpcInJ/view",
+      "pages": 32,
+      "sha256": "0e59b4014acd757a3001339fc8b2467260ca6c6145d7ebeba55e0e1ce6e415d8"
+    },
+    {
+      "document": "VAE",
+      "url": "https://drive.google.com/file/d/1h6Drro3lZ6nUpxSKZbCwShWAuue-F-gp/view",
+      "pages": 43,
+      "sha256": "71a0ec2345bdee6d906d16cd991c695f89b8f2112b1419c6c23b0f72a283ce44"
+    },
+    {
+      "document": "GAN",
+      "url": "https://drive.google.com/file/d/1Kx2BgTBd2oXVJAlhjPPs97JySbhAE5uM/view",
+      "pages": 33,
+      "sha256": "d80447d2f5882b65d954952fad7b7717c2301989e2a412974704e22aa0847b70"
+    },
+    {
+      "document": "Flow",
+      "url": "https://drive.google.com/file/d/1oxRNdTCjhk-V0noGhx3Wh4b48Z0veVlJ/view",
+      "pages": 30,
+      "sha256": "6701cc91276e39c1a82b077b1760fcabd706ce476cd970ac02c2bf19b975dca1"
+    },
+    {
+      "document": "cnn.pdf",
+      "url": "https://drive.google.com/file/d/1zVG4qYRWsoC4f7RED06fpaZEWbtnfHQI/view",
+      "pages": 41,
+      "sha256": "cea544ad2dfa22f85eaa58b359d25ad6a3dcc4c3e9830e80fb4d077a8e1c5f5b"
+    },
+    {
+      "document": "cnn-guide.pdf",
+      "url": "https://drive.google.com/file/d/1BuPpKk7hy5-TZTAMjkl1hk9k0tD4F7vK/view",
+      "pages": 41,
+      "sha256": "ad474dbe355432e839eda25453b09b5ae005d65b4899ae43b67dba22b02db8f8"
+    },
+    {
+      "document": "mlp.pdf",
+      "url": "https://drive.google.com/file/d/1dn9zk5VA8__mSFJEgM0HAnZ3doA8IltJ/view",
+      "pages": 22,
+      "sha256": "765bb99de1eeca6fd51f93bc9e3280160db71708f96dead1249ec1adccf4c3e8"
+    },
+    {
+      "document": "mlp-guide.pdf",
+      "url": "https://drive.google.com/file/d/10Vv_GyBKo8qBzlbkglAAB_a8xwRWFPFA/view",
+      "pages": 22,
+      "sha256": "85a338acd97594a50658589224e6ca1f39b269d363006780e1d5e0fd05a18235"
+    },
+    {
+      "document": "rnn.pdf",
+      "url": "https://drive.google.com/file/d/1bWV4qwnIbrCDNTaxa1X9yBboczc__Qo3/view",
+      "pages": 35,
+      "sha256": "a58adc4a8cb774020fe3c6b11572922647593f968790cb6624412e875fd12e07"
+    },
+    {
+      "document": "rnn-guide.pdf",
+      "url": "https://drive.google.com/file/d/10LcTJTyRZU02Oo93fVPP1lS4RYcebTl1/view",
+      "pages": 35,
+      "sha256": "6dd6bc77162b709df35b4ba39b8df7834908c14a808d2157e8d970d81ccc465c"
+    },
+    {
+      "document": "transformer.pdf",
+      "url": "https://drive.google.com/file/d/1wHSbq237WAHUoJ65jetDR0QAzMpg6itZ/view",
+      "pages": 32,
+      "sha256": "2c670f96b1687bbde8edb2bba9987203e2f721b4b4d70a2d4172334716685ba0"
+    },
+    {
+      "document": "transformer-guide.pdf",
+      "url": "https://drive.google.com/file/d/1SZn9mOhD_XqUm_YAjFBluIommVe1ioBL/view",
+      "pages": 34,
+      "sha256": "c8ad26cd2a8f391e89203db91b485a008c28de9a65001127df68aea0c05c1c92"
+    }
+  ],
+  "questions": [
+    {
+      "id": "H1",
+      "question": "A slide puts four arrows under one equality involving the evidence for an observation. Use this single slide to identify what both sides equal. Transcribe the expected decoder term and both KL terms with their arguments and signs. Which KL is the gap to the evidence, under what condition does it vanish exactly, and why can the other KL still be nonzero then? Support both halves from different regions of the same slide.",
+      "required_pages": [
+        {
+          "document": "VAE",
+          "physical_page": 14
+        }
+      ],
+      "expected_ocr_bm25_top4_required_ranks": [
+        2
+      ]
+    },
+    {
+      "id": "A1",
+      "question": "Find the communication-channel drawing with matching handwritten digits. Read the digit, the dimensionality at each end and in the channel, and state which object actually crosses the channel.",
+      "required_pages": [
+        {
+          "document": "AE",
+          "physical_page": 17
+        }
+      ],
+      "expected_ocr_bm25_top4_required_ranks": [
+        2
+      ]
+    },
+    {
+      "id": "A2",
+      "question": "Two four-node graphs use nearly identical layouts for recovering an image. How does the corruption step differ between the noise-removal and color-recovery tasks? Identify the encoder input and the reconstruction target in each graph.",
+      "required_pages": [
+        {
+          "document": "AE",
+          "physical_page": 26
+        },
+        {
+          "document": "AE",
+          "physical_page": 30
+        }
+      ],
+      "expected_ocr_bm25_top4_required_ranks": [
+        null,
+        2
+      ]
+    },
+    {
+      "id": "V1",
+      "question": "Find the paired training diagrams that move sampling outside the encoder path. Compare how z is obtained in the two panels. Trace the independent noise through the operators on the right and say what remains trainable through that path.",
+      "required_pages": [
+        {
+          "document": "VAE",
+          "physical_page": 22
+        }
+      ],
+      "expected_ocr_bm25_top4_required_ranks": [
+        null
+      ]
+    },
+    {
+      "id": "V2",
+      "question": "Find both the unweighted latent-variable loss and the slide changing its tradeoff to encourage disentanglement. Write the two losses, state which term changes, and give the coefficient range specified for stronger regularization.",
+      "required_pages": [
+        {
+          "document": "VAE",
+          "physical_page": 18
+        },
+        {
+          "document": "VAE",
+          "physical_page": 36
+        }
+      ],
+      "expected_ocr_bm25_top4_required_ranks": [
+        null,
+        2
+      ]
+    },
+    {
+      "id": "G1",
+      "question": "The two unconditional convolutional training diagrams assign different target labels to the same fake image. Give each label, identify which network updates on each step, and say where gradients stop or pass through.",
+      "required_pages": [
+        {
+          "document": "GAN",
+          "physical_page": 22
+        },
+        {
+          "document": "GAN",
+          "physical_page": 23
+        }
+      ],
+      "expected_ocr_bm25_top4_required_ranks": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "G2",
+      "question": "Locate the conditional discriminator training picture with two distinct label inputs. Where does each label enter? What do the real/fake targets mean, and how do they differ from the class condition?",
+      "required_pages": [
+        {
+          "document": "GAN",
+          "physical_page": 28
+        }
+      ],
+      "expected_ocr_bm25_top4_required_ranks": [
+        4
+      ]
+    },
+    {
+      "id": "G3",
+      "question": "Find the sample-output slide whose heading mentions conditioning on all ten digits. Describe the arrangement of the displayed tiles and count them. Does this slide establish a numerical classification accuracy? Cite the actual display.",
+      "required_pages": [
+        {
+          "document": "GAN",
+          "physical_page": 31
+        }
+      ],
+      "expected_ocr_bm25_top4_required_ranks": [
+        1
+      ]
+    },
+    {
+      "id": "F1",
+      "question": "Find the overview showing a single handwritten digit opposite a Gaussian cloud and two arrows between them. Identify the digit and state the direction, formula and task for each arrow.",
+      "required_pages": [
+        {
+          "document": "Flow",
+          "physical_page": 3
+        }
+      ],
+      "expected_ocr_bm25_top4_required_ranks": [
+        null
+      ]
+    },
+    {
+      "id": "F2",
+      "question": "Find the inverse coupling layer’s block Jacobian and its log determinant on one slide. Identify the zero block, state the lower-right diagonal and explain the sign. For a two-component scale output (ln 2, ln 3), derive the log absolute determinant for that direction.",
+      "required_pages": [
+        {
+          "document": "Flow",
+          "physical_page": 23
+        }
+      ],
+      "expected_ocr_bm25_top4_required_ranks": [
+        1
+      ]
+    },
+    {
+      "id": "F3",
+      "question": "In the comparison table with bits per dimension, what MNIST score is reported for Flow++? Use the metric, the matched row and column, and one neighboring populated cell to explain what can actually be reported.",
+      "required_pages": [
+        {
+          "document": "Flow",
+          "physical_page": 28
+        }
+      ],
+      "expected_ocr_bm25_top4_required_ranks": [
+        1
+      ]
+    },
+    {
+      "id": "X1",
+      "question": "One lecture sends a handwritten digit through a narrow communications channel. Another puts a single digit opposite a Gaussian cloud. Can you infer that the first encoder has an exact inverse merely because the second transformation does? Cite both figures, use the dimensions in the first, and distinguish reconstruction from a bijective change of variables.",
+      "required_pages": [
+        {
+          "document": "AE",
+          "physical_page": 17
+        },
+        {
+          "document": "Flow",
+          "physical_page": 3
+        }
+      ],
+      "expected_ocr_bm25_top4_required_ranks": [
+        null,
+        null
+      ]
+    },
+    {
+      "id": "V3",
+      "question": "Two adjacent comparison slides have almost the same title and both compare two-dimensional representations. Which shows colored point clouds, and which shows grids of decoded images? Identify the left and right model in both, and state whether those slides quantify reconstruction error.",
+      "required_pages": [
+        {
+          "document": "VAE",
+          "physical_page": 26
+        },
+        {
+          "document": "VAE",
+          "physical_page": 27
+        }
+      ],
+      "expected_ocr_bm25_top4_required_ranks": [
+        null,
+        null
+      ]
+    }
+  ],
+  "lexical_candidate_ceiling": {
+    "distinct_parent_depths": [
+      4,
+      8,
+      16,
+      20,
+      32
+    ],
+    "complete_questions": [
+      7,
+      7,
+      9,
+      9,
+      11
+    ],
+    "evidence_roles": [
+      13,
+      13,
+      17,
+      17,
+      20
+    ]
+  },
+  "diagnostics": [
+    {
+      "id": "CNN_PAIR",
+      "question": "CNN receptive field, what's with the orange dots?",
+      "sources": [
+        {
+          "document": "cnn.pdf",
+          "physical_page": 8,
+          "gold_region": [
+            271,
+            337,
+            685,
+            949
+          ]
+        },
+        {
+          "document": "cnn-guide.pdf",
+          "physical_page": 8,
+          "gold_region": [
+            77,
+            273,
+            916,
+            459
+          ]
+        }
+      ],
+      "legacy_iou_threshold": 0.3,
+      "historical_revised_answer_iou": [
+        0.274,
+        0.543
+      ]
+    },
+    {
+      "id": "ATTENTION_PAIR",
+      "question": "In attention, why does its point at cat?",
+      "sources": [
+        {
+          "document": "transformer.pdf",
+          "physical_page": 7,
+          "gold_region": [
+            249,
+            278,
+            689,
+            878
+          ]
+        },
+        {
+          "document": "transformer-guide.pdf",
+          "physical_page": 7,
+          "gold_region": [
+            78,
+            346,
+            916,
+            471
+          ]
+        }
+      ],
+      "legacy_iou_threshold": 0.3,
+      "historical_revised_answer_iou": [
+        0.067,
+        0.45
+      ]
+    }
+  ],
+  "web_regressions": [
+    "Search the web for PyTorch Conv2d documentation and give me the source link.",
+    "What is the latest stable Python release?",
+    "Use my CNN lecture slides to explain convolution; also search the web for PyTorch Conv2d documentation."
+  ],
+  "artifact_prompt": "Make me a website about the different neural nets.",
+  "voice_cases": [
+    {
+      "question": "In attention, why does its point at cat?",
+      "observed_complete_asr": "Inattention, why does it point at cat?",
+      "observed_truncated_asr": "Inattention, why does it point at"
+    },
+    {
+      "question": "Explain convolution in my CNN lecture.",
+      "required_mechanism": "sliding filter weighted sum, not pooling/dilation alone"
+    }
+  ],
+  "role_level_gold_key_status": "Required from original project artifacts; not fully reconstructible from these page sets",
+  "full_ranked_lists_status": "Required from original replay artifacts for all-ID/order parity"
+}

@@ -1,0 +1,191 @@
+{
+  "environment": {
+    "checkout": "2c32c17",
+    "voice_checkout": "a5d8460 with local changes",
+    "course_harness": "57eaddbc188ce9a19b8fd002b575f703426956f4",
+    "device": "Mac14,2",
+    "os": "macOS 26.5.2 arm64"
+  },
+  "tests": {
+    "main_python": {
+      "passed": 367,
+      "skipped": 0
+    },
+    "main_v1": {
+      "passed": 337,
+      "skipped": 0
+    },
+    "linked_python": {
+      "passed": 322,
+      "skipped": 0
+    },
+    "main_node": {
+      "passed": 25,
+      "skipped": 0
+    },
+    "linked_node": {
+      "passed": 73,
+      "skipped": 0
+    },
+    "retrieval": {
+      "passed": 7,
+      "skipped": 0
+    }
+  },
+  "offline_cues": {
+    "evidence": "Scripted floor state and ASR text; actual Pi cue PCM and overlap classifier",
+    "outgoing": {
+      "opportunities": 4,
+      "hits": 3,
+      "quiet_windows": 6,
+      "false_alarms": 0,
+      "cases": [
+        {
+          "case": "explaining",
+          "turn": "a",
+          "expected": true,
+          "observed": true,
+          "nonzero_samples": 18264
+        },
+        {
+          "case": "explaining",
+          "turn": "a",
+          "expected": false,
+          "observed": false,
+          "nonzero_samples": 0
+        },
+        {
+          "case": "explaining",
+          "turn": "b",
+          "expected": false,
+          "observed": false,
+          "nonzero_samples": 0
+        },
+        {
+          "case": "explaining",
+          "turn": "c",
+          "expected": true,
+          "observed": false,
+          "nonzero_samples": 0
+        },
+        {
+          "case": "short hesitation",
+          "turn": "a",
+          "expected": false,
+          "observed": false,
+          "nonzero_samples": 0
+        },
+        {
+          "case": "giving a code",
+          "turn": "a",
+          "expected": false,
+          "observed": false,
+          "nonzero_samples": 0
+        },
+        {
+          "case": "question",
+          "turn": "a",
+          "expected": false,
+          "observed": false,
+          "nonzero_samples": 0
+        },
+        {
+          "case": "story with place name",
+          "turn": "a",
+          "expected": true,
+          "observed": true,
+          "nonzero_samples": 18264
+        },
+        {
+          "case": "story with a time",
+          "turn": "a",
+          "expected": true,
+          "observed": true,
+          "nonzero_samples": 18264
+        },
+        {
+          "case": "verbatim quotation",
+          "turn": "a",
+          "expected": false,
+          "observed": false,
+          "nonzero_samples": 0
+        }
+      ]
+    },
+    "incoming": {
+      "opportunities": 5,
+      "hits": 5,
+      "quiet_windows": 3,
+      "false_alarms": 0,
+      "cases": [
+        {
+          "case": "uh-huh",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "case": "yeah",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "case": "mm-hmm",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "case": "I see",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "case": "got it",
+          "expected": true,
+          "observed": true
+        },
+        {
+          "case": "yeah, change the date",
+          "expected": false,
+          "observed": false
+        },
+        {
+          "case": "okay stop reading",
+          "expected": false,
+          "observed": false
+        },
+        {
+          "case": "no, actually",
+          "expected": false,
+          "observed": false
+        }
+      ]
+    }
+  },
+  "offline_tts": {
+    "voice_sha256": "0b5a2f9e035f7798977320167f7b1bc5a5eeab4b15470d975b80fc56ae3bd8e0",
+    "sample_rate_hz": 24000,
+    "process_ready_ms": 1135.02,
+    "first_utterance_first_pcm_ms": 143.69,
+    "subsequent_calls": 19,
+    "subsequent_first_pcm_median_ms": 55.82,
+    "subsequent_first_pcm_p95_ms": 73.26,
+    "non_silent": 20,
+    "audio_seconds": 44.83,
+    "phrases": [
+      "The local index is ready.",
+      "I found two matching source files.",
+      "The document cites the result on page twelve.",
+      "The next train leaves at noon.",
+      "Please check the last line of the table."
+    ]
+  },
+  "stock_cue_runner_exit_code": 1,
+  "live_course_run": "not started, provider transfer approval required",
+  "voice_source_sha256": {
+    "benchmark.py": "45203ac0fe1be1951bfa64c07aa3a4558af0cef149ec5c438c199b05bf19b6f3",
+    "me3/parakeet_voice.py": "1a9739be7b2ba45b872dd0fc423525e8b5f36d0f06112b1ac189f115921e9459",
+    "me3/local_tts.py": "fc4b1e18fe0dd5cfcf21e261772ff1f7cfa125aea89bdf051bce92103eef34fe",
+    "me3/bmo.py": "a3de5dfa41407b69305c1dc88a7602410dfbeabd97334c56cf00dbc70c2e4ea5",
+    "integrations/fdbench_pi.py": "cdfecc155f2259c8ecdbae4f9e147e4f267064dee078d0cadd72444db090332b"
+  }
+}

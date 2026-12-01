@@ -1,0 +1,74 @@
+{
+  "repository": "https://github.com/roatienza/Deep-Learning-Experiments",
+  "commit": "e9521c333a69c9ee9d0ab275124f4e824981bb21",
+  "readme_lines": [
+    14,
+    17
+  ],
+  "documents": [
+    {
+      "path": "versions/2026/theory/cnn/slides/cnn.pdf",
+      "kind": "slides",
+      "drive_id": "1zVG4qYRWsoC4f7RED06fpaZEWbtnfHQI",
+      "pages": 41,
+      "bytes": 1297844,
+      "sha256": "cea544ad2dfa22f85eaa58b359d25ad6a3dcc4c3e9830e80fb4d077a8e1c5f5b"
+    },
+    {
+      "path": "versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf",
+      "kind": "teaching-guide",
+      "drive_id": "1BuPpKk7hy5-TZTAMjkl1hk9k0tD4F7vK",
+      "pages": 41,
+      "bytes": 5242620,
+      "sha256": "ad474dbe355432e839eda25453b09b5ae005d65b4899ae43b67dba22b02db8f8"
+    },
+    {
+      "path": "versions/2026/theory/mlp/slides/mlp.pdf",
+      "kind": "slides",
+      "drive_id": "1dn9zk5VA8__mSFJEgM0HAnZ3doA8IltJ",
+      "pages": 22,
+      "bytes": 538231,
+      "sha256": "765bb99de1eeca6fd51f93bc9e3280160db71708f96dead1249ec1adccf4c3e8"
+    },
+    {
+      "path": "versions/2026/theory/mlp/teaching-guide/mlp-guide.pdf",
+      "kind": "teaching-guide",
+      "drive_id": "10Vv_GyBKo8qBzlbkglAAB_a8xwRWFPFA",
+      "pages": 22,
+      "bytes": 3259923,
+      "sha256": "85a338acd97594a50658589224e6ca1f39b269d363006780e1d5e0fd05a18235"
+    },
+    {
+      "path": "versions/2026/theory/rnn/slides/rnn.pdf",
+      "kind": "slides",
+      "drive_id": "1bWV4qwnIbrCDNTaxa1X9yBboczc__Qo3",
+      "pages": 35,
+      "bytes": 533568,
+      "sha256": "a58adc4a8cb774020fe3c6b11572922647593f968790cb6624412e875fd12e07"
+    },
+    {
+      "path": "versions/2026/theory/rnn/teaching-guide/rnn-guide.pdf",
+      "kind": "teaching-guide",
+      "drive_id": "10LcTJTyRZU02Oo93fVPP1lS4RYcebTl1",
+      "pages": 35,
+      "bytes": 5286958,
+      "sha256": "6dd6bc77162b709df35b4ba39b8df7834908c14a808d2157e8d970d81ccc465c"
+    },
+    {
+      "path": "versions/2026/theory/transformer/slides/transformer.pdf",
+      "kind": "slides",
+      "drive_id": "1wHSbq237WAHUoJ65jetDR0QAzMpg6itZ",
+      "pages": 32,
+      "bytes": 1721035,
+      "sha256": "2c670f96b1687bbde8edb2bba9987203e2f721b4b4d70a2d4172334716685ba0"
+    },
+    {
+      "path": "versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf",
+      "kind": "teaching-guide",
+      "drive_id": "1SZn9mOhD_XqUm_YAjFBluIommVe1ioBL",
+      "pages": 34,
+      "bytes": 5344338,
+      "sha256": "c8ad26cd2a8f391e89203db91b485a008c28de9a65001127df68aea0c05c1c92"
+    }
+  ]
+}

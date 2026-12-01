@@ -203,7 +203,19 @@ class AgentRuntime:
 
 
 async def start_local_voice(runtime, *, on_stage=None, on_voice=None,
-                            terminal_demo_owner=None, local_mcp=False):
+                            terminal_demo_owner=None, local_mcp=False, gpt_live=False):
+    voice_options = {}
+    if gpt_live:
+        from functools import partial
+
+        from me3.gpt_live import LiveSession
+
+        api_key = os.environ.get("OPENAI_API_KEY", "").strip()
+        if not api_key:
+            raise ValueError("Set OPENAI_API_KEY for /me3 voice live.")
+        if not terminal_demo_owner:
+            raise ValueError("GPT-Live requires the explicit trusted-room profile")
+        voice_options["live_connect"] = partial(LiveSession.connect, api_key)
     from pipecat.transports.local.audio import (
         LocalAudioTransport,
         LocalAudioTransportParams,
@@ -228,6 +240,7 @@ async def start_local_voice(runtime, *, on_stage=None, on_voice=None,
             on_voice=on_voice,
             profile="terminal-demo" if terminal_demo_owner else "ownership",
             terminal_demo_owner=terminal_demo_owner, local_mcp=local_mcp,
+            **voice_options,
         )
         task = asyncio.create_task(run)
     except BaseException:

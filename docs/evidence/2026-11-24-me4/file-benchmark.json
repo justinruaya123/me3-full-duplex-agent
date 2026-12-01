@@ -1,0 +1,2158 @@
+{
+  "revision": "2c32c17c85d572471400ef8287cf4d257f651ed4",
+  "arch": "arm64",
+  "os": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "python": "3.13.6",
+  "sqlite": "3.50.4",
+  "peak_mib": 38.95,
+  "results": {
+    "project": {
+      "input_bytes": 406798,
+      "zip_bytes": 186877,
+      "directory": {
+        "content_hash": "10c321b68d7b2f4dc725385ecd891a9b908055915842feaedf73e0b1b1bd5007",
+        "coverage": {
+          "ready": 49,
+          "skipped": 0,
+          "passages": 543,
+          "skip_reasons": {},
+          "skipped_examples": []
+        },
+        "build_ms": 17.902,
+        "rebuild": {
+          "n": 10,
+          "p50_ms": 18.3,
+          "p95_ms": 31.049
+        },
+        "index_bytes": 745472,
+        "read_and_hash": {
+          "n": 10,
+          "p50_ms": 2.387,
+          "p95_ms": 2.683
+        },
+        "queries": [
+          {
+            "kind": "exact",
+            "question": "/defer ID",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/JOB_REPORTING.md",
+                12,
+                18
+              ],
+              [
+                "docs/superpowers/specs/2026-11-02-duplex-design.md",
+                42,
+                47
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                286,
+                292
+              ],
+              [
+                "docs/SETUP.md",
+                62,
+                67
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "openRouterRouting",
+            "targets": [
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "pywebrtc-audio==0.2.0",
+            "targets": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                111
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                109,
+                123
+              ],
+              [
+                "docs/evidence/2026-11-07/latency-improvement/README.md",
+                92,
+                107
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                478,
+                486
+              ],
+              [
+                "docs/evidence/2026-11-07/latency-improvement/summary.md",
+                1,
+                21
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "600-second deadline",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                6
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/JOB_REPORTING.md",
+                1,
+                11
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/foreground/PLAN.md",
+                29,
+                43
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/tts/compiled-decoder-plan.md",
+                94,
+                108
+              ],
+              [
+                "docs/SETUP.md",
+                246,
+                263
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Can I postpone the announcement until I ask for the result?",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ]
+            ],
+            "ranks": [
+              null
+            ],
+            "hits": [
+              [
+                "docs/MEMORY.md",
+                55,
+                73
+              ],
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                67,
+                70
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                1,
+                16
+              ],
+              [
+                "docs/PLAN.md",
+                23,
+                36
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Does editing an assignment reuse the old worker process?",
+            "targets": [
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/tts/compiled-decoder-plan.md",
+                37,
+                48
+              ],
+              [
+                "docs/evidence/2026-11-04/review.md",
+                13,
+                20
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                487,
+                495
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Which library provides echo cancellation on the board?",
+            "targets": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                111
+              ]
+            ],
+            "ranks": [
+              null
+            ],
+            "hits": [
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                67,
+                70
+              ],
+              [
+                "docs/evidence/2026-11-18/README.md",
+                18,
+                22
+              ],
+              [
+                "docs/DUPLEX_ARCHITECTURE.md",
+                11,
+                24
+              ],
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                22,
+                41
+              ]
+            ]
+          },
+          {
+            "kind": "multi-source",
+            "question": "How can I defer a job notice and does revising the task reuse the worker process?",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1,
+              2
+            ],
+            "hits": [
+              [
+                "docs/JOB_REPORTING.md",
+                12,
+                18
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ],
+              [
+                "docs/superpowers/plans/2026-11-02-duplex-plan.md",
+                14,
+                25
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                136,
+                137
+              ]
+            ]
+          },
+          {
+            "kind": "absent",
+            "question": "xyloturbine9000",
+            "targets": [],
+            "ranks": [],
+            "hits": []
+          },
+          {
+            "kind": "absent",
+            "question": "What is the tungsten rating of the voice board?",
+            "targets": [],
+            "ranks": [],
+            "hits": [
+              [
+                "docs/DEPLOYMENT_2026-11-18.md",
+                65,
+                65
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                145,
+                148
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                30,
+                44
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                388,
+                398
+              ]
+            ]
+          }
+        ],
+        "timings": {
+          "rank": {
+            "n": 120,
+            "p50_ms": 0.156,
+            "p95_ms": 0.356
+          },
+          "verified_read": {
+            "n": 120,
+            "p50_ms": 0.523,
+            "p95_ms": 0.649
+          },
+          "search_and_read": {
+            "n": 120,
+            "p50_ms": 0.672,
+            "p95_ms": 0.94
+          },
+          "prompt": {
+            "n": 120,
+            "p50_ms": 0.714,
+            "p95_ms": 0.964
+          },
+          "reopen_search_and_read": {
+            "n": 120,
+            "p50_ms": 0.874,
+            "p95_ms": 1.134
+          }
+        }
+      },
+      "zip": {
+        "content_hash": "10c321b68d7b2f4dc725385ecd891a9b908055915842feaedf73e0b1b1bd5007",
+        "coverage": {
+          "ready": 49,
+          "skipped": 0,
+          "passages": 543,
+          "skip_reasons": {},
+          "skipped_examples": []
+        },
+        "build_ms": 20.459,
+        "rebuild": {
+          "n": 10,
+          "p50_ms": 20.153,
+          "p95_ms": 31.938
+        },
+        "index_bytes": 749568,
+        "read_and_hash": {
+          "n": 10,
+          "p50_ms": 1.327,
+          "p95_ms": 1.548
+        },
+        "queries": [
+          {
+            "kind": "exact",
+            "question": "/defer ID",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/JOB_REPORTING.md",
+                12,
+                18
+              ],
+              [
+                "docs/superpowers/specs/2026-11-02-duplex-design.md",
+                42,
+                47
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                286,
+                292
+              ],
+              [
+                "docs/SETUP.md",
+                62,
+                67
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "openRouterRouting",
+            "targets": [
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "pywebrtc-audio==0.2.0",
+            "targets": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                111
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                109,
+                123
+              ],
+              [
+                "docs/evidence/2026-11-07/latency-improvement/README.md",
+                92,
+                107
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                478,
+                486
+              ],
+              [
+                "docs/evidence/2026-11-07/latency-improvement/summary.md",
+                1,
+                21
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "600-second deadline",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                6
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/JOB_REPORTING.md",
+                1,
+                11
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/foreground/PLAN.md",
+                29,
+                43
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/tts/compiled-decoder-plan.md",
+                94,
+                108
+              ],
+              [
+                "docs/SETUP.md",
+                246,
+                263
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Can I postpone the announcement until I ask for the result?",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ]
+            ],
+            "ranks": [
+              null
+            ],
+            "hits": [
+              [
+                "docs/MEMORY.md",
+                55,
+                73
+              ],
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                67,
+                70
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                1,
+                16
+              ],
+              [
+                "docs/PLAN.md",
+                23,
+                36
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Does editing an assignment reuse the old worker process?",
+            "targets": [
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/tts/compiled-decoder-plan.md",
+                37,
+                48
+              ],
+              [
+                "docs/evidence/2026-11-04/review.md",
+                13,
+                20
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                487,
+                495
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Which library provides echo cancellation on the board?",
+            "targets": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                111
+              ]
+            ],
+            "ranks": [
+              null
+            ],
+            "hits": [
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                67,
+                70
+              ],
+              [
+                "docs/evidence/2026-11-18/README.md",
+                18,
+                22
+              ],
+              [
+                "docs/DUPLEX_ARCHITECTURE.md",
+                11,
+                24
+              ],
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                22,
+                41
+              ]
+            ]
+          },
+          {
+            "kind": "multi-source",
+            "question": "How can I defer a job notice and does revising the task reuse the worker process?",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1,
+              2
+            ],
+            "hits": [
+              [
+                "docs/JOB_REPORTING.md",
+                12,
+                18
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ],
+              [
+                "docs/superpowers/plans/2026-11-02-duplex-plan.md",
+                14,
+                25
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                136,
+                137
+              ]
+            ]
+          },
+          {
+            "kind": "absent",
+            "question": "xyloturbine9000",
+            "targets": [],
+            "ranks": [],
+            "hits": []
+          },
+          {
+            "kind": "absent",
+            "question": "What is the tungsten rating of the voice board?",
+            "targets": [],
+            "ranks": [],
+            "hits": [
+              [
+                "docs/DEPLOYMENT_2026-11-18.md",
+                65,
+                65
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                145,
+                148
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                30,
+                44
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                388,
+                398
+              ]
+            ]
+          }
+        ],
+        "timings": {
+          "rank": {
+            "n": 120,
+            "p50_ms": 0.16,
+            "p95_ms": 0.359
+          },
+          "verified_read": {
+            "n": 120,
+            "p50_ms": 0.615,
+            "p95_ms": 0.784
+          },
+          "search_and_read": {
+            "n": 120,
+            "p50_ms": 0.738,
+            "p95_ms": 1.083
+          },
+          "prompt": {
+            "n": 120,
+            "p50_ms": 0.785,
+            "p95_ms": 1.126
+          },
+          "reopen_search_and_read": {
+            "n": 120,
+            "p50_ms": 0.961,
+            "p95_ms": 1.274
+          }
+        }
+      }
+    },
+    "scaled": {
+      "input_bytes": 5310888,
+      "zip_bytes": 556044,
+      "directory": {
+        "content_hash": "24000980a8c3acefeb39b3264f7ed52f8df36ecca3135758738130ad9c7c4b1b",
+        "coverage": {
+          "ready": 177,
+          "skipped": 0,
+          "passages": 5663,
+          "skip_reasons": {},
+          "skipped_examples": []
+        },
+        "build_ms": 181.771,
+        "rebuild": {
+          "n": 10,
+          "p50_ms": 155.467,
+          "p95_ms": 227.215
+        },
+        "index_bytes": 9920512,
+        "read_and_hash": {
+          "n": 10,
+          "p50_ms": 9.036,
+          "p95_ms": 29.541
+        },
+        "queries": [
+          {
+            "kind": "exact",
+            "question": "/defer ID",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/JOB_REPORTING.md",
+                12,
+                18
+              ],
+              [
+                "docs/superpowers/specs/2026-11-02-duplex-design.md",
+                42,
+                47
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                286,
+                292
+              ],
+              [
+                "docs/SETUP.md",
+                62,
+                67
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "openRouterRouting",
+            "targets": [
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "pywebrtc-audio==0.2.0",
+            "targets": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                111
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                109,
+                123
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                99,
+                111
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                149,
+                150
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                176,
+                177
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "600-second deadline",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                6
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/JOB_REPORTING.md",
+                1,
+                11
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/foreground/PLAN.md",
+                29,
+                43
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/tts/compiled-decoder-plan.md",
+                94,
+                108
+              ],
+              [
+                "docs/SETUP.md",
+                246,
+                263
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Can I postpone the announcement until I ask for the result?",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ]
+            ],
+            "ranks": [
+              4
+            ],
+            "hits": [
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                67,
+                70
+              ],
+              [
+                "docs/MEMORY.md",
+                55,
+                73
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                269,
+                285
+              ],
+              [
+                "docs/JOB_REPORTING.md",
+                12,
+                18
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Does editing an assignment reuse the old worker process?",
+            "targets": [
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              3
+            ],
+            "hits": [
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/tts/compiled-decoder-plan.md",
+                37,
+                48
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                881,
+                893
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                487,
+                495
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Which library provides echo cancellation on the board?",
+            "targets": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                111
+              ]
+            ],
+            "ranks": [
+              null
+            ],
+            "hits": [
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                67,
+                70
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                103,
+                106
+              ],
+              [
+                "docs/DUPLEX_ARCHITECTURE.md",
+                11,
+                24
+              ],
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                22,
+                41
+              ]
+            ]
+          },
+          {
+            "kind": "multi-source",
+            "question": "How can I defer a job notice and does revising the task reuse the worker process?",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              null,
+              2
+            ],
+            "hits": [
+              [
+                "docs/superpowers/plans/2026-11-02-duplex-plan.md",
+                14,
+                25
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ],
+              [
+                "docs/superpowers/plans/2026-11-04-pi-duplex.md",
+                31,
+                43
+              ],
+              [
+                "docs/superpowers/plans/2026-11-04-pi-duplex.md",
+                77,
+                88
+              ]
+            ]
+          },
+          {
+            "kind": "absent",
+            "question": "xyloturbine9000",
+            "targets": [],
+            "ranks": [],
+            "hits": []
+          },
+          {
+            "kind": "absent",
+            "question": "What is the tungsten rating of the voice board?",
+            "targets": [],
+            "ranks": [],
+            "hits": [
+              [
+                "docs/DUPLEX_STATUS.md",
+                388,
+                398
+              ],
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                388,
+                396
+              ],
+              [
+                "docs/superpowers/specs/2026-11-02-duplex-design.md",
+                31,
+                41
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/foreground/v2/PLAN.md",
+                58,
+                65
+              ]
+            ]
+          }
+        ],
+        "timings": {
+          "rank": {
+            "n": 120,
+            "p50_ms": 0.249,
+            "p95_ms": 8.038
+          },
+          "verified_read": {
+            "n": 120,
+            "p50_ms": 0.566,
+            "p95_ms": 0.727
+          },
+          "search_and_read": {
+            "n": 120,
+            "p50_ms": 1.275,
+            "p95_ms": 8.483
+          },
+          "prompt": {
+            "n": 120,
+            "p50_ms": 1.529,
+            "p95_ms": 8.593
+          },
+          "reopen_search_and_read": {
+            "n": 120,
+            "p50_ms": 1.265,
+            "p95_ms": 8.836
+          }
+        }
+      },
+      "zip": {
+        "content_hash": "24000980a8c3acefeb39b3264f7ed52f8df36ecca3135758738130ad9c7c4b1b",
+        "coverage": {
+          "ready": 177,
+          "skipped": 0,
+          "passages": 5663,
+          "skip_reasons": {},
+          "skipped_examples": []
+        },
+        "build_ms": 186.313,
+        "rebuild": {
+          "n": 10,
+          "p50_ms": 292.708,
+          "p95_ms": 544.861
+        },
+        "index_bytes": 9940992,
+        "read_and_hash": {
+          "n": 10,
+          "p50_ms": 5.877,
+          "p95_ms": 6.093
+        },
+        "queries": [
+          {
+            "kind": "exact",
+            "question": "/defer ID",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/JOB_REPORTING.md",
+                12,
+                18
+              ],
+              [
+                "docs/superpowers/specs/2026-11-02-duplex-design.md",
+                42,
+                47
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                286,
+                292
+              ],
+              [
+                "docs/SETUP.md",
+                62,
+                67
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "openRouterRouting",
+            "targets": [
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "pywebrtc-audio==0.2.0",
+            "targets": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                111
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                109,
+                123
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                99,
+                111
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                149,
+                150
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                176,
+                177
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "600-second deadline",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                6
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/JOB_REPORTING.md",
+                1,
+                11
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/foreground/PLAN.md",
+                29,
+                43
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/tts/compiled-decoder-plan.md",
+                94,
+                108
+              ],
+              [
+                "docs/SETUP.md",
+                246,
+                263
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Can I postpone the announcement until I ask for the result?",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ]
+            ],
+            "ranks": [
+              4
+            ],
+            "hits": [
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                67,
+                70
+              ],
+              [
+                "docs/MEMORY.md",
+                55,
+                73
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                269,
+                285
+              ],
+              [
+                "docs/JOB_REPORTING.md",
+                12,
+                18
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Does editing an assignment reuse the old worker process?",
+            "targets": [
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              3
+            ],
+            "hits": [
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/tts/compiled-decoder-plan.md",
+                37,
+                48
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                881,
+                893
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                487,
+                495
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Which library provides echo cancellation on the board?",
+            "targets": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                111
+              ]
+            ],
+            "ranks": [
+              null
+            ],
+            "hits": [
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                67,
+                70
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                103,
+                106
+              ],
+              [
+                "docs/DUPLEX_ARCHITECTURE.md",
+                11,
+                24
+              ],
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                22,
+                41
+              ]
+            ]
+          },
+          {
+            "kind": "multi-source",
+            "question": "How can I defer a job notice and does revising the task reuse the worker process?",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              null,
+              2
+            ],
+            "hits": [
+              [
+                "docs/superpowers/plans/2026-11-02-duplex-plan.md",
+                14,
+                25
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ],
+              [
+                "docs/superpowers/plans/2026-11-04-pi-duplex.md",
+                31,
+                43
+              ],
+              [
+                "docs/superpowers/plans/2026-11-04-pi-duplex.md",
+                77,
+                88
+              ]
+            ]
+          },
+          {
+            "kind": "absent",
+            "question": "xyloturbine9000",
+            "targets": [],
+            "ranks": [],
+            "hits": []
+          },
+          {
+            "kind": "absent",
+            "question": "What is the tungsten rating of the voice board?",
+            "targets": [],
+            "ranks": [],
+            "hits": [
+              [
+                "docs/DUPLEX_STATUS.md",
+                388,
+                398
+              ],
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                388,
+                396
+              ],
+              [
+                "docs/superpowers/specs/2026-11-02-duplex-design.md",
+                31,
+                41
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/foreground/v2/PLAN.md",
+                58,
+                65
+              ]
+            ]
+          }
+        ],
+        "timings": {
+          "rank": {
+            "n": 120,
+            "p50_ms": 0.24,
+            "p95_ms": 7.905
+          },
+          "verified_read": {
+            "n": 120,
+            "p50_ms": 0.813,
+            "p95_ms": 1.027
+          },
+          "search_and_read": {
+            "n": 120,
+            "p50_ms": 1.09,
+            "p95_ms": 8.587
+          },
+          "prompt": {
+            "n": 120,
+            "p50_ms": 1.211,
+            "p95_ms": 8.667
+          },
+          "reopen_search_and_read": {
+            "n": 120,
+            "p50_ms": 1.295,
+            "p95_ms": 8.919
+          }
+        }
+      }
+    },
+    "extended": {
+      "input_bytes": 20218632,
+      "zip_bytes": 1664226,
+      "directory": {
+        "content_hash": "4555dbbdea927e6e06d0ccca2be4f6aafabfe841f336e58e02b44062d4b7852b",
+        "coverage": {
+          "ready": 561,
+          "skipped": 0,
+          "passages": 21023,
+          "skip_reasons": {},
+          "skipped_examples": []
+        },
+        "build_ms": 574.434,
+        "rebuild": {
+          "n": 10,
+          "p50_ms": 614.367,
+          "p95_ms": 825.468
+        },
+        "index_bytes": 36016128,
+        "read_and_hash": {
+          "n": 10,
+          "p50_ms": 24.242,
+          "p95_ms": 25.55
+        },
+        "queries": [
+          {
+            "kind": "exact",
+            "question": "/defer ID",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/JOB_REPORTING.md",
+                12,
+                18
+              ],
+              [
+                "docs/superpowers/specs/2026-11-02-duplex-design.md",
+                42,
+                47
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                286,
+                292
+              ],
+              [
+                "docs/SETUP.md",
+                62,
+                67
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "openRouterRouting",
+            "targets": [
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "pywebrtc-audio==0.2.0",
+            "targets": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                111
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                109,
+                123
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                99,
+                111
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                149,
+                150
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                176,
+                177
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "600-second deadline",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                6
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/JOB_REPORTING.md",
+                1,
+                11
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/foreground/PLAN.md",
+                29,
+                43
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/tts/compiled-decoder-plan.md",
+                94,
+                108
+              ],
+              [
+                "docs/SETUP.md",
+                246,
+                263
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Can I postpone the announcement until I ask for the result?",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ]
+            ],
+            "ranks": [
+              4
+            ],
+            "hits": [
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                67,
+                70
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                269,
+                285
+              ],
+              [
+                "docs/MEMORY.md",
+                55,
+                73
+              ],
+              [
+                "docs/JOB_REPORTING.md",
+                12,
+                18
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Does editing an assignment reuse the old worker process?",
+            "targets": [
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              3
+            ],
+            "hits": [
+              [
+                "docs/DUPLEX_STATUS.md",
+                881,
+                893
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/tts/compiled-decoder-plan.md",
+                37,
+                48
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                487,
+                495
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Which library provides echo cancellation on the board?",
+            "targets": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                111
+              ]
+            ],
+            "ranks": [
+              null
+            ],
+            "hits": [
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                67,
+                70
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                103,
+                106
+              ],
+              [
+                "docs/DUPLEX_ARCHITECTURE.md",
+                11,
+                24
+              ],
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                22,
+                41
+              ]
+            ]
+          },
+          {
+            "kind": "multi-source",
+            "question": "How can I defer a job notice and does revising the task reuse the worker process?",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              null,
+              2
+            ],
+            "hits": [
+              [
+                "docs/superpowers/plans/2026-11-02-duplex-plan.md",
+                14,
+                25
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ],
+              [
+                "docs/superpowers/plans/2026-11-04-pi-duplex.md",
+                31,
+                43
+              ],
+              [
+                "docs/superpowers/plans/2026-11-04-pi-duplex.md",
+                77,
+                88
+              ]
+            ]
+          },
+          {
+            "kind": "absent",
+            "question": "xyloturbine9000",
+            "targets": [],
+            "ranks": [],
+            "hits": []
+          },
+          {
+            "kind": "absent",
+            "question": "What is the tungsten rating of the voice board?",
+            "targets": [],
+            "ranks": [],
+            "hits": [
+              [
+                "docs/DUPLEX_STATUS.md",
+                388,
+                398
+              ],
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                388,
+                396
+              ],
+              [
+                "docs/superpowers/specs/2026-11-02-duplex-design.md",
+                31,
+                41
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/foreground/v2/PLAN.md",
+                58,
+                65
+              ]
+            ]
+          }
+        ],
+        "timings": {
+          "rank": {
+            "n": 120,
+            "p50_ms": 0.427,
+            "p95_ms": 31.977
+          },
+          "verified_read": {
+            "n": 120,
+            "p50_ms": 0.605,
+            "p95_ms": 1.106
+          },
+          "search_and_read": {
+            "n": 120,
+            "p50_ms": 1.244,
+            "p95_ms": 32.719
+          },
+          "prompt": {
+            "n": 120,
+            "p50_ms": 1.006,
+            "p95_ms": 32.433
+          },
+          "reopen_search_and_read": {
+            "n": 120,
+            "p50_ms": 1.143,
+            "p95_ms": 32.312
+          }
+        }
+      },
+      "zip": {
+        "content_hash": "4555dbbdea927e6e06d0ccca2be4f6aafabfe841f336e58e02b44062d4b7852b",
+        "coverage": {
+          "ready": 561,
+          "skipped": 0,
+          "passages": 21023,
+          "skip_reasons": {},
+          "skipped_examples": []
+        },
+        "build_ms": 495.678,
+        "rebuild": {
+          "n": 10,
+          "p50_ms": 537.147,
+          "p95_ms": 726.128
+        },
+        "index_bytes": 35938304,
+        "read_and_hash": {
+          "n": 10,
+          "p50_ms": 19.812,
+          "p95_ms": 20.733
+        },
+        "queries": [
+          {
+            "kind": "exact",
+            "question": "/defer ID",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/JOB_REPORTING.md",
+                12,
+                18
+              ],
+              [
+                "docs/superpowers/specs/2026-11-02-duplex-design.md",
+                42,
+                47
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                286,
+                292
+              ],
+              [
+                "docs/SETUP.md",
+                62,
+                67
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "openRouterRouting",
+            "targets": [
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "pywebrtc-audio==0.2.0",
+            "targets": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                111
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                109,
+                123
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                99,
+                111
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                149,
+                150
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                176,
+                177
+              ]
+            ]
+          },
+          {
+            "kind": "exact",
+            "question": "600-second deadline",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                6
+              ]
+            ],
+            "ranks": [
+              1
+            ],
+            "hits": [
+              [
+                "docs/JOB_REPORTING.md",
+                1,
+                11
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/foreground/PLAN.md",
+                29,
+                43
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/tts/compiled-decoder-plan.md",
+                94,
+                108
+              ],
+              [
+                "docs/SETUP.md",
+                246,
+                263
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Can I postpone the announcement until I ask for the result?",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ]
+            ],
+            "ranks": [
+              4
+            ],
+            "hits": [
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                67,
+                70
+              ],
+              [
+                "docs/ARCHITECTURE_REVIEW.md",
+                269,
+                285
+              ],
+              [
+                "docs/MEMORY.md",
+                55,
+                73
+              ],
+              [
+                "docs/JOB_REPORTING.md",
+                12,
+                18
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Does editing an assignment reuse the old worker process?",
+            "targets": [
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              3
+            ],
+            "hits": [
+              [
+                "docs/DUPLEX_STATUS.md",
+                881,
+                893
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/tts/compiled-decoder-plan.md",
+                37,
+                48
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                487,
+                495
+              ]
+            ]
+          },
+          {
+            "kind": "paraphrase",
+            "question": "Which library provides echo cancellation on the board?",
+            "targets": [
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                111
+              ]
+            ],
+            "ranks": [
+              null
+            ],
+            "hits": [
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                67,
+                70
+              ],
+              [
+                "docs/DUPLEX_STATUS.md",
+                103,
+                106
+              ],
+              [
+                "docs/DUPLEX_ARCHITECTURE.md",
+                11,
+                24
+              ],
+              [
+                "docs/ME3_SPEC_2026-11-04.md",
+                22,
+                41
+              ]
+            ]
+          },
+          {
+            "kind": "multi-source",
+            "question": "How can I defer a job notice and does revising the task reuse the worker process?",
+            "targets": [
+              [
+                "docs/JOB_REPORTING.md",
+                17
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17
+              ]
+            ],
+            "ranks": [
+              null,
+              2
+            ],
+            "hits": [
+              [
+                "docs/superpowers/plans/2026-11-02-duplex-plan.md",
+                14,
+                25
+              ],
+              [
+                "docs/OPENROUTER.md",
+                17,
+                18
+              ],
+              [
+                "docs/superpowers/plans/2026-11-04-pi-duplex.md",
+                31,
+                43
+              ],
+              [
+                "docs/superpowers/plans/2026-11-04-pi-duplex.md",
+                77,
+                88
+              ]
+            ]
+          },
+          {
+            "kind": "absent",
+            "question": "xyloturbine9000",
+            "targets": [],
+            "ranks": [],
+            "hits": []
+          },
+          {
+            "kind": "absent",
+            "question": "What is the tungsten rating of the voice board?",
+            "targets": [],
+            "ranks": [],
+            "hits": [
+              [
+                "docs/DUPLEX_STATUS.md",
+                388,
+                398
+              ],
+              [
+                "docs/RASPBERRY_PI_TESTING.md",
+                388,
+                396
+              ],
+              [
+                "docs/superpowers/specs/2026-11-02-duplex-design.md",
+                31,
+                41
+              ],
+              [
+                "docs/evidence/2026-11-07/realistic-targets/development/rejected/foreground/v2/PLAN.md",
+                58,
+                65
+              ]
+            ]
+          }
+        ],
+        "timings": {
+          "rank": {
+            "n": 120,
+            "p50_ms": 0.268,
+            "p95_ms": 31.378
+          },
+          "verified_read": {
+            "n": 120,
+            "p50_ms": 1.424,
+            "p95_ms": 1.68
+          },
+          "search_and_read": {
+            "n": 120,
+            "p50_ms": 1.679,
+            "p95_ms": 32.74
+          },
+          "prompt": {
+            "n": 120,
+            "p50_ms": 1.778,
+            "p95_ms": 32.68
+          },
+          "reopen_search_and_read": {
+            "n": 120,
+            "p50_ms": 2.16,
+            "p95_ms": 33.182
+          }
+        }
+      }
+    }
+  }
+}

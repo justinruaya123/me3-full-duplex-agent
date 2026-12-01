@@ -9,11 +9,12 @@ import uuid
 from pathlib import Path
 
 from me3.capture import RollingCapture, SmartTurn, wav16
-from me3.incremental import PCMBuffer, PlaybackLedger
+from me3.incremental import PCMBuffer, PlaybackClock, PlaybackLedger
 from me3.ownership import (
     HTTPVoiceVerifier,
     OwnershipGate,
     SessionIngress,
+    capture_wake,
     enroll_reference,
 )
 
@@ -79,6 +80,7 @@ async def build(
     config=None,
     on_stage=None,
     on_voice=None,
+    live_connect=None,
 ):
     from pipecat.audio.vad.silero import SileroVADAnalyzer
     from pipecat.audio.vad.vad_analyzer import VADParams
@@ -113,6 +115,8 @@ async def build(
         raise ValueError("Unknown voice ownership profile")
     if (profile == "terminal-demo") != bool(terminal_demo_owner):
         raise ValueError("Terminal demo requires a locally selected owner")
+    if live_connect is not None and profile != "terminal-demo":
+        raise ValueError("GPT-Live requires the explicit trusted-room profile")
     trusted_demo = profile in {"course", "terminal-demo"}
     wake = os.environ.get("ME3_WAKE_PHRASE", "")
     if profile == "ownership":
@@ -153,6 +157,22 @@ async def build(
     produced = received = 0
     final_tasks: set[asyncio.Task] = set()
     failures = asyncio.Queue(maxsize=1)
+    live = live_player = None
+    live_origin_ms = None
+    local_playing = live_reserved = False
+    if live_connect is not None:
+        import numpy as np
+        import soxr
+
+        from me3.gpt_live import OutputFence as LiveOutputFence
+
+        live_fence = LiveOutputFence()
+        live_pcm = PCMBuffer(max_bytes=24000 * 2 * 16)
+        live_available = asyncio.Event()
+        live_resampler = soxr.ResampleStream(
+            16000, 24000, 1, dtype="int16", quality="LQ",
+        )
+    clock = asyncio.get_running_loop().time
 
     def voice(kind, **fields):
         if on_voice:
@@ -164,8 +184,17 @@ async def build(
             if failures.empty():
                 failures.put_nowait(task.exception())
 
+    def discard_live_audio():
+        if live_player is not None and not live_player.done():
+            live_player.cancel()
+        live_pcm.flush()
+        live_available.clear()
+        live_fence.interrupt(now=clock())
+
     async def stop():
         nonlocal receipt, receipt_id
+        if live is not None:
+            discard_live_audio()
         ledger.invalidate()
         pcm_buffer.flush()
         resumed.set()
@@ -174,14 +203,16 @@ async def build(
         receipt, receipt_id = None, None
         await bridge.broadcast_interruption()
 
-    async def speak(text):
+    async def play(text, stream):
         nonlocal receipt, receipt_id, produced, received
-        token = ledger.begin(text)
+        token = ledger.begin(text if text else "GPT-Live audio")
         context = f"{token.session_id}:{token.epoch}:{token.serial}"
         current_receipt = asyncio.get_running_loop().create_future()
         receipt, receipt_id = current_receipt, context
         produced = received = 0
-        voice("speech_script", utterance=context, text=text)
+        pace = PlaybackClock(lead_seconds=0.04) if text is None else None
+        if text:
+            voice("speech_script", utterance=context, text=text)
         outcome = "speech_interrupted"
         runtime.supervisor.trace(
             "speech_submitted",
@@ -191,7 +222,7 @@ async def build(
         )
         try:
             await bridge.push_frame(TTSStartedFrame(context_id=context))
-            async with asyncio.timeout(90), aclosing(speech.synthesize(text)) as stream:
+            async with asyncio.timeout(90), aclosing(stream):
                 async for pcm in stream:
                     if ledger.active != token or closed or muted:
                         return False
@@ -213,8 +244,9 @@ async def build(
                                 context_id=context,
                             )
                         )
-                        # Bound transport lead while capture continues.
-                        await asyncio.sleep(count / 48000)
+                        duration = count / 48000
+                        delay = pace.submitted(duration, now=clock()) if pace else duration
+                        await asyncio.sleep(delay)
                 if ledger.active != token:
                     return False
                 await bridge.push_frame(TTSStoppedFrame(context_id=context))
@@ -229,9 +261,61 @@ async def build(
                 and current_receipt.result()
             ):
                 outcome = "speech_complete"
-            voice(outcome, utterance=context)
+            if text:
+                voice(outcome, utterance=context)
             if receipt is current_receipt:
                 receipt = receipt_id = None
+
+    async def speak(text):
+        nonlocal local_playing
+        local_playing = True
+        try:
+            if live is not None and live_player is not None and not live_player.done():
+                await stop()
+                if controller.user_speaking or controller.turn_open or muted or closed:
+                    return False
+            return await play(text, speech.synthesize(text))
+        finally:
+            local_playing = False
+
+    async def live_audio():
+        # Keep a brief cushion for packet jitter before starting the speaker.
+        try:
+            async with asyncio.timeout(0.12):
+                while live_pcm.size < 2880:  # 60 ms of 24 kHz mono PCM16.
+                    live_available.clear()
+                    await live_available.wait()
+        except TimeoutError:
+            pass
+        while True:
+            if not live_pcm.size:
+                live_available.clear()
+                try:
+                    async with asyncio.timeout(0.22):
+                        await live_available.wait()
+                except TimeoutError:
+                    return
+            yield live_pcm.read(min(live_pcm.size, 4800))
+
+    def queue_live_audio(pcm):
+        nonlocal live_player
+        if closed or muted:
+            return
+        if local_playing or live_reserved:
+            if any(pcm):
+                live_fence.interrupt(now=clock())
+            return
+        if not live_fence.accepts(pcm, now=clock()):
+            return
+        try:
+            live_pcm.append(pcm)
+        except BufferError as exc:
+            raise BufferError("GPT-Live playback queue overran.") from exc
+        live_available.set()
+        if live_player is None or live_player.done():
+            live_player = asyncio.create_task(play(None, live_audio()))
+            final_tasks.add(live_player)
+            live_player.add_done_callback(fail)
 
     def observe_transcript(event):
         stage = "asr_final" if event.committed else "asr_partial"
@@ -256,6 +340,10 @@ async def build(
             and not ledger.did_complete
         ),
     )
+    if live_connect is not None:
+        controller.native_playback = lambda: (
+            live_player is not None and not live_player.done() and not local_playing
+        )
     if local_mcp:
         from me3.course_mcp import CourseMCP
 
@@ -286,6 +374,7 @@ async def build(
     runtime.supervisor.trace(
         "voice_profile",
         profile=profile,
+        voice_backend="gpt-live-1.1" if live_connect is not None else "chained",
         session_id=session_id,
         ownership_bypassed=trusted_demo,
         audio_mode=audio_mode,
@@ -326,12 +415,35 @@ async def build(
         )
 
     async def emit(event, pcm):
-        nonlocal enrollment_owner
+        nonlocal enrollment_owner, live_reserved
         if closed or muted:
             return
         generation = capture.generation
         if trusted_demo:
-            outcome = await controller.transcript(event, addressed=True)
+            delegation = None
+            if live is not None and event.committed and live_origin_ms is not None:
+                if not live.delegations.pending and (
+                    live_player is None or live_player.done()
+                ):
+                    await asyncio.sleep(0.25)
+                if closed or muted or generation != capture.generation:
+                    return
+                delegation = live.delegations.take(event, origin_ms=live_origin_ms)
+            outcome = await controller.transcript(
+                event, addressed=True, reply_locally=live is None or delegation is not None,
+            )
+            if live is not None and event.committed:
+                if closed or muted or generation != capture.generation:
+                    return
+                if outcome == "stop":
+                    live_fence.interrupt(now=clock(), stop=True)
+                elif outcome == "native":
+                    live_reserved = False
+                    live_fence.reopen()
+                elif outcome not in {"backchannel", "ignore", "stale"}:
+                    live_reserved = outcome != "cancel_generation"
+                    if controller.native_playback():
+                        await stop()
             if event.committed:
                 pcm_buffer.resume()
                 resumed.set()
@@ -339,29 +451,27 @@ async def build(
                 resume_backchannel(event, generation)
             return
         if gate.owner is None:
-            if enrollment_owner and event.committed:
-                generation = capture.generation
+            def current():
+                return not closed and not muted and generation == capture.generation
+
+            if gate.enrolling and event.committed:
+                owner, enrollment_owner = enrollment_owner, None
                 if await enroll_reference(
-                    gate,
-                    verifier,
-                    enrollment_owner,
-                    pcm,
-                    lambda: (
-                        not closed
-                        and not muted
-                        and generation == capture.generation
-                    ),
+                    gate, verifier, owner, pcm, current,
                 ):
-                    controller.jobs.owner = enrollment_owner
-                    enrollment_owner = None
+                    controller.jobs.owner = owner
                     runtime.supervisor.trace(
                         "owner_enrolled", session_id=session_id
                     )
-                dismiss()
-            elif gate.wake(event.text):
+                elif current():
+                    companion("Enrollment did not verify. Say the wake phrase again.")
+            elif await capture_wake(gate, verifier, event, pcm, current):
                 runtime.supervisor.trace(
                     "ownership_candidate", session_id=session_id
                 )
+            elif event.committed and current() and gate.awaits_wake(event.text):
+                companion("Use a clean wake phrase of at least two seconds and try again.")
+            if event.committed and current():
                 dismiss()
             return
         # Verification runs independently of controller/harness inference.
@@ -418,14 +528,15 @@ async def build(
 
     class Bridge(FrameProcessor):
         async def process_frame(self, frame, direction):
+            nonlocal live_origin_ms
             await super().process_frame(frame, direction)
             if direction == FrameDirection.DOWNSTREAM:
                 if (
                     isinstance(frame, VADUserStartedSpeakingFrame)
-                    and not muted
+                    and not muted and not closed
                 ):
                     capture.begin()
-                    if profile == "terminal-demo":
+                    if profile == "terminal-demo" and live is None:
                         await controller.course_barge_in()
                     else:
                         controller.user_started()
@@ -433,7 +544,7 @@ async def build(
                     resumed.clear()
                 elif (
                     isinstance(frame, VADUserStoppedSpeakingFrame)
-                    and not muted
+                    and not muted and not closed
                 ):
                     final = capture.end_vad_segment()
                     if final is not None:
@@ -444,8 +555,21 @@ async def build(
                 elif isinstance(frame, InputAudioRawFrame):
                     if frame.sample_rate != 16000 or frame.num_channels != 1:
                         raise ValueError("Runtime capture must be 16kHz mono")
-                    if not muted:
+                    if not muted and not closed:
                         capture.feed(frame.audio)
+                        if live is not None:
+                            if live_origin_ms is None:
+                                live_origin_ms = round(
+                                    (clock() - live.started_at - capture.total / 16000) * 1000
+                                )
+                            samples = np.frombuffer(frame.audio, dtype="<i2")
+                            try:
+                                live.feed(live_resampler.resample_chunk(samples).astype(
+                                    "<i2", copy=False,
+                                ).tobytes())
+                            except BufferError as exc:
+                                if failures.empty():
+                                    failures.put_nowait(exc)
                         partial = capture._partial
                         if partial is not None and partial not in final_tasks:
                             final_tasks.add(partial)
@@ -556,6 +680,8 @@ async def build(
             nonlocal enrollment_owner
             if profile != "ownership":
                 raise RuntimeError("Course bypass cannot enroll owners")
+            if not owner.strip():
+                raise ValueError("Supply the local owner label")
             gate.begin_enrollment()
             enrollment_owner = owner
 
@@ -587,28 +713,43 @@ async def build(
                 await stop()
                 await worker.cancel()
                 return
-            if trusted_demo or gate.is_active():
+            if (trusted_demo or gate.is_active()) and (
+                live_player is None or live_player.done()
+            ):
                 controller.poll()
             await asyncio.sleep(0.05)
 
     async def run():
+        nonlocal closed, live
         pipeline_task = monitor_task = None
-        mcp_stack = AsyncExitStack()
+        live_tasks = []
+        resources = AsyncExitStack()
         try:
+            if live_connect is not None:
+                live = await resources.enter_async_context(live_connect())
+                live_tasks.extend((
+                    asyncio.create_task(live.send_audio()),
+                    asyncio.create_task(live.receive(
+                        queue_live_audio,
+                        (lambda text: on_stage("live_output_transcript", text=text))
+                        if on_stage else None,
+                    )),
+                ))
             if owns_speech:
                 await native_speech.start()
             if local_mcp:
-                await mcp_stack.enter_async_context(speech.connect())
+                await resources.enter_async_context(speech.connect())
             await runner.add_workers(worker)
             pipeline_task = asyncio.create_task(runner.run())
             monitor_task = asyncio.create_task(monitor())
             done, _ = await asyncio.wait(
-                (pipeline_task, monitor_task),
+                (pipeline_task, monitor_task, *live_tasks),
                 return_when=asyncio.FIRST_COMPLETED,
             )
             for task in done:
                 task.result()
         finally:
+            closed = True
             voice("voice_closed")
             await runtime.end_session(controller)
             gate.close()
@@ -619,14 +760,14 @@ async def build(
                 task.cancel()
             await asyncio.gather(*final_tasks, return_exceptions=True)
             await worker.cancel()
-            for task in (pipeline_task, monitor_task):
+            for task in (pipeline_task, monitor_task, *live_tasks):
                 if task:
                     task.cancel()
             await asyncio.gather(
-                *(t for t in (pipeline_task, monitor_task) if t),
+                *(t for t in (pipeline_task, monitor_task, *live_tasks) if t),
                 return_exceptions=True,
             )
-            await mcp_stack.aclose()
+            await resources.aclose()
             if owns_speech:
                 await native_speech.close()
             if owns_turn:

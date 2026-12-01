@@ -220,6 +220,7 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Local runtime, credentials, environments and recordings
+/target/
 .venv313/
 .local/
 .env.*
@@ -229,3 +230,7 @@ __marimo__/
 
 .speech-venv312/
 !.env.speech.example
+
+# Operator-supplied project context stays local.
+/context/*
+!/context/.gitkeep

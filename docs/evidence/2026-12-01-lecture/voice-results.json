@@ -1,0 +1,116 @@
+{
+  "separate_asr_and_normal_bmo": {
+    "spoken": "In attention, why does its point at cat?",
+    "audio_seconds": 2.8212083333333333,
+    "recognizer": "Deepgram Nova-3",
+    "commit": [
+      "Inattention, why does it point at cat?"
+    ],
+    "answer_display": "“The word ‘its’ only makes sense because of ‘cat.’ If the model learns to point most strongly from ‘its’ back to ‘cat,’ it has learned a real dependency.” [versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf, p. 7]\nThe diagram depicts the strongest attention arrow from “its” to “cat”; the arrow width represents attention. [versions/2026/theory/transformer/slides/transformer.pdf, p. 7]",
+    "region_scores": {
+      "case": "attention-cat",
+      "status": "cited_answer",
+      "claims": 2,
+      "verified_claims": 2,
+      "roles": [
+        {
+          "path": "versions/2026/theory/transformer/slides/transformer.pdf",
+          "page": 7,
+          "cited": true,
+          "best_iou": 0.344,
+          "region_match": true
+        },
+        {
+          "path": "versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf",
+          "page": 7,
+          "cited": true,
+          "best_iou": 0.442,
+          "region_match": true
+        }
+      ]
+    },
+    "lecture_calls": 1
+  },
+  "stock_fixture": {
+    "transport": "BMO RPC voicechat-duplex with synthetic file fixture, no devices",
+    "audio": "Same original 2.821 s BMO Piper WAV with 55 seconds of trailing silence",
+    "transcripts": [
+      "Microphone transcript: Inattention, why does it point at"
+    ],
+    "tools": [],
+    "text": "Inattention can point to many things—fatigue, stress, distraction, or conditions like ADHD. What were you asking about specifically: what inattention might indicate, or something else?",
+    "completion": true,
+    "duration_seconds": 90.129
+  },
+  "read_only_fixture": {
+    "prompt": "Explain convolution in my CNN lecture.",
+    "transcripts": [
+      "Microphone transcript: Explain convolution in my CNN lecture."
+    ],
+    "events": [
+      {
+        "event": "message_start",
+        "seconds": 42.952,
+        "name": "user"
+      },
+      {
+        "event": "message_end",
+        "seconds": 42.953,
+        "name": "user"
+      },
+      {
+        "event": "message_start",
+        "seconds": 44.562,
+        "name": "assistant"
+      },
+      {
+        "event": "message_end",
+        "seconds": 45.347,
+        "name": "assistant"
+      },
+      {
+        "event": "tool_execution_start",
+        "seconds": 45.348,
+        "name": "lecture_material"
+      },
+      {
+        "event": "tool_execution_end",
+        "seconds": 65.899,
+        "name": "lecture_material"
+      },
+      {
+        "event": "message_start",
+        "seconds": 65.899,
+        "name": "toolResult"
+      },
+      {
+        "event": "message_end",
+        "seconds": 65.899,
+        "name": "toolResult"
+      },
+      {
+        "event": "message_start",
+        "seconds": 66.18,
+        "name": "assistant"
+      },
+      {
+        "event": "message_end",
+        "seconds": 69.064,
+        "name": "assistant"
+      },
+      {
+        "event": "agent_settled",
+        "seconds": 69.075,
+        "name": null
+      }
+    ],
+    "tools": [
+      "lecture_material"
+    ],
+    "text": "“The MLP treated an image as a flat list of pixels; the CNN treats it as a 2-D surface with local structure.” [versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf, p. 1]\n“We will take a close look at the convolution operation itself” and trace “a single kernel over a small input by hand.” [versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf, p. 1]\nThe lecture identifies padding, pooling, and strides as operators specific to convolution. [versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf, p. 12]\nDilated convolution spaces out kernel taps so it covers a wider region without adding parameters or multiplications. [versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf, p. 31]",
+    "completion": true,
+    "duration_seconds": 70.608,
+    "test_adapter": "The stock launcher disables lecture_material in fixture mode. Only this digital trial restricted Pi’s CLI tools list to lecture_material and added a scratch Pi extension binding the production lecture tool to me3.files ask. No HTML generation, publication or desktop control was enabled by the adapter."
+  },
+  "assessment": "Synthetic digital speech, no acoustic recording. The restricted single-session integration exposes only the selected lecture reader. It retrieved relevant CNN guide pages but the answer omitted the basic weighted sum."
+}

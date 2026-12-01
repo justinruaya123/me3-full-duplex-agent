@@ -1,0 +1,82 @@
+{
+  "cnn-orange": {
+    "case": "cnn-orange",
+    "status": "cited_answer",
+    "claims": 3,
+    "verified_claims": 3,
+    "roles": [
+      {
+        "path": "versions/2026/theory/cnn/slides/cnn.pdf",
+        "page": 8,
+        "cited": true,
+        "best_iou": 0.72,
+        "region_match": true
+      },
+      {
+        "path": "versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf",
+        "page": 8,
+        "cited": false,
+        "best_iou": 0,
+        "region_match": false
+      }
+    ],
+    "retrieval_replay": [
+      {
+        "member": "versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf",
+        "page": 8
+      },
+      {
+        "member": "versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf",
+        "page": 25
+      },
+      {
+        "member": "versions/2026/theory/cnn/slides/cnn.pdf",
+        "page": 8
+      },
+      {
+        "member": "versions/2026/theory/cnn/slides/cnn.pdf",
+        "page": 25
+      }
+    ]
+  },
+  "attention-cat": {
+    "case": "attention-cat",
+    "status": "cited_answer",
+    "claims": 2,
+    "verified_claims": 2,
+    "roles": [
+      {
+        "path": "versions/2026/theory/transformer/slides/transformer.pdf",
+        "page": 7,
+        "cited": false,
+        "best_iou": 0,
+        "region_match": false
+      },
+      {
+        "path": "versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf",
+        "page": 7,
+        "cited": true,
+        "best_iou": 0.733,
+        "region_match": true
+      }
+    ],
+    "retrieval_replay": [
+      {
+        "member": "versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf",
+        "page": 7
+      },
+      {
+        "member": "versions/2026/theory/transformer/slides/transformer.pdf",
+        "page": 7
+      },
+      {
+        "member": "versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf",
+        "page": 10
+      },
+      {
+        "member": "versions/2026/theory/transformer/slides/transformer.pdf",
+        "page": 15
+      }
+    ]
+  }
+}
