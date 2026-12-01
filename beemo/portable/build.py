@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
 from packaging.requirements import Requirement
@@ -129,7 +130,11 @@ def sources(payload, revision):
     payload.file(".local/bmod-target/release/bmod.exe", LOCAL / "bmod-target/release/bmod.exe")
     node = TOOLS / "node_modules/node/bin/node.exe"
     payload.file(".local/windows-frontend/node_modules/node/bin/node.exe", node)
-    payload.data(".local/windows-frontend/node_modules/node/LICENSE.txt", subprocess.check_output([node, "--license"]))
+    version = subprocess.check_output([node, "--version"], text=True).strip()
+    if version != "v24.13.0":
+        raise ValueError("Prepare the locked Beemo Node runtime first")
+    with urlopen("https://raw.githubusercontent.com/nodejs/node/" + version + "/LICENSE", timeout=30) as response:
+        payload.data(".local/windows-frontend/node_modules/node/LICENSE.txt", response.read())
     for folder in [VOICE, RENDER]:
         install = NATIVE / folder
         expected = ROOT / "beemo/runtime" / (VOICE if folder == VOICE else "integrations/openintelligentui")
