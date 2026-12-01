@@ -252,7 +252,7 @@ async def syntax_check(node: str, content: str) -> None:
         env={
             key: value
             for key, value in os.environ.items()
-            if key in {"PATH", "HOME", "TMPDIR", "LANG"}
+            if key in {"PATH", "HOME", "TMPDIR", "LANG"} or (os.name == "nt" and key.upper() == "SYSTEMROOT")
         },
     )
     try:

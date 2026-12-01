@@ -57,7 +57,8 @@ async def verify_browser(
                 browser = await playwright.chromium.launch(
                     chromium_sandbox=True,
                     headless=True,
-                    env={"HOME": home, "TMPDIR": home, "PATH": os.defpath},
+                    env={"HOME": home, "TMPDIR": home, "PATH": os.defpath,
+                         **({"SystemRoot": os.environ["SystemRoot"]} if os.name == "nt" else {})},
                     args=[
                         "--disable-background-networking",
                         "--host-resolver-rules=MAP * ~NOTFOUND",

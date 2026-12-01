@@ -1,10 +1,12 @@
 """Start the self-contained Windows testing runtime from its extracted folder."""
+import asyncio
 from getpass import getpass
 import json
 import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 from dotenv import dotenv_values, set_key
 
@@ -86,9 +88,23 @@ def login():
     command(NODE, PI, "--no-session", "--no-tools", "--no-extensions", "--no-skills", "--no-context-files")
 
 
+def check_website():
+    # The installed website worker has its own me3 package, just as it does in a live job.
+    sys.path.insert(0, str(RUNTIME))
+    from me3.website import BUNDLE_PREFIX, prepare_website
+    html = ('<meta name="viewport" content="width=device-width"><p id="ok"></p>'
+            '<script>document.getElementById("ok").textContent="Ready"</script>')
+    with tempfile.TemporaryDirectory() as temp:
+        work = Path(temp)
+        asyncio.run(prepare_website(BUNDLE_PREFIX + json.dumps({"files": {"index.html": html}}),
+                                    work, lambda: True))
+        receipt = json.loads((work / "verification.json").read_bytes())
+        if not receipt["passed"] or set(receipt["browser"]["viewports"]) != {"desktop", "mobile"}:
+            raise RuntimeError("Packaged website verification failed")
+
+
 def check():
     from me3.file_collection import open_collection
-    from playwright.sync_api import sync_playwright
     source, cache = index()
     with open_collection(source, cache) as collection:
         hits = collection.search_pages("scaled dot product Transformer attention")
@@ -100,14 +116,7 @@ def check():
     frame = command(BMOD, "--stdio", input=b'{"kind":"typed","text":"Hello"}\n', capture_output=True)
     if json.loads(frame.stdout).get("op") != "answer":
         raise RuntimeError("Rust session did not accept the test turn")
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(chromium_sandbox=True)
-        try:
-            page = browser.new_page(offline=True)
-            page.set_content("<p>Beemo offline check</p>")
-            assert page.locator("p").inner_text() == "Beemo offline check"
-        finally:
-            browser.close()
+    command(sys.executable, __file__, "--check-website")
     print("Offline checks passed: bundled Pi, Rust, Beemo frontend, Silero, SmartTurn, slide retrieval and Chromium.")
 
 
@@ -115,6 +124,8 @@ def main():
     profile = configure()
     args = sys.argv[1:] or ["window"]
     mode = args[0]
+    if mode == "--check-website":
+        return check_website()
     if mode == "check":
         return check()
     if mode == "login":

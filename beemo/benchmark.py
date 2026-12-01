@@ -24,7 +24,7 @@ def main():
     args = parser.parse_args()
     if not PYTHON.exists() or not NODE.exists():
         parser.exit(2, "Run beemo/setup.py --setup-only first.\n")
-    env = {**os.environ, "VOICECHAT_PYTHON":str(PYTHON), "PYTHONIOENCODING":"utf-8",
+    env = {**os.environ, "VOICECHAT_PYTHON":str(PYTHON), "ME3_NODE":str(NODE), "PYTHONIOENCODING":"utf-8",
            "ME3_LECTURE_SOURCE":str(CLIENT / ".local/lecture-source"),
            "ME3_LECTURE_CACHE":str(TOOLS / "lecture-index")}
     commands = [
