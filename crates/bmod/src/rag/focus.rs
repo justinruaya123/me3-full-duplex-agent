@@ -1,4 +1,4 @@
-use super::types::{Anchor, EvidenceItem, RetrievalIntent};
+use super::types::{AdapterEvent, Anchor, DeliveryStatus, EvidenceItem, Modality, RetrievalIntent};
 use super::Authority;
 use serde_json::{json, Value};
 use std::collections::HashSet;
@@ -247,50 +247,75 @@ impl Authority {
         Ok(())
     }
 
-    pub(crate) fn receipt(&mut self, e: &Value, selection: bool) -> Result<(), &'static str> {
-        if e["version"].as_u64() != Some(1) {
+    pub(crate) fn receipt(&mut self, e: Value) -> Result<(), &'static str> {
+        let adapter: AdapterEvent =
+            serde_json::from_value(e).map_err(|_| "invalid adapter receipt")?;
+        let (version, key, packet_id) = match &adapter {
+            AdapterEvent::Delivery {
+                version,
+                turn_key,
+                packet_id,
+                ..
+            }
+            | AdapterEvent::Selection {
+                version,
+                turn_key,
+                packet_id,
+                ..
+            } => (*version, turn_key, packet_id),
+        };
+        if version != 1 {
             return Err("unsupported delivery receipt");
         }
         let Some(packet) = self.packet.as_ref() else {
             return Ok(());
         };
-        if e["turn_key"] != json!(packet.turn_key) || e["packet_id"] != packet.packet_id {
+        if *key != packet.turn_key || packet_id != &packet.packet_id {
             return Ok(());
         }
-        if selection {
-            let item = packet
-                .items
-                .iter()
-                .find(|i| Some(i.evidence_id.as_str()) == e["evidence_id"].as_str())
-                .ok_or("unavailable selected source")?
-                .clone();
-            let topic = if item.section.is_empty() {
-                item.source_id.clone()
-            } else {
-                item.section.clone()
-            };
-            return self.focus_items(vec![item], &topic);
-        }
-        let segment = e["segment_id"].as_str().ok_or("missing delivery segment")?;
+        let (segment_id, status, modality) = match adapter {
+            AdapterEvent::Selection { evidence_id, .. } => {
+                let item = packet
+                    .items
+                    .iter()
+                    .find(|i| i.evidence_id == evidence_id)
+                    .ok_or("unavailable selected source")?
+                    .clone();
+                let topic = if item.section.is_empty()
+                    || item.section.starts_with(&format!("{}.", packet.generation))
+                {
+                    item.source_id.clone()
+                } else {
+                    item.section.clone()
+                };
+                return self.focus_items(vec![item], &topic);
+            }
+            AdapterEvent::Delivery {
+                segment_id,
+                status,
+                modality,
+                ..
+            } => (segment_id, status, modality),
+        };
         let record = self
             .released
             .iter()
-            .find(|r| r.segment_id == segment)
+            .find(|r| r.segment_id == segment_id)
             .ok_or("unadmitted delivery segment")?;
-        if self.final_receipts.contains(segment) {
+        if self.final_receipts.contains(&segment_id) {
             return Ok(());
         }
-        match e["status"].as_str() {
-            Some("queued" | "started") => return Ok(()),
-            Some("interrupted" | "unknown") => {
-                self.final_receipts.insert(segment.to_owned());
+        match status {
+            DeliveryStatus::Queued | DeliveryStatus::Started => return Ok(()),
+            DeliveryStatus::Interrupted | DeliveryStatus::Unknown => {
+                self.final_receipts.insert(segment_id);
                 return Ok(());
             }
-            Some("completed")
-                if matches!(e["modality"].as_str(), Some("console" | "cascaded_pcm")) => {}
-            _ => return Err("unsupported delivery receipt"),
+            DeliveryStatus::Completed
+                if matches!(modality, Modality::CascadedPcm | Modality::Console) => {}
+            DeliveryStatus::Completed => return Err("unsupported completion capability"),
         }
-        self.final_receipts.insert(segment.to_owned());
+        self.final_receipts.insert(segment_id);
         let ids: HashSet<_> = record.support.iter().map(|h| &h.evidence_id).collect();
         let items: Vec<_> = packet
             .items

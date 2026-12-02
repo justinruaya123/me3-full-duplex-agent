@@ -104,3 +104,35 @@ fn source_change_after_release_revokes_audio_grants_and_does_not_seed_focus() {
     assert_eq!(next["intent"]["reason"], "undelivered_focus");
     assert_eq!(next["intent"]["anchors"], json!([]));
 }
+
+#[test]
+fn terminal_comparison_must_actually_cite_each_requested_role() {
+    let mut s = setup();
+    turn(&mut s, "Compare my textbook and slides");
+    let mut f = fixture();
+    f["packet"]["required_roles"] = json!(["reference", "slides"]);
+    let mut other = f["packet"]["items"][0].clone();
+    other["role"] = json!("slides");
+    other["evidence_id"] = json!("S2");
+    other["span_ids"] = json!(["span-2"]);
+    f["packet"]["items"].as_array_mut().unwrap().push(other);
+    s.handle(json!({"kind":"rag_packet","revision":1,"packet":f["packet"]}))
+        .unwrap();
+    let mut message = release(&f);
+    message["sources"] = json!(["S1", "S2"]);
+    assert!(s.handle(message).is_err());
+}
+
+#[test]
+fn only_typed_delivery_receipts_can_set_focus() {
+    let mut s = setup();
+    turn(&mut s, "According to my textbook");
+    let f = fixture();
+    s.handle(json!({"kind":"rag_packet","revision":1,"packet":f["packet"]}))
+        .unwrap();
+    let result = s.handle(release(&f)).unwrap();
+    let d = &result["delivery"];
+    let wrong = json!({"kind":"rag_delivery","version":1,"turn_key":d["turn_key"],"packet_id":d["packet_id"],
+        "segment_id":"seg-1","status":"completed","modality":"console","made_up":true});
+    assert!(s.handle(wrong).is_err());
+}

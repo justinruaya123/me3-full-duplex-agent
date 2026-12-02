@@ -125,3 +125,42 @@ pub struct Anchor {
     pub section: String,
     pub role: String,
 }
+
+#[derive(Debug, Deserialize)]
+#[serde(tag = "kind", deny_unknown_fields)]
+pub(super) enum AdapterEvent {
+    #[serde(rename = "rag_delivery")]
+    Delivery {
+        version: u8,
+        turn_key: TurnKey,
+        packet_id: String,
+        segment_id: String,
+        status: DeliveryStatus,
+        modality: Modality,
+    },
+    #[serde(rename = "rag_select")]
+    Selection {
+        version: u8,
+        turn_key: TurnKey,
+        packet_id: String,
+        evidence_id: String,
+    },
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum DeliveryStatus {
+    Queued,
+    Started,
+    Completed,
+    Interrupted,
+    Unknown,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(super) enum Modality {
+    CascadedPcm,
+    NativeLive,
+    Console,
+}

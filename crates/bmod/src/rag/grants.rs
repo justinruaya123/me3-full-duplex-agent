@@ -113,6 +113,19 @@ impl Authority {
                 return Err("record refers to an unserved evidence span");
             }
         }
+        if terminal
+            && !packet.required_roles.iter().all(|role| {
+                packet.items.iter().any(|item| {
+                    &item.role == role
+                        && grounding
+                            .records
+                            .iter()
+                            .any(|r| r.support.iter().any(|h| h.evidence_id == item.evidence_id))
+                })
+            })
+        {
+            return Err("terminal speech left a requested evidence role unsupported");
+        }
         let ids: Vec<&str> = grounding
             .records
             .iter()

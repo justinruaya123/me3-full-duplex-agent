@@ -88,7 +88,7 @@ impl Session {
                 self.final_text = None;
                 return Ok(json!({"op":"rag_ready","version":1}));
             }
-            "rag_delivery" | "rag_select" => self.rag.receipt(&e, e["kind"] == "rag_select")?,
+            "rag_delivery" | "rag_select" => self.rag.receipt(e)?,
             "rag_packet" => {
                 if !self.active || e["revision"].as_u64() != Some(self.revision) {
                     return Ok(idle);

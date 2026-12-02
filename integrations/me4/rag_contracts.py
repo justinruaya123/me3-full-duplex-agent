@@ -126,7 +126,7 @@ def validate_packet(packet, turn_key):
     return EvidencePacket(**{**packet, "turn_key": TurnKey(**turn_key), "items": items})
 
 
-def validate_grounding(grounding, packet, presentation_speech):
+def validate_grounding(grounding, packet, presentation_speech, *, terminal=False):
     """Validate identity and cited span membership. The host reopens sources separately."""
     validate_packet(packet, packet["turn_key"])
     fields = {"version", "packet_id", "turn_key", "generation", "records"}
@@ -169,4 +169,9 @@ def validate_grounding(grounding, packet, presentation_speech):
             set(cited) != {e for e, _ in pairs} or len(set(cited)) != len(cited)
         ):
             raise ValueError("Speech citations differ from support handles")
+    if terminal:
+        cited_ids = {ref["evidence_id"] for record in records for ref in record["support"]}
+        cited_roles = {item["role"] for item in packet["items"] if item["evidence_id"] in cited_ids}
+        if not set(packet["required_roles"]) <= cited_roles:
+            raise ValueError("Terminal speech omitted a requested evidence role")
     return grounding

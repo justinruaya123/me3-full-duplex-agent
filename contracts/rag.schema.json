@@ -13,6 +13,12 @@
     },
     {
       "$ref": "#/$defs/Decision"
+    },
+    {
+      "$ref": "#/$defs/DeliveryReceipt"
+    },
+    {
+      "$ref": "#/$defs/SourceSelection"
     }
   ],
   "$defs": {
@@ -390,6 +396,88 @@
         "reason",
         "missing_roles",
         "anchor_id"
+      ],
+      "additionalProperties": false
+    },
+    "DeliveryReceipt": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "rag_delivery"
+        },
+        "version": {
+          "const": 1
+        },
+        "turn_key": {
+          "$ref": "#/$defs/TurnKey"
+        },
+        "packet_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "segment_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "status": {
+          "enum": [
+            "queued",
+            "started",
+            "completed",
+            "interrupted",
+            "unknown"
+          ]
+        },
+        "modality": {
+          "enum": [
+            "console",
+            "cascaded_pcm",
+            "native_live"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "version",
+        "turn_key",
+        "packet_id",
+        "segment_id",
+        "status",
+        "modality"
+      ],
+      "additionalProperties": false
+    },
+    "SourceSelection": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "rag_select"
+        },
+        "version": {
+          "const": 1
+        },
+        "turn_key": {
+          "$ref": "#/$defs/TurnKey"
+        },
+        "packet_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "kind",
+        "version",
+        "turn_key",
+        "packet_id",
+        "evidence_id"
       ],
       "additionalProperties": false
     }
