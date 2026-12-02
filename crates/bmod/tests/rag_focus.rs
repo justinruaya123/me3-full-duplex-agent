@@ -183,3 +183,16 @@ fn repeated_unresolved_followups_stay_grounded_after_timeout_or_missing_header()
         );
     }
 }
+
+#[test]
+fn committed_asr_keeps_the_final_transcript_whitespace_and_signed_quantity() {
+    let mut s = setup();
+    let final_text = "  According to the file, is it −2.5 m?  ";
+    s.handle(json!({"kind":"onset","id":"one"})).unwrap();
+    s.handle(json!({"kind":"final","id":"one","text":final_text}))
+        .unwrap();
+    let event = s
+        .handle(json!({"kind":"commit","id":"one","epoch":1,"text":final_text.trim()}))
+        .unwrap();
+    assert_eq!(event["intent"]["original"], final_text);
+}

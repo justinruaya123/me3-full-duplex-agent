@@ -118,18 +118,22 @@ impl Session {
                 self.final_text = None;
             }
             "final" if self.utterance.as_deref() == Some(field(&e, "id", 128)?) => {
-                self.final_text = Some(field(&e, "text", TURN_CHARS)?.trim().into());
+                self.final_text = Some(field(&e, "text", TURN_CHARS)?.into());
             }
             "commit" => {
                 let id = field(&e, "id", 128)?;
                 let text = field(&e, "text", TURN_CHARS)?.trim();
                 let epoch = e["epoch"].as_u64().ok_or("invalid playback epoch")?;
                 if self.utterance.as_deref() == Some(id)
-                    && self.final_text.as_deref() == Some(text)
+                    && self.final_text.as_deref().map(str::trim) == Some(text)
                     && self.last_epoch.is_none_or(|last| epoch > last)
                 {
                     self.last_epoch = Some(epoch);
-                    return self.turn(text, Some(epoch));
+                    let original = self
+                        .final_text
+                        .take()
+                        .ok_or("missing committed transcript")?;
+                    return self.turn(&original, Some(epoch));
                 }
             }
             "discard" | "final" => {}

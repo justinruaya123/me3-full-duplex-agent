@@ -117,6 +117,7 @@ function consoleSession(question) {
   let switching = false;
   let foregroundReady = false, openWhenReady = false;
   let firstPlayback, selection, privateTurn = false, outputRevoked = false;
+  let prefixConfirmed = true;
   let capturing = false, outputActive = false, activitySent = false;
   const deliveries = new Map();
   function activity(capture, output) {
@@ -161,7 +162,7 @@ function consoleSession(question) {
   }
   const sources = new Map();
   const paint = () => windowUpdate("voice", face.state);
-  const print = text => process.stdout.write(clean(text) + "\n");
+  const print = (text, shown) => process.stdout.write(clean(text) + "\n", shown);
   const blank = () => windowUpdate("files", {state:"idle",packets:[]});
 
   function stop(code = 0) {
@@ -215,6 +216,7 @@ function consoleSession(question) {
       revision = event.revision;
       privateTurn = event.intent.must_ground;
       outputRevoked = false;
+      prefixConfirmed = true;
       selection = undefined;
       face.state.foreground = true;
       face.state.output = "";
@@ -235,6 +237,7 @@ function consoleSession(question) {
       write(backend,{...event,lecture_site:lectureSiteRequest(event.text),native_live:nativeLive,oneshot:Boolean(question)});
     } else if (event.op === "speak" && event.revision === revision && mic && !nativeLive) {
       const receipt = revision + "/first";
+      prefixConfirmed = false;
       firstPlayback = {receipt, played:false};
       sendAudio(event, receipt);
     } else if (event.op === "present" && event.revision === revision) {
@@ -256,7 +259,10 @@ function consoleSession(question) {
         content.push({kind:"note",label:clean(visual.title).slice(0,80),detail:clean(detail).slice(0,140)});
       }
       if (content.length) windowUpdate("canvas",{board:{title:"Answer",rows:content},done:true});
-      print(event.speech);
+      print(event.speech, () => {
+        if (event.epoch === null && !event.delivery && !privateTurn && process.stdout.isTTY &&
+            revision === event.revision) control({kind:"played", revision:event.revision});
+      });
       if (event.delivery) selection = {turn_key:event.delivery.turn_key, packet_id:event.delivery.packet_id};
       // Neither a pipe write nor a window update acknowledges rendering. /select
       // explicitly names one current source for text/UI follow-up.
@@ -266,8 +272,6 @@ function consoleSession(question) {
           firstPlayback.terminal = event;
           finishFirst();
         } else sendAudio(event, String(revision));
-      } else if (event.epoch === null && !event.delivery && !privateTurn) {
-        control({kind:"played",revision});
       }
       if (question) stop();
     }
@@ -431,8 +435,9 @@ function consoleSession(question) {
           // were submitted. Keep the pipeline moving without a completed receipt.
           firstPlayback.played = e.kind === "played";
           firstPlayback.completed = status === "completed";
+          prefixConfirmed = firstPlayback.completed;
           finishFirst();
-        } else if (!delivery && status === "completed" && e.receipt === String(revision))
+        } else if (!delivery && prefixConfirmed && status === "completed" && e.receipt === String(revision))
           control({kind:"played",revision});
       }
     },micFailure);

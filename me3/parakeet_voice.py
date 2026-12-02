@@ -159,6 +159,7 @@ class Playback:
         profile = os.environ.get("ME3_VOICE_TTS") or (
             "lessac" if os.environ.get("ME3_LIVE_BENCHMARK") == "1" else "kokoro")
         self.clips = {}
+        self.receipt = None
         self.listen_index = 0
         self.listener_receipt = None
         self.cue_number = 0
@@ -290,12 +291,13 @@ class Playback:
         if self.device:
             self.device.clear()
         if self.task:
+            receipt = getattr(self, "receipt", None)
             interrupted = not self.task.done()
             self.task.cancel()
             await asyncio.gather(self.task, return_exceptions=True)
             self.task = None
             if interrupted:
-                emit("interrupted", receipt=self.receipt)
+                emit("interrupted", receipt=receipt)
         self.output_baseline = None
         self.hold(False)
 
@@ -346,6 +348,7 @@ class Playback:
             emit("error", message=f"Speech playback failed: {exc}")
         finally:
             self.output_baseline = None
+            self.receipt = None
 
 
 async def local_turns(stream, source, vad, smart, playback, *, after_gap=False):
@@ -609,12 +612,13 @@ async def commands(playback):
                         emit("deferred", receipt=c.get("receipt"))
                         continue
                     # An available foreground answer supersedes an incidental cue.
+                    superseded = getattr(playback, "receipt", None)
                     playback.task.cancel()
                     await asyncio.gather(playback.task, return_exceptions=True)
                     if c["epoch"] != playback.epoch:
                         continue  # A stop cut the output while the cue was cancelling.
                     playback.device.clear()
-                    emit("deferred", receipt=playback.receipt)
+                    emit("deferred", receipt=superseded)
                 playback.idle_output = c.get("idle_only") is True
                 playback.task = asyncio.create_task(
                     playback.speak(c["text"], c.get("question"), c.get("receipt"),
