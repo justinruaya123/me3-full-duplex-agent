@@ -144,9 +144,6 @@ impl Session {
                 {
                     return Ok(idle);
                 }
-                if self.rag.grounded() {
-                    return Err("grounded segment requires admitted support");
-                }
                 let segment = &e["segment"];
                 let record = json!({"sources": e["sources"], "presentation":{
                     "kind":"answer","speech":[segment],"visuals":[],"terminal":true}});
@@ -156,17 +153,15 @@ impl Session {
                 {
                     return Err("grounded speech requires a source");
                 }
+                let delivery = self.rag.admit(&e, false)?;
                 self.first_segment = Some(segment.clone());
                 return Ok(
-                    json!({"op":"speak","epoch":self.epoch,"revision":self.revision,"audio":text}),
+                    json!({"op":"speak","delivery":delivery,"epoch":self.epoch,"revision":self.revision,"audio":text}),
                 );
             }
             "result" => {
                 if !self.active || e["revision"].as_u64() != Some(self.revision) {
                     return Ok(idle);
-                }
-                if self.rag.grounded() && e["presentation"]["kind"] == "answer" {
-                    return Err("grounded answer requires admitted support");
                 }
                 let (speech, visuals) = presentation::validate(&e)?;
                 let audio = if let Some(first) = &self.first_segment {
@@ -182,10 +177,23 @@ impl Session {
                 } else {
                     speech.as_str()
                 };
+                let delivery = if e["presentation"]["kind"] == "answer" {
+                    self.rag.admit(&e, true)?
+                } else {
+                    if e.get("grounding").is_some()
+                        || (self.rag.key.is_some()
+                            && e["sources"].as_array().is_some_and(|s| !s.is_empty()))
+                    {
+                        return Err("non-answer cannot establish grounded delivery");
+                    }
+                    Value::Null
+                };
                 self.active = false;
-                self.pending_delivery = Some(speech.clone());
+                if delivery.is_null() && e["presentation"]["kind"] == "answer" {
+                    self.pending_delivery = Some(speech.clone());
+                }
                 return Ok(
-                    json!({"op":"present","revision":self.revision,"epoch":self.epoch,"speech":speech,"audio":audio,"visuals":visuals}),
+                    json!({"op":"present","delivery":delivery,"revision":self.revision,"epoch":self.epoch,"speech":speech,"audio":audio,"visuals":visuals}),
                 );
             }
             _ => return Err("unknown session event"),

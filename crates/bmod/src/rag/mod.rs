@@ -1,3 +1,4 @@
+mod grants;
 pub mod types;
 use types::{bounded, EvidencePacket, RetrievalIntent, TurnKey};
 
@@ -7,6 +8,7 @@ pub(crate) struct Authority {
     pub(crate) key: Option<TurnKey>,
     pub(crate) intent: Option<RetrievalIntent>,
     pub(crate) packet: Option<EvidencePacket>,
+    released: Vec<grants::Record>,
 }
 
 impl Authority {
@@ -24,6 +26,7 @@ impl Authority {
     pub(crate) fn revoke(&mut self) {
         self.key = None;
         self.packet = None;
+        self.released.clear();
         self.intent = None;
     }
 

@@ -118,3 +118,49 @@ def validate_packet(packet, turn_key):
     if any(i.scope not in packet["eligible_scopes"] for i in items):
         raise ValueError("Evidence lies outside the permitted scopes")
     return EvidencePacket(**{**packet, "turn_key": TurnKey(**turn_key), "items": items})
+
+
+def validate_grounding(grounding, packet, presentation_speech):
+    """Validate identity and cited span membership. The host reopens sources separately."""
+    validate_packet(packet, packet["turn_key"])
+    fields = {"version", "packet_id", "turn_key", "generation", "records"}
+    if type(grounding) is not dict or set(grounding) != fields:
+        raise ValueError("Invalid grounded wrapper")
+    if any(grounding[k] != packet[k] for k in fields - {"records"}):
+        raise ValueError("Grounded record belongs to another packet")
+    validate(grounding["turn_key"], "TurnKey")
+    if type(grounding["version"]) is not int:
+        raise ValueError("Invalid grounded version")
+    if not packet["items"] or packet["missing_roles"] or (
+        set(packet["required_roles"]) - {i["role"] for i in packet["items"]}
+    ):
+        raise ValueError("Insufficient evidence coverage")
+    records = grounding["records"]
+    if type(records) is not list or not 1 <= len(records) <= 8 or len(records) != len(presentation_speech):
+        raise ValueError("Invalid number of grounded records")
+    allowed = {(i["evidence_id"], span) for i in packet["items"] for span in i["span_ids"]}
+    seen = set()
+    for record, speech in zip(records, presentation_speech, strict=True):
+        if type(record) is not dict or set(record) != {"segment_id", "speech", "claim_type", "support"}:
+            raise ValueError("Invalid grounded record fields")
+        segment = record["segment_id"]
+        if not isinstance(segment, str) or not segment.strip() or len(segment.encode()) > 128 or segment in seen:
+            raise ValueError("Invalid or duplicate grounded segment")
+        seen.add(segment)
+        if record["speech"] != speech or record["claim_type"] not in {"source_claim", "derived"}:
+            raise ValueError("Invalid speech or claim type for grounded answer")
+        refs = record["support"]
+        if type(refs) is not list or not 1 <= len(refs) <= 16 or any(
+            type(r) is not dict or set(r) != {"evidence_id", "span_id"}
+            or not all(isinstance(v, str) for v in r.values()) for r in refs
+        ):
+            raise ValueError("Invalid support handles")
+        pairs = {(r["evidence_id"], r["span_id"]) for r in refs}
+        if len(pairs) != len(refs) or not pairs <= allowed:
+            raise ValueError("Ungrounded support handle")
+        cited = speech.get("evidence_ids") if isinstance(speech, dict) else None
+        if type(cited) is not list or not all(isinstance(i, str) for i in cited) or (
+            set(cited) != {e for e, _ in pairs} or len(set(cited)) != len(cited)
+        ):
+            raise ValueError("Speech citations differ from support handles")
+    return grounding
