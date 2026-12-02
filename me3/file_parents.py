@@ -9,6 +9,7 @@ import struct
 from threading import Lock
 
 from me3 import file_chunks, file_embeddings
+from me3.rag_control import checkpoint
 from me3.file_collection import MAX_HITS, query_branches
 
 # Search a deeper list locally than the four parents supplied to the foreground.
@@ -67,6 +68,7 @@ def index_children(db, *, embedder=file_embeddings, prior=None):
     first = previous_child = previous_end = previous_member = previous_page = None
     prior_origin = None
     while rows := cursor.fetchmany(embedder.BATCH_SIZE):
+        checkpoint()
         texts = []
         children = []
         for origin, child, member, page, start, end, path, native, ocr in rows:
@@ -145,19 +147,6 @@ def parent_range(db, first_child):
     return tuple(row)
 
 
-def _lexical_parents(db, children):
-    if not children:
-        return []
-    fields = ",".join("?" for _ in children)
-    mapping = dict(
-        db.execute(
-            f"SELECT child,parent FROM retrieval_children WHERE child IN ({fields})",
-            children,
-        )
-    )
-    return list(dict.fromkeys(mapping[child] for child in children))
-
-
 def _dot(left, right):
     if hasattr(math, "sumprod"):
         return math.sumprod(left, right)
@@ -178,82 +167,67 @@ def _path_filter(filename, directory):
 
 
 def _dense_parents(db, queries, filename, directory, dimensions):
-    # Children of a parent are consecutive. Keep its best similarity to each
-    # branch, then discard it unless it belongs in that branch's bounded heap.
-    sql = "SELECT c.parent,c.vector FROM retrieval_children c"
+    # Stream only eligible children and retain a bounded heap per subquery.
+    sql = "SELECT c.child,c.vector FROM retrieval_children c"
     where, args = _path_filter(filename, directory)
     if where:
-        sql += (
-            " JOIN retrieval_parents g ON c.parent=g.first_child"
-            " JOIN members m ON g.member=m.id" + where
-        )
+        sql += (" JOIN retrieval_parents g ON c.parent=g.first_child"
+                " JOIN members m ON g.member=m.id" + where)
     vector_format = struct.Struct(f"<{dimensions}f")
-    rows = db.execute(sql + " ORDER BY c.child", args)
     heaps = [[] for _ in queries]
-
-    for parent, children in itertools.groupby(rows, key=operator.itemgetter(0)):
-        best = [-math.inf] * len(queries)
-        for _, blob in children:
+    rows = db.execute(sql + " ORDER BY c.child", args)
+    while batch := rows.fetchmany(64):
+        checkpoint()
+        for child, blob in batch:
             vector = vector_format.unpack(blob)
-            for i, query in enumerate(queries):
-                best[i] = max(best[i], _dot(query, vector))
-        for heap, score in zip(heaps, best, strict=True):
-            entry = (score, -parent)
-            if len(heap) < CANDIDATE_DEPTH:
-                heapq.heappush(heap, entry)
-            else:
-                heapq.heappushpop(heap, entry)
-    return [[-p for _, p in sorted(heap, reverse=True)] for heap in heaps]
+            for query, heap in zip(queries, heaps, strict=True):
+                entry = (_dot(query, vector), -child)
+                if len(heap) < CANDIDATE_DEPTH:
+                    heapq.heappush(heap, entry)
+                else:
+                    heapq.heappushpop(heap, entry)
+    return [[-child for _, child in sorted(heap, reverse=True)] for heap in heaps]
 
 
 def _load_vectors(db, dimensions, np):
     count = db.execute("SELECT count(*) FROM retrieval_children").fetchone()[0]
-    # The matrix and both per-parent arrays are allocated only after this check.
     if count * (dimensions * 8 + 16) > DENSE_CACHE_BYTES:
         return None
     matrix = np.empty((count, dimensions), dtype=np.float64)
+    ids = np.empty(count, dtype=np.int64)
     parents = np.empty(count, dtype=np.int64)
-    starts = np.empty(count, dtype=np.int64)
-    groups = 0
-    previous = None
-    for i, (parent, blob) in enumerate(db.execute(
-        "SELECT c.parent,c.vector FROM retrieval_children c ORDER BY c.child"
+    for i, (child, parent, blob) in enumerate(db.execute(
+        "SELECT c.child,c.parent,c.vector FROM retrieval_children c ORDER BY c.child"
     )):
+        if i % 64 == 0:
+            checkpoint()
         if len(blob) != dimensions * 4:
-            return None  # Let the scoped streaming reader validate the requested rows.
+            return None
         matrix[i] = np.frombuffer(blob, dtype="<f4")
-        if parent != previous:
-            parents[groups], starts[groups] = parent, i
-            groups += 1
-            previous = parent
-    return matrix, parents[:groups], starts[:groups]
+        ids[i], parents[i] = child, parent
+    return matrix, parents, ids
 
 
 def _rank_cached(vectors, queries, allowed, np):
-    matrix, parents, starts = vectors
+    matrix, _, ids = vectors
     if not len(allowed):
         return [[] for _ in queries]
-    scores = np.maximum.reduceat(matrix @ np.asarray(queries, dtype=np.float64).T, starts)
-    result = []
-    for query, column in zip(queries, scores.T, strict=True):
-        scoped = column[allowed]
-        if len(scoped) > CANDIDATE_DEPTH:
-            split = len(scoped) - CANDIDATE_DEPTH
-            cutoff = np.partition(scoped, split)[split]
-            # Retain near ties at the cutoff for exact scoring and ID tie-breaking.
-            margin = 8 * np.finfo(np.float64).eps * matrix.shape[1]
-            candidates = allowed[scoped >= cutoff - margin]
-        else:
-            candidates = allowed
-
-        def order(i):
-            end = starts[i + 1] if i + 1 < len(starts) else len(matrix)
-            exact = max(_dot(query, vector) for vector in matrix[starts[i]:end].tolist())
-            return exact, -int(parents[i])
-
-        best = heapq.nlargest(CANDIDATE_DEPTH, candidates, key=order)
-        result.append([int(parents[i]) for i in best])
-    return result
+    # Scope filtering happens before dot products. Slice in bounded blocks
+    # so a sparse scope never allocates a second complete vector matrix.
+    heaps = [[] for _ in queries]
+    query_matrix = np.asarray(queries, dtype=np.float64).T
+    for start in range(0, len(allowed), 64):
+        checkpoint()
+        block = allowed[start:start + 64]
+        scores = matrix[block] @ query_matrix
+        for column, heap in zip(scores.T, heaps, strict=True):
+            for index, score in zip(block, column, strict=True):
+                item = (float(score), -int(ids[index]))
+                if len(heap) < CANDIDATE_DEPTH:
+                    heapq.heappush(heap, item)
+                else:
+                    heapq.heappushpop(heap, item)
+    return [[-child for _, child in sorted(heap, reverse=True)] for heap in heaps]
 
 
 class _VectorCache:
@@ -267,7 +241,7 @@ class _VectorCache:
             import numpy as np
         except ImportError:
             return None
-        key = (collection.target, collection.generation, embedder.MODEL, embedder.DIMENSIONS)
+        key = (collection.target, collection.generation, encoder_fingerprint(embedder))
         with self.lock:
             if key != self.key:
                 self.key = self.vectors = None
@@ -292,36 +266,68 @@ class _VectorCache:
 DENSE_CACHE = _VectorCache()
 
 
-def parents(collection, question, filename=None, *, lexical_only=False,
-            embedder=file_embeddings, directory=None, vector_cache=None):
-    """Return the first-child references for up to four distinct parent spans."""
-
+def candidate_children(collection, question, filename=None, *, lexical_only=False,
+                       embedder=file_embeddings, directory=None, vector_cache=None,
+                       single_query=False):
+    """Return parent and matched child IDs with their per-branch ranks."""
     db = collection.db
     _check_index(db, None if lexical_only else embedder)
-    branches = query_branches(question)
-    ranked = [
-        _lexical_parents(db, children)
-        for children in collection.child_ranks(
+    branches = [question] if single_query else query_branches(question)
+    if single_query:
+        lexical = [[row[0] for row in collection._ranked_rows(
+            question, question, filename, False, CANDIDATE_DEPTH, directory=directory,
+        )]]
+    else:
+        lexical = collection.child_ranks(
             question, filename=filename, limit=CANDIDATE_DEPTH, directory=directory,
         )
-    ]
+    dense = [[] for _ in lexical]
     if not lexical_only:
         queries = embedder.embed(branches)
         dense = (vector_cache.rank(collection, queries, filename, directory, embedder)
                  if vector_cache is not None else None)
         if dense is None:
             dense = _dense_parents(db, queries, filename, directory, embedder.DIMENSIONS)
-        for i, (lex, vec) in enumerate(zip(ranked, dense, strict=True)):
-            scores = {}
-            for candidates in (lex, vec):
-                for rank, parent in enumerate(candidates, 1):
-                    scores[parent] = scores.get(parent, 0.0) + 1 / (RRF_K + rank)
-            ranked[i] = sorted(scores, key=scores.get, reverse=True)
-    # Yield one answer slot per subquestion before considering secondary hits.
-    selected = dict.fromkeys(
-        parent
-        for rank in range(CANDIDATE_DEPTH)
-        for branch in ranked
-        for parent in branch[rank : rank + 1]
-    )
-    return [collection._ref(parent) for parent in list(selected)[:MAX_HITS]]
+    rankings = []
+    for lex, vec in zip(lexical, dense, strict=True):
+        checkpoint()
+        lex_ranks = {child: i for i, child in enumerate(lex, 1)}
+        vec_ranks = {child: i for i, child in enumerate(vec, 1)}
+        ids = list(lex_ranks.keys() | vec_ranks.keys())
+        if not ids:
+            rankings.append([])
+            continue
+        fields = ",".join("?" for _ in ids)
+        parents = dict(db.execute(
+            f"SELECT child,parent FROM retrieval_children WHERE child IN ({fields})", ids
+        ))
+        scores = {}
+        children = {}
+        for ranks in (lex_ranks, vec_ranks):
+            seen = set()
+            for child, rank in ranks.items():
+                parent = parents[child]
+                if parent not in seen:
+                    scores[parent] = scores.get(parent, 0) + 1 / (RRF_K + rank)
+                    seen.add(parent)
+        for child in ids:
+            parent = parents[child]
+            score = sum(1 / (RRF_K + ranks[child]) for ranks in (lex_ranks, vec_ranks)
+                        if child in ranks)
+            choice = (score, -lex_ranks.get(child, 1000), -child)
+            if parent not in children or choice > children[parent]:
+                children[parent] = choice
+        ordered = sorted(scores, key=lambda p: (-scores[p], p))
+        rankings.append([(p, -children[p][2], lex_ranks.get(-children[p][2]),
+                          vec_ranks.get(-children[p][2])) for p in ordered])
+    result = {}
+    for row in itertools.zip_longest(*rankings):
+        for item in row:
+            if item is not None:
+                result.setdefault(item[0], item)
+    return list(result.values())[:64]
+
+
+def parents(collection, question, filename=None, **options):
+    ranked = candidate_children(collection, question, filename, **options)
+    return [collection._ref(parent) for parent, _, _, _ in ranked[:MAX_HITS]]

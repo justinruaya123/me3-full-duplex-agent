@@ -5,19 +5,14 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import sys
+from me3.rag_config import RagConfig
+from me3.rag_control import checkpoint
 
 MODEL = "all-MiniLM-L6-v2/1110a243-onnx"
 CHECKSUMS = {
     "model.onnx": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
     "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
 }
-
-# The eight-core M2 benchmark favored single-passage inference on four threads.
-_MAC_EIGHT_CORE = (
-    sys.platform == "darwin" and os.uname().machine == "arm64" and os.cpu_count() == 8
-)
-
 
 class LocalEmbedder:
     MODEL = MODEL
@@ -27,8 +22,7 @@ class LocalEmbedder:
         sort_keys=True,
     ).encode()).hexdigest()
     DIMENSIONS = 384
-    BATCH_SIZE = 1 if _MAC_EIGHT_CORE else 16
-    INTRA_OP_THREADS = 4 if _MAC_EIGHT_CORE else 2
+    BATCH_SIZE = 1
 
     def __init__(self, directory: Path):
         import onnxruntime
@@ -43,8 +37,16 @@ class LocalEmbedder:
         self.tokenizer = Tokenizer.from_file(str(directory / "tokenizer.json"))
         self.tokenizer.no_truncation()
         self.tokenizer.enable_padding(pad_id=0, pad_token="[PAD]")
+        config = RagConfig.from_env(os.environ)
+        self.BATCH_SIZE = config.embedding_batch
         options = onnxruntime.SessionOptions()
-        options.intra_op_num_threads = self.INTRA_OP_THREADS
+        options.intra_op_num_threads = config.onnx_threads
+        options.inter_op_num_threads = 1
+        options.execution_mode = onnxruntime.ExecutionMode.ORT_SEQUENTIAL
+        for mode in ("inter", "intra"):
+            options.add_session_config_entry(
+                f"session.{mode}_op.allow_spinning", str(int(config.onnx_spinning)),
+            )
         self.session = onnxruntime.InferenceSession(
             str(directory / "model.onnx"), options, providers=["CPUExecutionProvider"],
         )
@@ -58,6 +60,7 @@ class LocalEmbedder:
     def embed(self, texts):
         import numpy as np
 
+        checkpoint()
         encoded = self.tokenizer.encode_batch(texts)
         if any(len(row.ids) > self.max_tokens for row in encoded):
             raise ValueError("Local embedding input exceeds its tokenizer window")
@@ -68,6 +71,7 @@ class LocalEmbedder:
             "token_type_ids": np.array([row.type_ids for row in encoded], dtype=np.int64),
         }
         (tokens,) = self.session.run(["last_hidden_state"], inputs)
+        checkpoint()
         weights = mask[..., None]
         pooled = (tokens * weights).sum(axis=1) / weights.sum(axis=1).clip(min=1)
         norms = np.linalg.norm(pooled, axis=1, keepdims=True)

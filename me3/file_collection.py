@@ -15,6 +15,7 @@ from urllib.parse import unquote
 from zipfile import BadZipFile
 
 from me3 import file_chunks, file_visual
+from me3.rag_control import checkpoint, register_sqlite
 from me3.file_lock import lock_exclusive
 from me3.file_sources import TOTAL_BYTES, Source, selected_path
 
@@ -198,6 +199,7 @@ def build(source, cache, *, ocr=True, hybrid=False, saved_ocr=None, embedder=Non
         stack.callback(Path(scratch).unlink, missing_ok=True)
         src = Source(source, stack, collection_bytes=collection_bytes)
         with closing(sqlite3.connect(scratch)) as db:
+            register_sqlite(db)
             db.executescript("""
                 CREATE TABLE generation(id TEXT NOT NULL, ocr_pages INTEGER NOT NULL);
                 CREATE TABLE locations(passage INTEGER PRIMARY KEY, member INTEGER, page INTEGER);
@@ -230,6 +232,7 @@ def build(source, cache, *, ocr=True, hybrid=False, saved_ocr=None, embedder=Non
             extracted_bytes = 0
             ocr_pages = 0
             for name, ordinal, issue in src.entries():
+                checkpoint()
                 digest, sections = "", []
                 if not issue:
                     try:
@@ -276,6 +279,7 @@ def build(source, cache, *, ocr=True, hybrid=False, saved_ocr=None, embedder=Non
                         name, data, digest, sections, previous, signature, saved_ocr, ocr, ocr_workers,
                     )
                     for page, text in sections:
+                        checkpoint()
                         extra = ""
                         if page in terms:
                             key, extra, reused_page = terms[page]
@@ -339,6 +343,7 @@ def build(source, cache, *, ocr=True, hybrid=False, saved_ocr=None, embedder=Non
             prior.close()
         if unchanged is not None and not unchanged():
             raise ValueError("Project files changed during indexing")
+        checkpoint()
         os.replace(scratch, target)
         return report
 
@@ -469,7 +474,7 @@ class Collection:
         if literal:
             sql += " AND instr(p.body, ?)>0"
             args.append(question)
-        sql += " ORDER BY rank"
+        sql += " ORDER BY rank, p.rowid"
         if limit is not None:
             sql += " LIMIT ?"
             args.append(limit)
@@ -564,13 +569,72 @@ class Collection:
             raise ValueError("Too many evidence references")
         return self._read_refs(refs)
 
+    def span_location(self, ref):
+        generation, _, suffix = ref.partition(".")
+        match = re.fullmatch(r"a([1-9]\d{0,12})-([1-9]\d{0,12})", suffix)
+        if match:
+            first, last = map(int, match.groups())
+            if not first <= last <= first + 2:
+                raise ValueError("Invalid anchored span")
+        elif re.fullmatch(r"[1-9]\d{0,12}", suffix):
+            first = last = int(suffix)
+        else:
+            raise ValueError("Unknown anchor reference")
+        if generation != self.generation:
+            raise ValueError("Collection generation changed; repeat the request")
+        rows = list(self.db.execute(
+            "SELECT p.rowid,p.member,p.path,l.page,p.start,p.end,p.body FROM passages p "
+            "LEFT JOIN locations l ON l.passage=p.rowid WHERE p.rowid BETWEEN ? AND ? "
+            "ORDER BY p.rowid", (first, last),
+        ))
+        if len(rows) != last - first + 1 or any(
+            tuple(row[1:4]) != tuple(rows[0][1:4]) for row in rows
+        ):
+            raise ValueError("Anchor crosses a source or page boundary")
+        if self.has_origins:
+            distinct = self.db.execute(
+                "SELECT count(DISTINCT provenance) FROM span_origins "
+                "WHERE passage BETWEEN ? AND ?", (first, last),
+            ).fetchone()[0]
+            if distinct != 1:
+                raise ValueError("Anchor crosses an extraction boundary")
+        return rows
+
+    def anchor_window(self, ref):
+        """Reopen a neighboring window inside the same section and page."""
+        row = self.span_location(ref)[0]
+        if ".a" in ref:
+            return ref
+        first = last = row[0]
+        # Skip a neighboring heading or a gap; overlap from token cuts is valid.
+        for neighbor in (first - 1, last + 1):
+            if neighbor < 1:
+                continue
+            low, high = min(first, neighbor), max(last, neighbor)
+            try:
+                rows = self.span_location(f"{self.generation}.a{low}-{high}")
+            except ValueError:
+                continue
+            if any(right[4] > left[5] or right[4] < left[4]
+                   or re.search(r"(?m)^#{1,6}\s", right[6])
+                   for left, right in zip(rows, rows[1:])):
+                continue
+            first, last = low, high
+        return f"{self.generation}.a{first}-{last}"
+
     def _read_refs(self, refs):
         self.current()
         result, originals = [], {}
         with ExitStack() as stack:
             src = Source(self.source, stack)
             for ref in refs:
+                checkpoint()
                 prefix, _, rowid = ref.partition(".")
+                anchored = rowid.startswith("a")
+                if anchored:
+                    rows = self.span_location(ref)
+                    rowid = str(rows[0][0])
+                    anchor_end = rows[-1][5]
                 parent = rowid.startswith("p")
                 if parent:
                     rowid = rowid[1:]
@@ -626,6 +690,13 @@ class Collection:
                 if body != row["body"]:
                     raise ValueError("Indexed passage differs from source")
                 start, end, last = row["start"], row["end"], row["last"]
+                if anchored:
+                    end = anchor_end
+                    body = original[start:end]
+                    last = row["first"] + body.count("\n") - int(body.endswith("\n"))
+                    for span in rows:
+                        if original[span[4]:span[5]] != span[6]:
+                            raise ValueError("Indexed anchor differs from source")
                 if parent:
                     from me3.file_parents import parent_range
 
@@ -652,6 +723,8 @@ class Collection:
                         "char_end": end,
                         "text": body,
                         "provenance": provenance,
+                        "omitted_before": start > 0,
+                        "omitted_after": end < len(original),
                         "canonical_sha256": canonical_sha256,
                         "start_byte": len(original[:start].encode()),
                         "end_byte": len(original[:end].encode()),
@@ -675,5 +748,6 @@ def open_collection(source, cache):
     if not target.is_file():
         raise ValueError("Run index for this source first")
     with closing(sqlite3.connect(target.as_uri() + "?mode=ro", uri=True)) as db:
+        register_sqlite(db)
         db.row_factory = sqlite3.Row
         yield Collection(db, source, target)
