@@ -82,6 +82,8 @@ def _encode(record, limit):
 
 @dataclass
 class _Phase:
+    submitted_ns: int
+    key: object
     serial: int
     wire: bytes
     deadline: float
@@ -90,8 +92,9 @@ class _Phase:
 
 
 class RetrievalExecutor:
-    def __init__(self, *, model_directory=None, config=None):
+    def __init__(self, *, model_directory=None, config=None, on_started=None):
         self._config = config or RagConfig.from_env(os.environ)
+        self._on_started = on_started
         self._model_directory = str(model_directory) if model_directory else None
         self._closing = asyncio.Event()
         self.warm = False
@@ -156,7 +159,7 @@ class RetrievalExecutor:
                         "args": args, "kwargs": kwargs}, REQUEST_LIMIT)
         self.revoke()
         loop = asyncio.get_running_loop()
-        phase = _Phase(self._serial, data, deadline, loop.create_future(), asyncio.Event())
+        phase = _Phase(time.monotonic_ns(), key, self._serial, data, deadline, loop.create_future(), asyncio.Event())
         self._pending = phase
 
         def expire():
@@ -242,6 +245,8 @@ class RetrievalExecutor:
         first = await process.stdout.readline()
         if json.loads(first) != {"started": phase.serial}:
             raise RuntimeError("Local retrieval worker protocol failed")
+        if self._on_started and not phase.reply.done():
+            self._on_started(phase.key, time.monotonic_ns() - phase.submitted_ns)
         self.started.set()
         response = json.loads(await process.stdout.readline())
         if response["id"] != phase.serial:

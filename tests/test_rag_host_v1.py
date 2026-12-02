@@ -53,6 +53,22 @@ class GroundedHostTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("−42 mV only below 9 °C", result["presentation"]["speech"][0]["text"])
         self.host.foreground.stream.assert_not_called()
 
+    async def test_local_speech_releases_verified_first_record_before_terminal(self):
+        frames = await self.ask("According to the textbook, explain the amber solenoid.", epoch=3)
+        self.assertEqual([frame["kind"] for frame in frames], ["rag_packet", "segment", "result"])
+        early, terminal = frames[1:]
+        self.assertEqual(early["grounding"]["packet_id"], terminal["grounding"]["packet_id"])
+        self.assertEqual(early["segment"], terminal["presentation"]["speech"][0])
+
+    async def test_named_document_cannot_be_substituted(self):
+        (self.source / "lens.md").write_text("The lens center is red.")
+        build(self.source, self.cache, ocr=False)
+        for query in ("According to missing.pdf, what does the amber solenoid measure?",
+                      "According to lens.md, what does the amber solenoid measure?"):
+            frames = await self.ask(query)
+            self.assertEqual(frames[-1]["presentation"]["kind"], "clarification")
+            self.assertEqual(frames[-1]["items"], [])
+
     async def test_provider_stream_revalidates_after_first_record_and_source_edit(self):
         self.host.env["ME4_RAG_MODEL_EVIDENCE"] = "1"
         query = "According to my textbook, what does the amber solenoid measure?"
@@ -73,23 +89,40 @@ class GroundedHostTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(frames[-1]["decision_reason"], "source_changed")
         self.assertFalse(frames[-1]["items"])
 
-    async def test_one_read_more_and_terminal_only_foreground(self):
+    async def test_one_read_more_opens_additional_evidence_with_same_budget(self):
         self.host.env["ME4_RAG_MODEL_EVIDENCE"] = "1"
+        self.file.write_text("\n".join(
+            ("Amber solenoid calibration is measured here. " if i == 0 else f"Section detail {i} concerns a coil. ") * 16
+            for i in range(9)))
+        build(self.source, self.cache, ocr=False)
         from integrations.me4.rag_draft import extractive
-        for stop_after_one in (False, True):
+        for twice in (False, True):
             attempts = []
             async def generate(request, images, schema, instruction, **kwargs):
                 item = request["evidence"][0]
                 attempts.append(item["span_id"])
-                if stop_after_one or len(attempts) == 1:
+                if twice or len(attempts) == 1:
                     return {"decision":{"action":"read_more", "reason":"missing_role",
                                         "missing_roles":[], "anchor_id":item["span_id"]},
                             "records":[], "visuals":[]}
                 return extractive(request["evidence"])
             self.host._generate_json = generate
-            frames = await self.ask("According to the textbook, what does the amber solenoid measure?")
-            self.assertEqual(len(attempts), 2)
-            self.assertEqual(frames[-1]["presentation"]["kind"], "clarification" if stop_after_one else "answer")
+            frames = await self.ask("According to the textbook, explain the amber solenoid calibration.")
+            self.assertEqual(len(set(attempts)), 2)
+            self.assertEqual(frames[-1]["presentation"]["kind"], "clarification" if twice else "answer")
+
+    async def test_mixed_request_looks_up_only_user_supplied_public_half(self):
+        reply = backend.simple_speech("Public result.", visuals=[{"title":"Public source"}])
+        self.host.lookup = AsyncMock(return_value=reply)
+        public = "Search the web for the Eiffel Tower height."
+        local = "According to my textbook what does the amber solenoid measure?"
+        frames = []
+        with patch.object(backend, "emit", side_effect=frames.append):
+            await self.host.answer({"revision": 3, "epoch":None, "history":[],
+                                    "text": local + " Also " + public, "local":local, "public_query":public})
+        self.host.lookup.assert_awaited_once_with(public)
+        self.assertIn({"title":"Public source"}, frames[-1]["presentation"]["visuals"])
+        self.assertTrue(frames[-1]["items"])
 
     async def test_unavailable_scope_and_undelivered_anchor_never_search_global(self):
         for opts, reason in [({"scope_hints":["versions/2023"]}, "scope_unavailable"),
@@ -106,6 +139,17 @@ class GroundedDraftTests(unittest.TestCase):
             record = {"speech":{"text":text,"text_without_visual":None, "evidence_ids":["S1"]},
                       "support":[{"evidence_id":"S1","span_id":"a"}],"claim_type":"source_claim"}
             with self.assertRaises(ValueError):
+                validate_claim(record, [item])
+
+    def test_matching_citation_does_not_authorize_swapped_units_or_conditions(self):
+        from integrations.me4.rag_draft import validate_claim
+        for source, proposal in [("The pressure is 42 kPa.", "The pressure is 42 kg."),
+                                 ("Do not heat above 12 K.", "Do not heat below 12 K."),
+                                 ("The flag is blue.", "The flag is gold.")]:
+            item = {"source":"S1", "span_id":"a", "text":source}
+            record = {"speech":{"text":proposal, "evidence_ids":["S1"]}, "claim_type":"source_claim",
+                      "support":[{"evidence_id":"S1","span_id":"a"}]}
+            with self.subTest(proposal=proposal), self.assertRaises(ValueError):
                 validate_claim(record, [item])
 
     def test_stream_parser_requires_decision_and_complete_record(self):
@@ -143,3 +187,18 @@ class ScopePlanTests(unittest.TestCase):
                                        ["courses/cs138"], True)
                 self.assertEqual({p for _, p in plans}, {"courses/cs138/slides", "courses/cs138/reference"})
                 self.assertTrue(all("Solstice-X9" in query for query, _ in plans))
+
+    def test_delivered_root_scope_precedes_collection_default(self):
+        from integrations.me4.rag_host import resolve_scopes
+        from me3.file_collection import open_collection
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp) / "files"
+            notes = source / "versions/2026/theory"
+            notes.mkdir(parents=True)
+            (notes / "a.md").write_text("Other lecture.")
+            (source / "selected.md").write_text("Previously selected slide.")
+            cache = Path(tmp) / "cache"
+            build(source, cache, ocr=False)
+            with open_collection(source, cache) as c:
+                self.assertEqual(resolve_scopes(c, "Explain that lecture.", ["."], True),
+                                 [("Explain that lecture.", None)])

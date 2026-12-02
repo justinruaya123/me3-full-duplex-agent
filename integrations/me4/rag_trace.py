@@ -12,10 +12,17 @@ class TurnTrace:
         self.revision = revision
         self.previous = time.monotonic_ns()
 
-    def mark(self, stage, *, count=None, duration_ns=None):
+    def audio_end(self, at):
+        if self.sink is None or type(at) is not int or not 0 < at <= self.previous:
+            return
+        # The Python capture and host processes use the same host monotonic clock.
+        self.previous = at
+        self.mark("user_audio_end", observed=at)
+
+    def mark(self, stage, *, count=None, duration_ns=None, observed=None):
         if self.sink is None:
             return
-        now = time.monotonic_ns()
+        now = time.monotonic_ns() if observed is None else observed
         row = {"version": 1, "turn": self.turn, "revision": self.revision,
                "stage": stage, "monotonic_ns": now,
                "since_previous_ns": now - self.previous}

@@ -27,6 +27,11 @@ def first_record(wire):
     return None
 
 
+def words(text):
+    text = re.sub(r"(?m)^[ |:\-]+$", "", text).replace("<", " less than ").replace(">", " greater than ")
+    return re.findall(r"[\w]+|[−+<>≤≥%°µ]", text.casefold().replace("−", " minus ").replace("-", " minus "))
+
+
 def validate_claim(record, items):
     lookup = {(e["source"], e["span_id"]): e for e in items}
     try:
@@ -46,8 +51,21 @@ def validate_claim(record, items):
             return {n.replace("−","-").replace(" ","") for n in NUMBER.findall(text)}
         if not numbers(line) <= numbers(evidence) or not set(IDENTIFIER.findall(line)) <= set(IDENTIFIER.findall(evidence)):
             raise ValueError("Unsupported numerical value or identifier")
-        if NEGATION.search(evidence) and not NEGATION.search(line):
+        # Use a conservative policy for claims about quantities and conditions.
+        # Citation membership alone cannot detect inversions with the same numbers.
+        clean = line.removeprefix("The OCR reads: ")
+        if NEGATION.search(evidence) and not NEGATION.search(clean):
             raise ValueError("Grounded claim omitted a source qualification")
+        proposed = words(clean)
+        supported = [words(s["text"]) for s in sources]
+        if NUMBER.search(clean) or NEGATION.search(evidence) or IDENTIFIER.search(clean):
+            phrase = " " + " ".join(proposed) + " "
+            if not any(phrase in " " + " ".join(row) + " " for row in supported):
+                raise ValueError("Unsupported numerical or conditional clause")
+        else:
+            vocabulary = {word for row in supported for word in row}
+            if set(proposed) - vocabulary - {"the","a","an","is","are","it","in","of","this","that","and","so"}:
+                raise ValueError("Unsupported claim vocabulary")
 
 
 def extractive(items):

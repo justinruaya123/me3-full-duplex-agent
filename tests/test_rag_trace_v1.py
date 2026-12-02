@@ -1,6 +1,7 @@
 import io
 import json
 import unittest
+import time
 from unittest.mock import patch
 
 from integrations.me4 import backend
@@ -24,3 +25,16 @@ class TraceTests(unittest.IsolatedAsyncioTestCase):
                          [row["monotonic_ns"] for row in rows])
         self.assertNotIn("PRIVATE_PHRASE", stream.getvalue())
         self.assertNotIn("NEVER_LOG", stream.getvalue())
+
+
+    async def test_only_current_turn_records_software_delivery_and_queue_latency(self):
+        from integrations.me4.rag_execution import RetrievalExecutor, warm_model
+        received = []
+        key = {"revision":2}
+        worker = RetrievalExecutor(on_started=lambda current, wait: received.append((current, wait)))
+        self.addAsyncCleanup(worker.close)
+        # Missing optional assets fail after admission; the worker still observed this request.
+        with self.assertRaises((OSError, ValueError)):
+            await worker.run(key, time.monotonic()+4, warm_model, "/no-such-synthetic-model")
+        self.assertEqual(received[0][0], key)
+        self.assertGreater(received[0][1], 0)
