@@ -75,3 +75,32 @@ fn duplicate_ids_and_changed_released_terminal_rejected() {
     assert!(s.handle(dup).is_err());
     assert_eq!(s.handle(release(&f)).unwrap()["audio"], "");
 }
+
+#[test]
+fn source_change_after_release_revokes_audio_grants_and_does_not_seed_focus() {
+    let mut s = setup();
+    for message in [
+        json!({"kind":"onset","id":"one"}),
+        json!({"kind":"final","id":"one","text":"according to my textbook"}),
+        json!({"kind":"commit","id":"one","text":"according to my textbook","epoch":2}),
+    ] {
+        s.handle(message).unwrap();
+    }
+    let mut f = fixture();
+    f["packet"]["turn_key"]["epoch"] = json!(2);
+    f["grounding"]["turn_key"]["epoch"] = json!(2);
+    s.handle(json!({"kind":"rag_packet","revision":1,"packet":f["packet"]}))
+        .unwrap();
+    let e=s.handle(json!({"kind":"segment","revision":1,"epoch":2,"segment":f["presentation"]["speech"][0],"sources":["S1"],"grounding":f["grounding"]})).unwrap();
+    let mut p = f["presentation"].clone();
+    p["kind"] = json!("clarification");
+    p["speech"][0]["evidence_ids"] = json!([]);
+    p["speech"][0]["text"] = json!("The source changed.");
+    let out=s.handle(json!({"kind":"result","revision":1,"presentation":p,"sources":[],"decision_reason":"source_changed"})).unwrap();
+    assert_eq!(out["op"], "present");
+    let d = e["delivery"].clone();
+    s.handle(json!({"kind":"rag_delivery","version":1,"turn_key":d["turn_key"],"packet_id":d["packet_id"],"segment_id":"seg-1","status":"completed","modality":"cascaded_pcm"})).unwrap();
+    let next = turn(&mut s, "Explain that step.");
+    assert_eq!(next["intent"]["reason"], "undelivered_focus");
+    assert_eq!(next["intent"]["anchors"], json!([]));
+}

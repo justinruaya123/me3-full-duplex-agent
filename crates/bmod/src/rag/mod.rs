@@ -1,3 +1,4 @@
+mod focus;
 mod grants;
 pub mod types;
 use types::{bounded, EvidencePacket, RetrievalIntent, TurnKey};
@@ -9,6 +10,8 @@ pub(crate) struct Authority {
     pub(crate) intent: Option<RetrievalIntent>,
     pub(crate) packet: Option<EvidencePacket>,
     released: Vec<grants::Record>,
+    focus: focus::Focus,
+    final_receipts: std::collections::HashSet<String>,
 }
 
 impl Authority {
@@ -27,6 +30,7 @@ impl Authority {
         self.key = None;
         self.packet = None;
         self.released.clear();
+        self.final_receipts.clear();
         self.intent = None;
     }
 
@@ -47,54 +51,7 @@ impl Authority {
             revision,
             epoch,
         });
-        let lower = text.to_lowercase();
-        let words: Vec<&str> = lower
-            .split(|c: char| !c.is_alphanumeric())
-            .filter(|s| !s.is_empty())
-            .collect();
-        let has = |terms: &[&str]| words.iter().any(|w| terms.contains(w));
-        let must_ground = lower.starts_with("/files ")
-            || has(&[
-                "textbook",
-                "textbooks",
-                "document",
-                "documents",
-                "slides",
-                "lecture",
-                "lectures",
-                "handout",
-                "pdf",
-                "theorem",
-                "diagram",
-                "papers",
-                "syllabus",
-                "files",
-                "notes",
-                "worksheet",
-                "workbook",
-                "chapter",
-                "manual",
-            ]);
-        let mut roles = Vec::new();
-        if has(&["textbook", "textbooks", "book", "reference"]) {
-            roles.push("reference".into());
-        }
-        if has(&["slide", "slides", "deck"]) {
-            roles.push("slides".into());
-        }
-        let visual = has(&["diagram", "figure", "arrow", "arrows", "image", "chart"]);
-        self.intent = Some(RetrievalIntent {
-            version: 1,
-            original: text.into(),
-            resolved_query: text.into(),
-            must_ground,
-            scope_hints: vec![],
-            required_roles: roles,
-            anchors: vec![],
-            visual,
-            reason: None,
-            deadline_ms: if visual { 750 } else { 250 },
-        });
+        self.intent = Some(self.focus.resolve(text));
     }
 
     pub(crate) fn accept(&mut self, value: serde_json::Value) -> Result<(), &'static str> {
@@ -112,8 +69,37 @@ impl Authority {
         {
             return Err("packet omitted a requested role");
         }
+        if intent.reason.is_some()
+            || (!intent.scope_hints.is_empty()
+                && (packet.eligible_scopes.iter().any(|scope| {
+                    !intent
+                        .scope_hints
+                        .iter()
+                        .any(|hint| focus::scope_matches(hint, scope))
+                }) || intent.scope_hints.iter().any(|hint| {
+                    !packet
+                        .eligible_scopes
+                        .iter()
+                        .any(|scope| focus::scope_matches(hint, scope))
+                })))
+        {
+            return Err("packet does not cover requested scope");
+        }
+        if intent.anchors.iter().any(|anchor| {
+            anchor.generation != packet.generation
+                || !packet.items.iter().any(|i| {
+                    i.source_id == anchor.source_id && i.source_digest == anchor.source_digest
+                })
+        }) {
+            return Err("inherited anchor no longer verified");
+        }
         self.packet = Some(packet);
         Ok(())
+    }
+
+    pub(crate) fn forget_sources(&mut self) {
+        self.focus.clear_anchors();
+        self.revoke();
     }
 
     pub(crate) fn grounded(&self) -> bool {

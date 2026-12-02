@@ -68,6 +68,9 @@ def managed_evidence_requests(collection, question):
     """Keep separate searches for named course materials and lecture versions."""
     mentions = list(COURSE_CODE.finditer(question))
     courses = _courses(collection) if mentions else {}
+    if any(_course_key(m) not in courses and (m[1].isupper() or m[1].lower() in
+           {"cs", "ee", "ai", "math", "phys", "chem", "ece", "eng"}) for m in mentions):
+        raise ValueError("scope_unavailable: requested course is not indexed")
     selected = list(dict.fromkeys(
         _course_key(match) for match in mentions if _course_key(match) in courses
     ))

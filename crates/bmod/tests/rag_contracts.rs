@@ -32,3 +32,20 @@ fn unknown_version_foreign_key_and_scope_fail_closed() {
         .handle(json!({"kind":"rag_packet","revision":1,"packet":p}))
         .is_ok());
 }
+
+#[test]
+fn omitted_nullable_fields_are_not_a_version_one_grant() {
+    let mut s = setup();
+    turn(&mut s, "According to the textbook");
+    for (pointer, field) in [("/turn_key", "epoch"), ("/items/0", "page")] {
+        let mut p = fixture()["packet"].clone();
+        p.pointer_mut(pointer)
+            .unwrap()
+            .as_object_mut()
+            .unwrap()
+            .remove(field);
+        assert!(s
+            .handle(json!({"kind":"rag_packet","revision":1,"packet":p}))
+            .is_err());
+    }
+}

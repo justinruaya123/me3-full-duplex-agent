@@ -358,7 +358,8 @@
             "index_not_ready",
             "visual_unavailable",
             "budget_exhausted",
-            "unsupported_claim"
+            "unsupported_claim",
+            "missing_header"
           ]
         },
         "missing_roles": {

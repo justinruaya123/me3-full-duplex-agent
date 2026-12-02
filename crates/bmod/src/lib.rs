@@ -45,6 +45,10 @@ impl Session {
             self.history.pop_front();
         }
         self.history.push_back((self.question.clone(), text));
+        // A UTF-8 byte is a conservative upper bound for a byte-tokenizer token.
+        while serde_json::to_vec(&self.history).is_ok_and(|wire| wire.len() > 1200) {
+            self.history.pop_front();
+        }
     }
 
     fn turn(&mut self, text: &str, epoch: Option<u64>) -> Result<Value, &'static str> {
@@ -84,6 +88,7 @@ impl Session {
                 self.final_text = None;
                 return Ok(json!({"op":"rag_ready","version":1}));
             }
+            "rag_delivery" | "rag_select" => self.rag.receipt(&e, e["kind"] == "rag_select")?,
             "rag_packet" => {
                 if !self.active || e["revision"].as_u64() != Some(self.revision) {
                     return Ok(idle);
@@ -163,7 +168,41 @@ impl Session {
                 if !self.active || e["revision"].as_u64() != Some(self.revision) {
                     return Ok(idle);
                 }
+                let kind = e["presentation"]["kind"].as_str();
+                let reason = e["decision_reason"].as_str();
+                if self.rag.grounded() && kind != Some("answer") {
+                    let approved = match kind {
+                        Some("progress") => matches!(reason, Some("catalog" | "job_status")),
+                        Some("clarification" | "error") => matches!(
+                            reason,
+                            Some(
+                                "no_match"
+                                    | "missing_role"
+                                    | "missing_header"
+                                    | "ambiguous_anchor"
+                                    | "undelivered_focus"
+                                    | "scope_unavailable"
+                                    | "source_changed"
+                                    | "timeout"
+                                    | "provider_unavailable"
+                                    | "index_not_ready"
+                                    | "visual_unavailable"
+                                    | "budget_exhausted"
+                                    | "unsupported_claim"
+                            )
+                        ),
+                        _ => false,
+                    };
+                    if !approved {
+                        return Err("grounded status requires a host decision");
+                    }
+                }
                 let (speech, visuals) = presentation::validate(&e)?;
+                if reason == Some("source_changed") {
+                    self.rag.forget_sources();
+                    self.first_segment = None;
+                }
+
                 let audio = if let Some(first) = &self.first_segment {
                     if e["presentation"]["kind"] != "answer"
                         || &e["presentation"]["speech"][0] != first

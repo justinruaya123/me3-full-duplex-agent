@@ -117,6 +117,12 @@ def validate_packet(packet, turn_key):
         raise ValueError("Duplicate evidence handle")
     if any(i.scope not in packet["eligible_scopes"] for i in items):
         raise ValueError("Evidence lies outside the permitted scopes")
+    for item in items:
+        if ("\\" in item.source_id or item.source_id[1:2] == ":" or
+                any(part in {"", ".", ".."} for part in item.source_id.split("/")) or
+                (item.scope != "." and item.source_id != item.scope and
+                 not item.source_id.startswith(item.scope + "/"))):
+            raise ValueError("Source path lies outside its granted scope")
     return EvidencePacket(**{**packet, "turn_key": TurnKey(**turn_key), "items": items})
 
 

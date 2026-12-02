@@ -320,7 +320,7 @@ class Playback:
             await asyncio.gather(self.task, return_exceptions=True)
             self.task = None
             if interrupted:
-                emit("interrupted")
+                emit("interrupted", receipt=self.receipt)
         self.output_baseline = None
         self.hold(False)
 
@@ -339,7 +339,9 @@ class Playback:
             self.receipt = receipt or question
             with self.device.lock:
                 self.device.first_reply_signal = None
-            before = self.device.delivered
+                exclusive = not self.device.playing
+                before = self.device.delivered
+            submitted = 0
             signal_before = self.device.signal_frames
             self.output_baseline = signal_before
             if os.environ.get("ME3_FDBENCH_URL"):
@@ -347,16 +349,21 @@ class Playback:
                 mark("tts_request", t=self.tts_start)
             first = True
             async for chunk in self.audio(text, cached):
-                if first and os.environ.get("ME3_FDBENCH_URL"):
+                if first and chunk:
                     first = False
-                    mark("tts_first_audio")
+                    if os.environ.get("ME3_FDBENCH_URL"):
+                        mark("tts_first_audio")
+                    if os.environ.get("ME4_RAG_TRACE") == "1":
+                        emit("tts_first_pcm", receipt=receipt)
                 await self.device.enqueue(chunk)
+                submitted += len(chunk)
             while self.device.playing:
                 await asyncio.sleep(.02)
             self.observe_output()
             if self.device.signal_frames > signal_before:
                 self.last_reply_end = time.monotonic()
             emit("played", frames=(self.device.delivered - before) // 2,
+                 expected_frames=submitted // 2 if exclusive and submitted % 2 == 0 else None,
                  signal_frames=self.device.signal_frames - signal_before,
                  question=question, receipt=receipt)
         except Exception as exc:

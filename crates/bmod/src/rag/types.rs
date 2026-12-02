@@ -1,12 +1,19 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 
+fn nullable<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(
+    deserializer: D,
+) -> Result<Option<T>, D::Error> {
+    Option::<T>::deserialize(deserializer)
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TurnKey {
     pub session_id: String,
     pub owner_scope: String,
     pub revision: u64,
+    #[serde(deserialize_with = "nullable")]
     pub epoch: Option<u64>,
 }
 
@@ -27,6 +34,7 @@ pub struct EvidenceItem {
     pub source_id: String,
     pub source_digest: String,
     pub scope: String,
+    #[serde(deserialize_with = "nullable")]
     pub page: Option<u32>,
     pub section: String,
     pub role: String,
@@ -69,6 +77,17 @@ impl EvidencePacket {
                 bounded(&i.evidence_id, 128)
                     && ids.insert(&i.evidence_id)
                     && bounded(&i.source_id, 1024)
+                    && !i.source_id.contains('\\')
+                    && i.source_id.as_bytes().get(1) != Some(&b':')
+                    && !i
+                        .source_id
+                        .split('/')
+                        .any(|part| matches!(part, "" | "." | ".."))
+                    && (i.scope == "."
+                        || i.source_id == i.scope
+                        || i.source_id
+                            .strip_prefix(&i.scope)
+                            .is_some_and(|s| s.starts_with('/')))
                     && i.source_digest.len() == 64
                     && i.source_digest.bytes().all(|b| b.is_ascii_hexdigit())
                     && self.eligible_scopes.contains(&i.scope)
