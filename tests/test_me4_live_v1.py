@@ -119,7 +119,7 @@ class LiveBoundaryTests(unittest.IsolatedAsyncioTestCase):
         async def capture(_frames, _session, router, commit):
             ident = await router.route(self.turn, self.pcm, origin_ms=100, valid=lambda: True)
             if ident is not None:
-                commit(ident, self.turn.text, 8100)
+                commit(ident, self.turn.text, 8100, vad_end=8.125)
             await asyncio.Future()
 
         def record(kind, **fields):
@@ -135,11 +135,12 @@ class LiveBoundaryTests(unittest.IsolatedAsyncioTestCase):
                     commit = received[-1][1]
                     self.assertEqual(commit, {
                         "id": "1", "text": "What is in my slides?", "epoch": 1,
+                        "user_audio_end_ns": 8_125_000_000,
                     })
                     commands.put_nowait({"op": "say", "text": "The slides cover CNNs.", "epoch": 1})
                     reply = await messages.get()
                     self.assertEqual(reply["delegation_id"], "hint")
-                    self.assertEqual(reply["content"], "The slides cover CNNs.")
+                    self.assertEqual(reply["content"], "The local result is in the console.")
                     commands.put_nowait({"op": "close"})
                     await task
             finally:
@@ -182,3 +183,51 @@ class LiveBoundaryTests(unittest.IsolatedAsyncioTestCase):
             finally:
                 commands.put_nowait({"op": "close"})
                 await task
+
+    async def test_observed_document_turn_quiets_unbound_native_audio_without_delegation(self):
+        await self.document_audio_probe(strict=False, expected=["ordinary"])
+
+    async def test_explicit_document_session_mutes_even_pretranscript_provider_audio(self):
+        await self.document_audio_probe(strict=True, expected=[])
+
+    async def document_audio_probe(self, *, strict, expected):
+        from unittest.mock import Mock
+
+        commands = asyncio.Queue()
+        device = Mock()
+        finished = asyncio.Event()
+        class Session:
+            @property
+            async def socket(self):
+                yield {"type":"session.output_audio.delta", "delta":"ordinary"}
+                yield {"type":"session.input_transcript.delta", "delta":"According to my text"}
+                yield {"type":"session.input_transcript.delta", "delta":"book, which value is correct?"}
+                yield {"type":"session.output_audio.delta", "delta":"unsupported"}
+                yield {"type":"session.output_transcript.delta", "delta":"invented source answer"}
+                finished.set()
+                await asyncio.Future()
+
+            @staticmethod
+            def _event(message):
+                return message
+
+            async def send_audio(self):
+                await asyncio.Future()
+
+        async def frames(*_):
+            await asyncio.Future()
+            yield b""
+
+        with (patch.dict("os.environ", {"ME4_LIVE_DOCUMENT_MODE": "1" if strict else "0"}),
+              patch.object(live, "microphone_frames", frames), patch.object(live, "emit") as emit):
+            run = asyncio.create_task(live.media(Session(), device, commands))
+            try:
+                await asyncio.wait_for(finished.wait(), 2)
+                self.assertEqual([c.args[0] for c in device.native_audio.call_args_list], expected)
+                device.clear.assert_called_once()
+                self.assertFalse(any(c.args[0] == "commit" for c in emit.call_args_list))
+                self.assertFalse(any(c.kwargs.get("text") == "invented source answer" for c in emit.call_args_list))
+                self.assertTrue(any(c.args[0] == "document_output_blocked" for c in emit.call_args_list))
+            finally:
+                commands.put_nowait({"op":"close"})
+                await run

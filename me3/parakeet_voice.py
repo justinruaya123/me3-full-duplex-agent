@@ -547,7 +547,9 @@ async def local_turns(stream, source, vad, smart, playback, *, after_gap=False):
                              wake=bmo.wake_greeting(final, wake_phrase, bare=not playback.awaiting_answer),
                              endpoint=("wake_endpoint" if wake_endpoint else "smart_turn_endpoint" if use_endpoint
                                        else "smart_turn" if complete else "settled_sentence"),
-                             vad_end=vad_end, final_at=time.monotonic())
+                             vad_end=vad_end, final_at=time.monotonic(),
+                             **({"user_audio_end_ns": round(vad_end * 1e9)}
+                                if playback.device and vad_end > 0 else {}))
                     else:
                         playback.hold(False)
                         reason = "overlap unconfirmed" if not near.clear else "empty or backchannel"

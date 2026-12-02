@@ -215,6 +215,9 @@ function consoleSession(question) {
       if (event.intent?.version !== 1 || !event.turn_key) return fail(Error("Controller did not bind this turn."));
       revision = event.revision;
       privateTurn = event.intent.must_ground;
+      if (privateTurn && nativeLive && mic && event.epoch !== null)
+        write(mic,{op:"document_gate",epoch:event.epoch});
+      if (meta.user_audio_end_ns !== undefined) event.user_audio_end_ns = meta.user_audio_end_ns;
       outputRevoked = false;
       prefixConfirmed = true;
       selection = undefined;
@@ -314,6 +317,8 @@ function consoleSession(question) {
       case "rag_packet":
         if (event.revision === revision) {
           privateTurn = true;
+          if (nativeLive && mic && event.packet.turn_key.epoch !== null)
+            write(mic,{op:"document_gate",epoch:event.packet.turn_key.epoch});
           control(event);
         }
         break;
@@ -396,6 +401,12 @@ function consoleSession(question) {
     }
     records(child,e=>{
       if (closing || mic !== child || child.stdin.writableEnded) return;
+      if (e.kind === "document_output_blocked") {
+        face.state.output = "";
+        face.state.delegationStatus = clean(e.message);
+        print(e.message);
+        paint();
+      }
       if (e.kind === "delegation_status") {
         face.state.delegationStatus = clean(e.message);
         face.state.canEnroll = e.enroll === true;
@@ -414,7 +425,12 @@ function consoleSession(question) {
         failed = true;
         print(e.message || "Audio adapter failed.");
       }
-      if (["onset","final","discard","commit"].includes(e.kind)) control(e);
+      if (["onset","final","discard","commit"].includes(e.kind)) {
+        // Correlate endpoint metadata only when Rust accepts this exact commit.
+        const end = e.user_audio_end_ns;
+        const timing = e.kind === "commit" && Number.isSafeInteger(end) && end > 0 ? {user_audio_end_ns:end} : {};
+        control(e, timing);
+      }
       if (e.kind === "ready" && !nativeLive) write(child,{op:"listener",enabled:true});
       if (e.kind === "playback_error" || e.kind === "error") {
         for (const delivery of deliveries.values()) acknowledge(delivery, "unknown", "cascaded_pcm");

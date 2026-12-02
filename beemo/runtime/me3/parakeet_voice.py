@@ -567,7 +567,9 @@ async def local_turns(stream, source, vad, smart, playback, *, after_gap=False):
                         await playback.cut()
                         emit("commit", id=u.id, text=final, epoch=playback.epoch,
                              endpoint="smart_turn" if complete else "settled_sentence",
-                             vad_end=vad_end, final_at=time.monotonic())
+                             vad_end=vad_end, final_at=time.monotonic(),
+                             **({"user_audio_end_ns": round(vad_end * 1e9)}
+                                if playback.device and vad_end > 0 else {}))
                     else:
                         playback.hold(False)
                         reason = "overlap unconfirmed" if not near.clear else "empty or backchannel"

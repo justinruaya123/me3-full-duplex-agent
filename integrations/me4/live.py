@@ -13,6 +13,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from integrations.me4.project_context import project_catalog
+from integrations.me4.rag_host import COURSE, DOCUMENT, FILE
 from me3.gpt_live import Delegations, LiveSession
 from me3.incremental import is_acknowledgment
 from me3.ownership import (
@@ -28,6 +29,13 @@ INSTRUCTIONS = (
     "deliverables, or job state to the client. Wait for its result before reporting facts "
     "or task completion."
 )
+
+
+def document_mode(env):
+    setting = env.get("ME4_LIVE_DOCUMENT_MODE", "0")
+    if setting not in {"0", "1"}:
+        raise ValueError("ME4_LIVE_DOCUMENT_MODE must be 0 or 1")
+    return setting == "1"
 
 
 def project_instructions(env):
@@ -119,6 +127,7 @@ async def microphone_frames(device, live):
         except queue.Empty:
             await asyncio.sleep(.005)
             continue
+        live.capture_callback_time = getattr(device, "capture_time", None)
         live.feed(pcm)
         yield pcm
 
@@ -148,6 +157,7 @@ async def verified_capture(frames, live, router, commit):
     origin = None
     finals = set()
     retire = None
+    endpoint = None
 
     async with httpx.AsyncClient(
         timeout=20, trust_env=False, headers={"Authorization": "Bearer " + key},
@@ -181,7 +191,8 @@ async def verified_capture(frames, live, router, commit):
             except httpx.HTTPError:
                 raise RuntimeError("Speaker verification failed during Live delegation.") from None
             if ident is not None and current():
-                commit(ident, event.text, origin + round(event.end * 1000))
+                timestamp = endpoint[1] if endpoint and endpoint[0] == generation else None
+                commit(ident, event.text, origin + round(event.end * 1000), vad_end=timestamp)
 
         # Native Live supplies captions. Only the local final can authorize work.
         capture = RollingCapture(
@@ -208,6 +219,7 @@ async def verified_capture(frames, live, router, commit):
                     final = capture.end_vad_segment()
                     if final is None:
                         continue
+                    endpoint = (capture.generation, getattr(live, "capture_callback_time", None))
                     if len(finals) >= 2:
                         final.close()
                         raise BufferError("Live final recognition queue is full.")
@@ -229,7 +241,32 @@ async def media(live, device, commands, router=None):
     heard = deque(maxlen=32)
     refused = Delegations()
 
-    def commit(ident, text, end_ms):
+    # Native PCM carries no authoritative turn/response ID. After a document
+    # request is known, the next safe playback generation is a new transport.
+    strict_document_mode = document_mode(os.environ)
+    document_blocked = False
+
+    def block_document_output():
+        nonlocal document_blocked
+        if document_blocked:
+            return
+        document_blocked = True
+        spoken.clear()
+        if device is not None:
+            device.clear()
+        emit("document_output_blocked", message=(
+            "Document answers appear locally in Files and the console. "
+            "Type the question if automatic delegation is unavailable. "
+            + ("Restart Beemo with ME4_LIVE_DOCUMENT_MODE=0 for ordinary native audio."
+               if strict_document_mode else "Reopen the microphone for ordinary native conversation.")
+        ))
+
+    def observe_document(text):
+        if (DOCUMENT.search(text) or COURSE.search(text) or FILE.search(text)
+                or re.search(r"\b(?:my notes|our notes|handouts?|workbooks?|worksheets?|syllabus|manual)\b", text, re.I)):
+            block_document_output()
+
+    def commit(ident, text, end_ms, *, vad_end=None):
         nonlocal pending, serial
         serial += 1
         pending = (ident, serial, end_ms)
@@ -237,7 +274,9 @@ async def media(live, device, commands, router=None):
         emit("revised")
         emit("onset", id=item)
         emit("final", id=item, text=text)
-        emit("commit", id=item, text=text, epoch=serial)
+        metadata = {"user_audio_end_ns": round(vad_end * 1e9)} if type(vad_end) in (float, int) and vad_end > 0 else {}
+        emit("commit", id=item, text=text, epoch=serial, **metadata)
+        observe_document(text)
 
     async def capture():
         frames = microphone_frames(device, live)
@@ -257,6 +296,7 @@ async def media(live, device, commands, router=None):
                 if not isinstance(delta, str):
                     raise ValueError("Invalid Live transcript")
                 heard.append(delta[:1024])
+                observe_document("".join(heard)[-4000:])
                 if (pending and type(event.get("start_ms")) is int
                         and event["start_ms"] >= pending[2]):
                     pending = None
@@ -282,8 +322,9 @@ async def media(live, device, commands, router=None):
                             "content": "The local backend declined the request because speaker verification is not configured. The operator can type the request directly in Beemo.",
                         })
             elif kind == "session.output_audio.delta":
-                device.native_audio(event["delta"])
-            elif kind == "session.output_transcript.delta":
+                if not document_blocked:
+                    device.native_audio(event["delta"])
+            elif kind == "session.output_transcript.delta" and not document_blocked:
                 spoken.append(event["delta"][:1024])
                 emit("caption", speaker="output", text="".join(spoken)[-4000:])
             elif kind == "session.closed":
@@ -298,13 +339,15 @@ async def media(live, device, commands, router=None):
             op = command["op"]
             if op == "close":
                 return
-            if op == "enroll" and router is not None:
+            if op == "document_gate" and pending and command.get("epoch") == pending[1]:
+                block_document_output()
+            elif op == "enroll" and router is not None:
                 try:
                     router.arm()
                 except RuntimeError:
                     router.notify("Say the configured wake phrase before enrolling.")
             elif op == "say" and pending and pending[1] == command.get("epoch"):
-                text = command["text"]
+                text = "The local result is in the console." if document_blocked else command["text"]
                 if not text:
                     continue
                 # UTF-8 byte length upper-bounds byte-pair tokens.
@@ -323,6 +366,8 @@ async def media(live, device, commands, router=None):
     tasks = [asyncio.create_task(fn()) for fn in (capture, live.send_audio, receive, control)]
     try:
         emit("ready")
+        if strict_document_mode:
+            block_document_output()
         done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
         for task in done:
             task.result()
@@ -359,6 +404,7 @@ def configured_router():
 
 
 async def run(smoke=False):
+    document_mode(os.environ)
     instructions = await asyncio.to_thread(project_instructions, os.environ)
     async with LiveSession.connect(os.environ.get("OPENAI_API_KEY", ""), instructions=instructions) as live:
         if smoke:
