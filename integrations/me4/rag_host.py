@@ -183,12 +183,21 @@ def collect(intent, env, *, model_factory=local_embedder):
                           "no_match" if not packet.items else None)}
 
 
-def recheck(env, items, scopes):
+def recheck(env, items, scopes, inspected_image=None):
     from me3.rag_control import checkpoint
     from integrations.me4.rag_retrieval import verify_evidence
 
     with open_collection(Path(env["ME3_LECTURE_SOURCE"]), Path(env["ME3_LECTURE_CACHE"])) as c:
         verify_evidence(c, items, directories=scopes, check=checkpoint)
+        if inspected_image is not None:
+            ref, expected_digest = inspected_image
+            selected = next((i for i in items if i["ref"] == ref), None)
+            if (selected is None or not selected.get("page") or
+                    selected.get("image_sha256") != expected_digest):
+                raise ValueError("Inspected image grant changed")
+            actual = c.pixels(c.read(ref))
+            if hashlib.sha256(actual).hexdigest() != expected_digest:
+                raise ValueError("Inspected page image changed before release")
     return True
 
 

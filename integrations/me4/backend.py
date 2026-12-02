@@ -606,6 +606,8 @@ class Host:
         if intent["visual"] and (not data["images"] or not remote_allowed):
             self.abstain(rev, "visual_unavailable")
             return
+        from integrations.me4 import rag_arrow
+
         sent = False
         first = None
         for attempt in range(2):
@@ -613,6 +615,7 @@ class Host:
             packet = rag_host.make_packet(key, intent, data)
             trace.packet(packet, configured_provider=remote_allowed)
             labels = [item["source"] for item in items]
+            observation = None
 
             async def admission(records, *, terminal=False):
                 nonlocal sent
@@ -625,9 +628,11 @@ class Host:
                     if set(data["named_files"]) - supported_files:
                         raise ValueError("Grounded comparison omitted a requested document")
                 for record in records:
-                    rag_draft.validate_claim(record, items)
+                    if observation is None or record is not observation.record:
+                        rag_draft.validate_claim(record, items)
+                image_grant = ((observation.page_ref, observation.image_digest),) if observation else ()
                 try:
-                    await phase(rag_host.recheck, env, items, data["scopes"])
+                    await phase(rag_host.recheck, env, items, data["scopes"], *image_grant)
                 except (ValueError, OSError, sqlite3.Error) as exc:
                     if isinstance(exc, TimeoutError):
                         raise
@@ -648,7 +653,25 @@ class Host:
                       "segment":record["speech"], "grounding":wrapper})
 
             streaming = negotiated and key["epoch"] is not None and not event.get("native_live")
-            if remote_allowed:
+            if remote_allowed and rag_arrow.arrow_question(intent):
+                try:
+                    observation = await rag_arrow.inspect(
+                        packet, items, data["images"], intent.get("original", event["text"]), self._generate_json)
+                except (ValueError, OSError, RuntimeError, ImportError, KeyError):
+                    self.abstain(rev, "visual_unavailable", public_visuals)
+                    return
+                except Exception as exc:
+                    # The optional Responses SDK signals unsupported input in an API error.
+                    if not type(exc).__module__.startswith("openai"):
+                        raise
+                    self.abstain(rev, "visual_unavailable", public_visuals)
+                    return
+                if observation is None:
+                    self.abstain(rev, "visual_unavailable", public_visuals)
+                    return
+                draft = {"decision":{"action":"answer", "reason":"sufficient", "missing_roles":[],
+                                     "anchor_id":None}, "records":[observation.record], "visuals":[]}
+            elif remote_allowed:
                 request = {"question":event["text"], "resolved_query":intent["resolved_query"],
                            "evidence":items, "required_roles":intent["required_roles"]}
                 try:
