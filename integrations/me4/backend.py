@@ -19,6 +19,7 @@ from integrations.me4.files_intake import watch
 from integrations.me4.project_context import (
     browse_reply, browse_target, evidence_branch, managed_evidence_requests, project_catalog,
 )
+from integrations.me4.rag_trace import TurnTrace
 from me3.core import Supervisor
 from me3.file_collection import MAX_HITS, open_collection
 from me3.file_visual import attachment
@@ -249,6 +250,7 @@ def stored_job_text(root, job, limit):
 class Host:
     def __init__(self, env):
         self.env = env
+        self.trace_sink = sys.stderr if env.get("ME4_RAG_TRACE") == "1" else None
         self.foreground = None
         self.supervisor = None
         self.jobs = None
@@ -441,6 +443,8 @@ class Host:
 
     async def answer(self, event):
         rev, text = event["revision"], event["text"]
+        trace = TurnTrace(self.trace_sink, self.session, self.job_owner, rev, event.get("epoch"))
+        trace.mark("turn_commit")
         try:
             sources = []
             draft = re.fullmatch(r"(?:please )?delegate(?: a task)?\s*[: ,]\s*(.+)", text, re.I)
@@ -487,12 +491,14 @@ class Host:
                 explicit = text.startswith("/files ")
                 if explicit:
                     text = text.removeprefix("/files ").strip()
+                trace.mark("retrieval_start")
                 read = asyncio.create_task(asyncio.to_thread(evidence, text, self.env, explicit=explicit))
                 try:
                     sources, images = await asyncio.shield(read)
                 finally:
                     # A cancelled turn must release its read before admitting another.
                     await asyncio.gather(read, return_exceptions=True)
+                trace.mark("evidence_served", count=len(sources))
                 if explicit and not sources:
                     presentation = simple_speech("I found no supporting passage in the selected files.")
                 else:
@@ -529,9 +535,11 @@ class Host:
                         s.get("evidence_ids") for s in presentation.get("speech", [])
                     ):
                         raise ValueError("Grounded answer is missing its source references")
+            trace.mark("presentation_ready")
             emit({"kind": "result", "revision": rev, "presentation": presentation,
                   "sources": [s["source"] for s in sources], "items": sources})
         except (ValueError, OSError, RuntimeError, TimeoutError, ImportError, KeyError) as exc:
+            trace.mark("adapter_failure")
             emit({"kind": "failure", "revision": rev, "message": safe_error(exc)})
         except Exception as exc:
             emit({"kind": "failure", "revision": rev, "message": type(exc).__name__})

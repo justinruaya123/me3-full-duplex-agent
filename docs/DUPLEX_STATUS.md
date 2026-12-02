@@ -1,5 +1,12 @@
 # Implementation and qualification status
 
+## December 3 · Voice-first RAG qualification
+
+The reviewed baseline is `b66d1e1`. The offline replay uses 54 synthetic
+documents, the pinned local MiniLM encoder and 128 held-out turns across
+16 document families. Endpoint and acoustic measurements require separate
+receipts. See the [baseline trace](evidence/2026-12-03-voice-rag-pi5/baseline.json).
+
 ## December 3 · CS 138 course context
 
 The Mac's private Files collection now includes 12 CS 138 slide PDFs and

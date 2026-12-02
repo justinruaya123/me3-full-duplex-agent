@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "baseline": "b66d1e12a734a278d7eb6c8d85d72a8c3277df23",
+  "fixture_seed": 138,
+  "development_families": ["Juniper", "Cedar"],
+  "holdout_families": ["Alder","Aspen","Birch","Cypress","Elm","Fir","Hazel","Larch","Maple","Oak","Pine","Rowan","Spruce","Willow","Yew","Sequoia"],
+  "evidence_parents": 4,
+  "maximum_evidence_tokens": 2400,
+  "quality_margin_absolute": 0.01,
+  "audible_onset_noninferiority_fraction": 0.10,
+  "minimum_p95_observations": 100
+}
