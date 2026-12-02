@@ -125,6 +125,37 @@ class GroundedHostTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(set(attempts)), 2)
             self.assertEqual(frames[-1]["presentation"]["kind"], "clarification" if twice else "answer")
 
+    async def test_read_more_can_name_an_existing_role_without_a_model_minted_anchor(self):
+        self.host.env["ME4_RAG_MODEL_EVIDENCE"] = "1"
+        self.file.write_text("\n".join(
+            ("Amber solenoid winding. " if i == 0 else f"Detail {i} about a winding. ") * 30
+            for i in range(10)))
+        build(self.source, self.cache, ocr=False)
+        from integrations.me4.rag_draft import extractive
+        pages = []
+        async def draft(request, *args, **kwargs):
+            pages.append(request["evidence"][0]["span_id"])
+            if len(pages) == 1:
+                return {"decision":{"action":"read_more", "reason":"missing_role",
+                                    "missing_roles":["reference"], "anchor_id":None},
+                        "records":[], "visuals":[]}
+            return extractive(request["evidence"])
+        self.host._generate_json = draft
+        frames = await self.ask("Explain the textbook amber solenoid winding.", required_roles=["reference"])
+        self.assertEqual(len(set(pages)), 2)
+        self.assertEqual(frames[-1]["presentation"]["kind"], "answer")
+
+    async def test_research_decision_proposes_locally_without_starting_a_job(self):
+        self.host.env["ME4_RAG_MODEL_EVIDENCE"] = "1"
+        self.host._generate_json = AsyncMock(return_value={"decision":{
+            "action":"research", "reason":"missing_role", "missing_roles":[], "anchor_id":None},
+            "records":[], "visuals":[]})
+        with patch.object(self.host, "open_jobs") as jobs:
+            frames = await self.ask("Explain the textbook amber solenoid.")
+        jobs.assert_not_called()
+        self.assertIn("/task", frames[-1]["presentation"]["speech"][0]["text"])
+        self.assertEqual(frames[-1]["presentation"]["kind"], "clarification")
+
     async def test_mixed_request_looks_up_only_user_supplied_public_half(self):
         reply = backend.simple_speech("Public result.", visuals=[{"title":"Public source"}])
         self.host.lookup = AsyncMock(return_value=reply)

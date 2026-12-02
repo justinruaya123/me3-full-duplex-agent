@@ -575,7 +575,7 @@ class Host:
         except Exception as exc:
             emit({"kind": "failure", "revision": rev, "message": type(exc).__name__})
 
-    def abstain(self, revision, reason, visuals=None):
+    def abstain(self, revision, reason, visuals=None, *, research=False):
         messages = {
             "no_match": "I found no supporting passage. Which document or section should I use?",
             "scope_unavailable": "That collection or version is unavailable. Which one should I use?",
@@ -592,6 +592,8 @@ class Host:
             "provider_unavailable": "The configured foreground is unavailable.",
         }
         text = messages.get(reason, "Which source should I use?")
+        if research:
+            text += " For a deeper review, use /task with the source and question."
         emit({"kind":"result", "revision":revision, "decision_reason":reason,
               "presentation":simple_speech(text, kind="clarification", visuals=visuals), "sources":[], "items":[]})
 
@@ -667,6 +669,9 @@ class Host:
             trace.mark("decision")
             if decision["action"] != "answer":
                 anchor = next((e for e in items if e["span_id"] == decision["anchor_id"]), None)
+                if decision["action"] == "read_more" and decision["anchor_id"] is None:
+                    authorized = set(decision["missing_roles"]) & set(intent["required_roles"])
+                    anchor = next((item for item in items if item["role"] in authorized), None)
                 if decision["action"] == "read_more" and not attempt and anchor and first is None:
                     location = next(i for i in packet["items"] if i["evidence_id"] == anchor["source"])
                     prioritized = [location] + [i for i in packet["items"] if i != location and
@@ -676,7 +681,8 @@ class Host:
                     data = await phase(rag_host.collect, narrowed, env)
                     if not data["reason"]:
                         continue
-                self.abstain(rev, decision["reason"] if decision["reason"] != "sufficient" else "missing_role")
+                reason = decision["reason"] if decision["reason"] != "sufficient" else "missing_role"
+                self.abstain(rev, reason, public_visuals, research=decision["action"] == "research")
                 return
             records = draft["records"]
             if decision["reason"] != "sufficient" or decision["missing_roles"] or (
