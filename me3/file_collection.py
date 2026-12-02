@@ -194,12 +194,20 @@ def build(source, cache, *, ocr=True, hybrid=False, saved_ocr=None, embedder=Non
         raise ValueError("Choose a private index directory (mode 0700)")
     with (target.with_suffix(".lock")).open("a") as lock, ExitStack() as stack:
         lock_exclusive(lock, wait=True)
-        fd, scratch = tempfile.mkstemp(dir=target.parent)
+        # Every collection has its own lock and staging namespace. A killed
+        # builder may leave its SQLite journal and temporary database behind.
+        prefix = target.name + ".build-"
+        orphan = re.compile(re.escape(prefix) + r"[a-z0-9_]{8}(?:-journal|-wal|-shm)?$")
+        for path in target.parent.glob(prefix + "*"):
+            if orphan.fullmatch(path.name) and not path.is_dir():
+                path.unlink()
+        fd, scratch = tempfile.mkstemp(dir=target.parent, prefix=prefix)
         os.close(fd)
         stack.callback(Path(scratch).unlink, missing_ok=True)
         src = Source(source, stack, collection_bytes=collection_bytes)
         with closing(sqlite3.connect(scratch)) as db:
             register_sqlite(db)
+            db.execute("PRAGMA journal_mode=DELETE")
             db.executescript("""
                 CREATE TABLE generation(id TEXT NOT NULL, ocr_pages INTEGER NOT NULL);
                 CREATE TABLE locations(passage INTEGER PRIMARY KEY, member INTEGER, page INTEGER);
@@ -337,6 +345,8 @@ def build(source, cache, *, ocr=True, hybrid=False, saved_ocr=None, embedder=Non
                 db.execute("CREATE TABLE intake_snapshot (fingerprint TEXT NOT NULL)")
                 db.execute("INSERT INTO intake_snapshot VALUES (?)", (fingerprint,))
             db.commit()
+            if db.execute("PRAGMA quick_check").fetchone()[0] != "ok":
+                raise ValueError("New SQLite generation failed its integrity check")
             report = _status(db)
             report["ocr_reused"] = reused
         if prior is not None:
@@ -344,6 +354,13 @@ def build(source, cache, *, ocr=True, hybrid=False, saved_ocr=None, embedder=Non
         if unchanged is not None and not unchanged():
             raise ValueError("Project files changed during indexing")
         checkpoint()
+        if target.exists():
+            with closing(sqlite3.connect(target.as_uri() + "?mode=ro", uri=True)) as published:
+                journal = published.execute("PRAGMA journal_mode").fetchone()[0]
+            if journal != "delete" or any(
+                Path(str(target) + suffix).exists() for suffix in ("-journal", "-wal", "-shm")
+            ):
+                raise ValueError("Published collection has an unexpected journal or writer")
         os.replace(scratch, target)
         return report
 
@@ -416,6 +433,7 @@ class Collection:
         self.page_index = bool(
             db.execute("SELECT 1 FROM sqlite_master WHERE name='locations'").fetchone()
         )
+        self.has_ocr = any(row[1] == "ocr" for row in db.execute("PRAGMA table_info(passages)"))
         self.has_origins = bool(db.execute(
             "SELECT 1 FROM sqlite_master WHERE name='span_origins'"
         ).fetchone())
@@ -582,9 +600,12 @@ class Collection:
             raise ValueError("Unknown anchor reference")
         if generation != self.generation:
             raise ValueError("Collection generation changed; repeat the request")
+        page = "l.page" if self.page_index else "NULL"
+        join = "LEFT JOIN locations l ON l.passage=p.rowid " if self.page_index else ""
+        ocr = "p.ocr" if self.has_ocr else "''"
         rows = list(self.db.execute(
-            "SELECT p.rowid,p.member,p.path,l.page,p.start,p.end,p.body FROM passages p "
-            "LEFT JOIN locations l ON l.passage=p.rowid WHERE p.rowid BETWEEN ? AND ? "
+            f"SELECT p.rowid,p.member,p.path,{page},p.start,p.end,p.body,{ocr} "
+            f"FROM passages p {join}WHERE p.rowid BETWEEN ? AND ? "
             "ORDER BY p.rowid", (first, last),
         ))
         if len(rows) != last - first + 1 or any(
@@ -656,6 +677,7 @@ class Collection:
                     data, digest = src.read_with_digest(row["path"], row["ordinal"])
                     if digest != row["digest"]:
                         raise ValueError("Source changed; rebuild the index")
+                    originals.clear()  # Keep at most one original document in memory.
                     originals[key] = data
                 location = (
                     self.db.execute(

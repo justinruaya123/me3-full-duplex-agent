@@ -87,7 +87,7 @@ def _candidates(c, request, encoder):
         checkpoint()
         row = c.span_location(c._ref(child))[0]
         path, page, body = row[2], row[3], row[6]
-        extra = c.db.execute("SELECT ocr FROM passages WHERE rowid=?", (child,)).fetchone()[0]
+        extra = row[7]
         if not _scope(path, directory) or not _relevant(query, directory, body + " " + extra, path):
             continue
         # A directory can have an instructor-defined role; the caller assigned
@@ -147,10 +147,12 @@ def _table_header(collection, rows):
     # in this same source/page, stopping at another structural boundary.
     if (lines and "|" in lines[0] and not separator.search(body)
             and rows[0][4] > 0):
+        join = "LEFT JOIN locations l ON p.rowid=l.passage" if collection.page_index else ""
+        page_column = "l.page" if collection.page_index else "NULL"
         prior = collection.db.execute(
-            "SELECT p.rowid,p.body FROM passages p LEFT JOIN locations l "
-            "ON p.rowid=l.passage WHERE p.member=? AND l.page IS ? AND "
-            "p.rowid<? ORDER BY p.rowid DESC LIMIT 64", (rows[0][1], page, rows[0][0]),
+            f"SELECT p.rowid,p.body FROM passages p {join} WHERE p.member=? AND "
+            f"{page_column} IS ? AND p.rowid<? ORDER BY p.rowid DESC LIMIT 64",
+            (rows[0][1], page, rows[0][0]),
         )
         for child, text in prior:
             if separator.search(text):

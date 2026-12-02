@@ -26,3 +26,37 @@ On the development Mac, a synthetic mathematical input run against the installed
 pinned MiniLM ONNX model generated four children (229, 229, 229 and 71 actual
 tokenizer tokens including specials and title). Its final negative pressure
 qualification was retrievable. This checks local ingestion and lookup only.
+
+### Original-source and SQLite qualification
+
+SQLite 3.50.4 on the development Mac used one filesystem writer lock per
+collection. The writer builds a new private rollback-journal database, commits
+and runs SQLite quick_check, then closes it and replaces the target. Published
+readers open read-only. No process owns a WAL checkpointer. Publication refuses
+a target in WAL mode or with a journal sidecar. A hard process exit before
+replace preserved the old generation. The next locked build removed only its
+own staging namespace. A real SQLITE_FULL result, induced using the scratch
+database's max_page_count, also preserved the old readable generation.
+
+A synthetic Mac stress run performed 50 builds using two writer threads while
+four readers attempted 400 independently reopened packet releases. 233 completed
+with the same generation and 167 failed closed on replacement. There were no
+other exceptions. These counts depend on scheduling. Linux and Windows process,
+filesystem and device behavior were not exercised by this run.
+
+The separate scoped retrieval replay uses the frozen local fixture and the
+pinned model. Run from the installed checkout with this command.
+
+```sh
+python -m benchmarks.voice_rag.packing_eval --model .local/files-model
+```
+
+Across the 64 standalone holdout questions there were 80 required source
+occurrences. Candidate recall was 66/80 at four and 68/80 at ten. The packed
+source and answer-span counts were each 64/80. Repeating each search gave the
+same packet contents 64/64 times. Reopening those selections for release took
+0.639 ms median and 5.078 ms maximum in this run. The small synthetic documents
+and warm filesystem cache do not establish latency for larger private PDFs.
+These figures exclude conversational follow-ups, playback, provider judgment,
+and physical device qualification. Production role/support decisions still
+require inspection of the actual selected evidence.
