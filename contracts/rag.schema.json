@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:me4:rag:v1",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/TurnKey"
+    },
+    {
+      "$ref": "#/$defs/RetrievalIntent"
+    },
+    {
+      "$ref": "#/$defs/EvidencePacket"
+    },
+    {
+      "$ref": "#/$defs/Decision"
+    }
+  ],
+  "$defs": {
+    "TurnKey": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "owner_scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        },
+        "epoch": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 18446744073709551615
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "session_id",
+        "owner_scope",
+        "revision",
+        "epoch"
+      ],
+      "additionalProperties": false
+    },
+    "Anchor": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "section": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 256
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "generation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        }
+      },
+      "required": [
+        "source_id",
+        "source_digest",
+        "scope",
+        "page",
+        "section",
+        "role",
+        "generation"
+      ],
+      "additionalProperties": false
+    },
+    "EvidenceItem": {
+      "type": "object",
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "source_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$"
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 4294967295
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "section": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 256
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "span_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "maxItems": 16,
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "required": [
+        "evidence_id",
+        "source_id",
+        "source_digest",
+        "scope",
+        "page",
+        "section",
+        "role",
+        "span_ids"
+      ],
+      "additionalProperties": false
+    },
+    "RetrievalIntent": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "original": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16000
+        },
+        "resolved_query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "must_ground": {
+          "type": "boolean"
+        },
+        "scope_hints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "required_roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "anchors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Anchor"
+          },
+          "maxItems": 4
+        },
+        "visual": {
+          "type": "boolean"
+        },
+        "reason": {
+          "enum": [
+            null,
+            "ambiguous_anchor",
+            "undelivered_focus"
+          ]
+        },
+        "deadline_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 18446744073709551615
+        }
+      },
+      "required": [
+        "version",
+        "original",
+        "resolved_query",
+        "must_ground",
+        "scope_hints",
+        "required_roles",
+        "anchors",
+        "visual",
+        "reason",
+        "deadline_ms"
+      ],
+      "additionalProperties": false
+    },
+    "EvidencePacket": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "packet_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "turn_key": {
+          "$ref": "#/$defs/TurnKey"
+        },
+        "generation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "query_scope_fingerprint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "eligible_scopes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EvidenceItem"
+          },
+          "maxItems": 4
+        },
+        "required_roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "missing_roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "source_verified": {
+          "const": true
+        }
+      },
+      "required": [
+        "version",
+        "packet_id",
+        "turn_key",
+        "generation",
+        "query_scope_fingerprint",
+        "eligible_scopes",
+        "items",
+        "required_roles",
+        "missing_roles",
+        "source_verified"
+      ],
+      "additionalProperties": false
+    },
+    "Decision": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "enum": [
+            "answer",
+            "read_more",
+            "clarify",
+            "research"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "sufficient",
+            "no_match",
+            "missing_role",
+            "ambiguous_anchor",
+            "scope_unavailable",
+            "source_changed",
+            "timeout",
+            "provider_unavailable",
+            "index_not_ready",
+            "visual_unavailable",
+            "budget_exhausted",
+            "unsupported_claim"
+          ]
+        },
+        "missing_roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "anchor_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "action",
+        "reason",
+        "missing_roles",
+        "anchor_id"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

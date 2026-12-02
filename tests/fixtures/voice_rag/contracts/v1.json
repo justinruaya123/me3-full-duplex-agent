@@ -1,0 +1,88 @@
+{
+  "turn_key": {
+    "session_id": "session",
+    "owner_scope": "owner",
+    "revision": 1,
+    "epoch": null
+  },
+  "packet": {
+    "version": 1,
+    "packet_id": "packet-1",
+    "turn_key": {
+      "session_id": "session",
+      "owner_scope": "owner",
+      "revision": 1,
+      "epoch": null
+    },
+    "generation": "gen-1",
+    "query_scope_fingerprint": "fp-1",
+    "eligible_scopes": [
+      "versions/2026"
+    ],
+    "items": [
+      {
+        "evidence_id": "S1",
+        "source_id": "versions/2026/theory/lines.md",
+        "source_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "scope": "versions/2026",
+        "page": null,
+        "section": "Negative slope",
+        "role": "reference",
+        "span_ids": [
+          "span-1"
+        ]
+      }
+    ],
+    "required_roles": [
+      "reference"
+    ],
+    "missing_roles": [],
+    "source_verified": true
+  },
+  "grounding": {
+    "version": 1,
+    "packet_id": "packet-1",
+    "turn_key": {
+      "session_id": "session",
+      "owner_scope": "owner",
+      "revision": 1,
+      "epoch": null
+    },
+    "generation": "gen-1",
+    "records": [
+      {
+        "segment_id": "seg-1",
+        "speech": {
+          "text": "The slope is negative.",
+          "text_without_visual": null,
+          "after_visual_id": null,
+          "evidence_ids": [
+            "S1"
+          ]
+        },
+        "claim_type": "source_claim",
+        "support": [
+          {
+            "evidence_id": "S1",
+            "span_id": "span-1"
+          }
+        ]
+      }
+    ]
+  },
+  "presentation": {
+    "kind": "answer",
+    "terminal": true,
+    "speech": [
+      {
+        "text": "The slope is negative.",
+        "text_without_visual": null,
+        "after_visual_id": null,
+        "evidence_ids": [
+          "S1"
+        ]
+      }
+    ],
+    "visuals": []
+  }
+}

@@ -1,11 +1,13 @@
 //! One local control session. Audio and inference adapters never own an output lease.
 mod presentation;
+pub mod rag;
 
 use serde_json::{json, Value};
 use std::collections::VecDeque;
 
 #[derive(Default)]
 pub struct Session {
+    rag: rag::Authority,
     revision: u64,
     active: bool,
     epoch: Option<u64>,
@@ -31,6 +33,7 @@ fn field<'a>(event: &'a Value, name: &str, max: usize) -> Result<&'a str, &'stat
 
 impl Session {
     fn revoke(&mut self) {
+        self.rag.revoke();
         self.active = false;
         self.epoch = None;
         self.pending_delivery = None;
@@ -55,17 +58,43 @@ impl Session {
         self.epoch = epoch;
         self.active = true;
         self.question = text.trim().to_owned();
-        Ok(
-            json!({"op":"answer","revision":self.revision,"epoch":self.epoch,"text":self.question,"history":self.history}),
-        )
+        self.rag.turn(text, self.revision, epoch);
+        let mut event = json!({"op":"answer","revision":self.revision,"epoch":self.epoch,"text":self.question,"history":self.history});
+        if self.rag.key.is_some() {
+            event["turn_key"] = json!(self.rag.key);
+            event["intent"] = json!(self.rag.intent);
+        }
+        Ok(event)
     }
 
     pub fn handle(&mut self, e: Value) -> Result<Value, &'static str> {
         let idle = json!({"op":"idle"});
         match field(&e, "kind", 32)? {
+            "rag_session" => {
+                if e["version"].as_u64() != Some(1) {
+                    return Err("unsupported retrieval version");
+                }
+                self.rag.configure(
+                    field(&e, "session_id", 128)?,
+                    field(&e, "owner_scope", 128)?,
+                )?;
+                self.revoke();
+                self.history.clear();
+                self.utterance = None;
+                self.final_text = None;
+                return Ok(json!({"op":"rag_ready","version":1}));
+            }
+            "rag_packet" => {
+                if !self.active || e["revision"].as_u64() != Some(self.revision) {
+                    return Ok(idle);
+                }
+                self.rag.accept(e["packet"].clone())?;
+            }
             "reset" => {
+                self.rag.reset();
                 *self = Self {
                     revision: self.revision,
+                    rag: std::mem::take(&mut self.rag),
                     ..Self::default()
                 };
             }
@@ -115,6 +144,9 @@ impl Session {
                 {
                     return Ok(idle);
                 }
+                if self.rag.grounded() {
+                    return Err("grounded segment requires admitted support");
+                }
                 let segment = &e["segment"];
                 let record = json!({"sources": e["sources"], "presentation":{
                     "kind":"answer","speech":[segment],"visuals":[],"terminal":true}});
@@ -132,6 +164,9 @@ impl Session {
             "result" => {
                 if !self.active || e["revision"].as_u64() != Some(self.revision) {
                     return Ok(idle);
+                }
+                if self.rag.grounded() && e["presentation"]["kind"] == "answer" {
+                    return Err("grounded answer requires admitted support");
                 }
                 let (speech, visuals) = presentation::validate(&e)?;
                 let audio = if let Some(first) = &self.first_segment {
