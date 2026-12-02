@@ -1,0 +1,14 @@
+{
+  "suite": "scoped standalone holdout questions, synthetic source families",
+  "sqlite": "3.50.4",
+  "platform": "darwin",
+  "turns": 64,
+  "identical_packet_content": 64,
+  "expected_sources": 80,
+  "candidate_recall_at_4": 66,
+  "candidate_recall_at_10": 68,
+  "served_expected_sources": 64,
+  "served_expected_spans": 64,
+  "release_verify_median_ms": 0.572,
+  "release_verify_max_ms": 0.869
+}

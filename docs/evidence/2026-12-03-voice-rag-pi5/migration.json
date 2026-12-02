@@ -1,0 +1,56 @@
+{
+  "method": "two isolated managed caches, original -> candidate -> original",
+  "reads": [
+    [
+      "2cf51e5868034558afa6d8277b6763a2",
+      [
+        "courses/cs138/slides/Juniper.md",
+        "versions/2025/theory/Juniper.md",
+        "courses/cs138/reference/Juniper.md"
+      ]
+    ],
+    [
+      "e85cb5a937364cc4814ab5adec561870",
+      [
+        "courses/cs138/slides/Juniper.md",
+        "versions/2025/theory/Juniper.md",
+        "courses/cs138/reference/Juniper.md"
+      ]
+    ],
+    [
+      "2cf51e5868034558afa6d8277b6763a2",
+      [
+        "courses/cs138/slides/Juniper.md",
+        "versions/2025/theory/Juniper.md",
+        "courses/cs138/reference/Juniper.md"
+      ]
+    ]
+  ],
+  "doctor": {
+    "ready": true,
+    "warm": false,
+    "warm_scope": "fresh doctor process",
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "sha256": {
+      "model.onnx": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+      "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037"
+    },
+    "encoder_fingerprint": "d974d410c7b9c1c229b7e48359abc529eb492c8f60c1b45d3be82080464853bc",
+    "dimensions": 384,
+    "tokenizer_limit": 256,
+    "provider": "CPUExecutionProvider",
+    "runtime_available": true,
+    "onnx_threads": 1,
+    "sequential": true,
+    "spinning": false,
+    "embedding_batch": 1,
+    "ocr_workers": 1,
+    "text_deadline_ms": 250,
+    "visual_deadline_ms": 750,
+    "sqlite": "3.50.4",
+    "assets": "matched",
+    "index": "compatible",
+    "generation": "e85cb5a937364cc4814ab5adec561870"
+  }
+}

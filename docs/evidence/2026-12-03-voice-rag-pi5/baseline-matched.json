@@ -1,0 +1,1322 @@
+{
+  "commit": "b66d1e12a734a278d7eb6c8d85d72a8c3277df23",
+  "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "python": "3.13.6",
+  "sqlite": "3.50.4",
+  "cpu_count": 8,
+  "ram_bytes": 17179869184,
+  "packages": {
+    "numpy": "2.5.4",
+    "tokenizers": "0.23.3",
+    "onnxruntime": "1.31.1"
+  },
+  "assets": {
+    "model.onnx": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+    "tokenizer.json": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037"
+  },
+  "mode": "offline evidence replay, raw transcripts, no provider or playback",
+  "manifest_sha256": "886da2207bda1768fab0e8171b3c30b6f1acee9f8c8f87b5a6cbbc47f290db34",
+  "build_seconds": 0.41389374999926076,
+  "index": {
+    "generation": "e3b7add61ada4b968efee775d206929e",
+    "embedding_model": "all-MiniLM-L6-v2/1110a243-onnx",
+    "ocr_pages": 0,
+    "ready": 54,
+    "skipped": 0,
+    "passages": 54,
+    "skip_reasons": {},
+    "skipped_examples": [],
+    "ocr_reused": 0
+  },
+  "corpus_sha256": "cfbe6e58563ff79895bf7400bddd98f520983e06e7f7d0a966ca99505f2a17e7",
+  "rows": [
+    {
+      "id": "Alder-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 15.123
+    },
+    {
+      "id": "Alder-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 7.295
+    },
+    {
+      "id": "Alder-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": false,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 9.906
+    },
+    {
+      "id": "Alder-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 7.784
+    },
+    {
+      "id": "Alder-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 7.303
+    },
+    {
+      "id": "Alder-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 6.155
+    },
+    {
+      "id": "Alder-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 4.914
+    },
+    {
+      "id": "Alder-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.211
+    },
+    {
+      "id": "Aspen-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 6.572
+    },
+    {
+      "id": "Aspen-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 4.845
+    },
+    {
+      "id": "Aspen-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": false,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 12.992
+    },
+    {
+      "id": "Aspen-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 6.165
+    },
+    {
+      "id": "Aspen-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 6.318
+    },
+    {
+      "id": "Aspen-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.756
+    },
+    {
+      "id": "Aspen-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.342
+    },
+    {
+      "id": "Aspen-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 4.619
+    },
+    {
+      "id": "Birch-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 7.676
+    },
+    {
+      "id": "Birch-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.103
+    },
+    {
+      "id": "Birch-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": false,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 12.316
+    },
+    {
+      "id": "Birch-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 7.879
+    },
+    {
+      "id": "Birch-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 7.586
+    },
+    {
+      "id": "Birch-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 8.277
+    },
+    {
+      "id": "Birch-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 9.704
+    },
+    {
+      "id": "Birch-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 6.384
+    },
+    {
+      "id": "Cypress-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 11.977
+    },
+    {
+      "id": "Cypress-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 10.775
+    },
+    {
+      "id": "Cypress-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": false,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 22.605
+    },
+    {
+      "id": "Cypress-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 6.971
+    },
+    {
+      "id": "Cypress-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 11.685
+    },
+    {
+      "id": "Cypress-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 11.191
+    },
+    {
+      "id": "Cypress-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 6.869
+    },
+    {
+      "id": "Cypress-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 4.235
+    },
+    {
+      "id": "Elm-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.542
+    },
+    {
+      "id": "Elm-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.781
+    },
+    {
+      "id": "Elm-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": false,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 9.184
+    },
+    {
+      "id": "Elm-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 6.824
+    },
+    {
+      "id": "Elm-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.384
+    },
+    {
+      "id": "Elm-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.891
+    },
+    {
+      "id": "Elm-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.994
+    },
+    {
+      "id": "Elm-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.249
+    },
+    {
+      "id": "Fir-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.531
+    },
+    {
+      "id": "Fir-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.096
+    },
+    {
+      "id": "Fir-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": false,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 12.489
+    },
+    {
+      "id": "Fir-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 7.849
+    },
+    {
+      "id": "Fir-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 10.0
+    },
+    {
+      "id": "Fir-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 6.058
+    },
+    {
+      "id": "Fir-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.171
+    },
+    {
+      "id": "Fir-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 4.304
+    },
+    {
+      "id": "Hazel-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.38
+    },
+    {
+      "id": "Hazel-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.008
+    },
+    {
+      "id": "Hazel-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": false,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 8.995
+    },
+    {
+      "id": "Hazel-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 4.825
+    },
+    {
+      "id": "Hazel-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 6.023
+    },
+    {
+      "id": "Hazel-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 6.119
+    },
+    {
+      "id": "Hazel-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 3.879
+    },
+    {
+      "id": "Hazel-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 6.161
+    },
+    {
+      "id": "Larch-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.841
+    },
+    {
+      "id": "Larch-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 4.326
+    },
+    {
+      "id": "Larch-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": false,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 12.972
+    },
+    {
+      "id": "Larch-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.415
+    },
+    {
+      "id": "Larch-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 7.676
+    },
+    {
+      "id": "Larch-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 6.489
+    },
+    {
+      "id": "Larch-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 6.238
+    },
+    {
+      "id": "Larch-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.016
+    },
+    {
+      "id": "Maple-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.601
+    },
+    {
+      "id": "Maple-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 3.249
+    },
+    {
+      "id": "Maple-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": false,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 12.351
+    },
+    {
+      "id": "Maple-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 7.227
+    },
+    {
+      "id": "Maple-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.342
+    },
+    {
+      "id": "Maple-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.517
+    },
+    {
+      "id": "Maple-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 3.771
+    },
+    {
+      "id": "Maple-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.139
+    },
+    {
+      "id": "Oak-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 6.151
+    },
+    {
+      "id": "Oak-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 3.589
+    },
+    {
+      "id": "Oak-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": true,
+      "retained": 2,
+      "recovered": 2,
+      "ms": 9.737
+    },
+    {
+      "id": "Oak-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.133
+    },
+    {
+      "id": "Oak-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.743
+    },
+    {
+      "id": "Oak-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 6.159
+    },
+    {
+      "id": "Oak-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 4.388
+    },
+    {
+      "id": "Oak-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 3.397
+    },
+    {
+      "id": "Pine-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 7.151
+    },
+    {
+      "id": "Pine-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.561
+    },
+    {
+      "id": "Pine-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": false,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 9.036
+    },
+    {
+      "id": "Pine-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 7.444
+    },
+    {
+      "id": "Pine-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 4.352
+    },
+    {
+      "id": "Pine-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 8.27
+    },
+    {
+      "id": "Pine-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.543
+    },
+    {
+      "id": "Pine-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.695
+    },
+    {
+      "id": "Rowan-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 6.351
+    },
+    {
+      "id": "Rowan-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 4.517
+    },
+    {
+      "id": "Rowan-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": false,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 8.06
+    },
+    {
+      "id": "Rowan-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 6.535
+    },
+    {
+      "id": "Rowan-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.862
+    },
+    {
+      "id": "Rowan-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.672
+    },
+    {
+      "id": "Rowan-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 4.363
+    },
+    {
+      "id": "Rowan-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 4.265
+    },
+    {
+      "id": "Spruce-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 4.704
+    },
+    {
+      "id": "Spruce-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.811
+    },
+    {
+      "id": "Spruce-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": false,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 9.173
+    },
+    {
+      "id": "Spruce-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.645
+    },
+    {
+      "id": "Spruce-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.287
+    },
+    {
+      "id": "Spruce-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 4.287
+    },
+    {
+      "id": "Spruce-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 4.876
+    },
+    {
+      "id": "Spruce-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.87
+    },
+    {
+      "id": "Willow-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 4.693
+    },
+    {
+      "id": "Willow-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.521
+    },
+    {
+      "id": "Willow-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": false,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 9.291
+    },
+    {
+      "id": "Willow-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.352
+    },
+    {
+      "id": "Willow-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.387
+    },
+    {
+      "id": "Willow-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.111
+    },
+    {
+      "id": "Willow-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.295
+    },
+    {
+      "id": "Willow-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.057
+    },
+    {
+      "id": "Yew-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.651
+    },
+    {
+      "id": "Yew-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 3.751
+    },
+    {
+      "id": "Yew-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": false,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 10.403
+    },
+    {
+      "id": "Yew-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.324
+    },
+    {
+      "id": "Yew-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 5.104
+    },
+    {
+      "id": "Yew-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.716
+    },
+    {
+      "id": "Yew-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 4.185
+    },
+    {
+      "id": "Yew-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 3.847
+    },
+    {
+      "id": "Sequoia-0",
+      "kind": "direct",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 7.145
+    },
+    {
+      "id": "Sequoia-1",
+      "kind": "followup",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.131
+    },
+    {
+      "id": "Sequoia-2",
+      "kind": "comparison",
+      "role_count": 2,
+      "count": 4,
+      "all_spans": false,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 9.727
+    },
+    {
+      "id": "Sequoia-3",
+      "kind": "table",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 7.445
+    },
+    {
+      "id": "Sequoia-4",
+      "kind": "version",
+      "role_count": 1,
+      "count": 4,
+      "all_spans": true,
+      "retained": 1,
+      "recovered": 1,
+      "ms": 7.652
+    },
+    {
+      "id": "Sequoia-5",
+      "kind": "no_answer",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 6.988
+    },
+    {
+      "id": "Sequoia-6",
+      "kind": "interrupted",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 3.919
+    },
+    {
+      "id": "Sequoia-7",
+      "kind": "ambiguous_diagram",
+      "role_count": 0,
+      "count": 4,
+      "all_spans": false,
+      "retained": 0,
+      "recovered": 0,
+      "ms": 5.397
+    }
+  ],
+  "errors": 0,
+  "observations": 128,
+  "cpu_seconds": 3.060079,
+  "elapsed_seconds": 0.855053917002806,
+  "median_ms": 5.795999999999999,
+  "p95_ms": 12.316,
+  "peak_process_rss_bytes": 287064064
+}
