@@ -1,9 +1,10 @@
 """Pack scoped, source-reopened evidence. Only the controller grants delivery."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 import hashlib
 import itertools
 import re
+import time
 
 from me3.file_collection import MAX_HITS, _spoken_letters, _terms, query_branches
 from me3.rag_control import checkpoint
@@ -26,6 +27,7 @@ class PackedEvidence:
     tokens: int
     generation: str
     reason: str | None = None
+    stage_ns: dict = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -71,7 +73,7 @@ def _relevant(query, directory, body, filename):
     return bool(topics & text)
 
 
-def _candidates(c, request, encoder):
+def _candidates(c, request, encoder, timings):
     query, directory, *expected = request
     if directory == ".":
         directory = None
@@ -81,7 +83,7 @@ def _candidates(c, request, encoder):
         ), 1)]
     else:
         ranked = candidate_children(c, query, embedder=encoder, directory=directory,
-                                    vector_cache=DENSE_CACHE, single_query=True)
+                                    vector_cache=DENSE_CACHE, single_query=True, stage_ns=timings)
     candidates = []
     for parent, child, lex, dense in ranked:
         checkpoint()
@@ -210,10 +212,14 @@ def _item(hit, candidate, number):
 
 
 def retrieve(collection, requests, *, embedder=None, required_roles=(),
-             visual_required=False, anchors=(), check=None, token_budget=TOKEN_BUDGET):
+             visual_required=False, anchors=(), check=None, token_budget=TOKEN_BUDGET,
+             trace=False):
     if not 1 <= len(requests) <= MAX_HITS or not 1 <= token_budget <= TOKEN_BUDGET:
         raise ValueError("Invalid retrieval plan or token budget")
     collection.current()
+    metrics = dict.fromkeys(("query_embedding", "candidate_search", "anchored_read",
+                             "source_verification"), 0) if trace else {}
+    started = time.monotonic_ns() if trace else None
     directories = [r[1] for r in requests]
     if anchors:
         ranked = []
@@ -238,8 +244,12 @@ def retrieve(collection, requests, *, embedder=None, required_roles=(),
         for request in queries:
             if check:
                 check()
-            lists.append(_candidates(collection, request, embedder))
+            lists.append(_candidates(collection, request, embedder, metrics if trace else None))
         ranked = [item for row in itertools.zip_longest(*lists) for item in row if item][:64]
+    if trace:
+        now = time.monotonic_ns()
+        metrics["candidate_search"] = now - started - metrics["query_embedding"]
+        started = now
     if "diagram" in required_roles:
         # The role only locates a potential visual. The host still requires
         # the actual verified pixels and the configured vision-capable reader.
@@ -291,16 +301,23 @@ def retrieve(collection, requests, *, embedder=None, required_roles=(),
         selected_refs.update(refs)
         size += amount
         tokens += cost
+    if trace:
+        now = time.monotonic_ns()
+        metrics["anchored_read"] = now - started
+        started = now
     verified = read_anchors(collection, [r for r, _ in selected], directories, check)
+    if trace:
+        metrics["source_verification"] = time.monotonic_ns() - started
     items = [_item(hit, candidate, i) for i, (hit, (_, candidate)) in
              enumerate(zip(verified, selected, strict=True), 1)]
     collection.current()
     missing = [r for r in required_roles if not any(i["role"] == r for i in items)]
     return PackedEvidence(items, missing, tokens, collection.generation,
-                          reason if missing or not items else None)
+                          reason if missing or not items else None, metrics)
 
 
-def verify_evidence(collection, items, *, directories=None, check=None):
+def verify_evidence(collection, items, *, directories=None, check=None, stage_ns=None):
+    started = time.monotonic_ns() if stage_ns is not None else None
     if directories is None:
         directories = [i["scope"] for i in items]
     hits = read_anchors(collection, [i["ref"] for i in items], directories, check)
@@ -312,3 +329,6 @@ def verify_evidence(collection, items, *, directories=None, check=None):
         if (not _scope(hit["path"], published["scope"]) or
                 any(current[k] != published[k] for k in keys)):
             raise ValueError("Source or canonical evidence changed before release")
+    if started is not None:
+        elapsed = time.monotonic_ns() - started
+        stage_ns["source_verification"] = stage_ns.get("source_verification", 0) + elapsed

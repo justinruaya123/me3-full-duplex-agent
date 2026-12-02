@@ -123,3 +123,21 @@ class PackingTests(unittest.TestCase):
             self.assertTrue(p.items)
             self.assertTrue(any('Delay (ns)' in i['text'] for i in p.items))
             self.assertTrue(any('Receiver | −209' in i['text'] for i in p.items))
+
+    def test_stage_clocks_are_opt_in_and_report_durations_without_text(self):
+        from integrations.me4.rag_retrieval import retrieve, verify_evidence
+        from test_rag_token_budget_v1 import TokenFixture
+        model = TokenFixture()
+        self.put('notes.txt', 'Synthetic quantity is −7 μs.')
+        build(self.root, self.cache, ocr=False, embedder=model)
+        with open_collection(self.root, self.cache) as c:
+            plain = retrieve(c, [('quantity', None)], embedder=model)
+            self.assertEqual(plain.stage_ns, {})
+            p = retrieve(c, [('quantity', None)], embedder=model, trace=True)
+            self.assertEqual(set(p.stage_ns), {
+                'query_embedding', 'candidate_search', 'anchored_read', 'source_verification',
+            })
+            self.assertTrue(all(type(v) is int and v >= 0 for v in p.stage_ns.values()))
+            before = p.stage_ns['source_verification']
+            verify_evidence(c, p.items, stage_ns=p.stage_ns)
+            self.assertGreater(p.stage_ns['source_verification'], before)

@@ -6,6 +6,7 @@ import itertools
 import math
 import operator
 import struct
+import time
 from threading import Lock
 
 from me3 import file_chunks, file_embeddings
@@ -268,7 +269,7 @@ DENSE_CACHE = _VectorCache()
 
 def candidate_children(collection, question, filename=None, *, lexical_only=False,
                        embedder=file_embeddings, directory=None, vector_cache=None,
-                       single_query=False):
+                       single_query=False, stage_ns=None):
     """Return parent and matched child IDs with their per-branch ranks."""
     db = collection.db
     _check_index(db, None if lexical_only else embedder)
@@ -283,7 +284,11 @@ def candidate_children(collection, question, filename=None, *, lexical_only=Fals
         )
     dense = [[] for _ in lexical]
     if not lexical_only:
+        started = time.monotonic_ns() if stage_ns is not None else None
         queries = embedder.embed(branches)
+        if started is not None:
+            elapsed = time.monotonic_ns() - started
+            stage_ns["query_embedding"] = stage_ns.get("query_embedding", 0) + elapsed
         dense = (vector_cache.rank(collection, queries, filename, directory, embedder)
                  if vector_cache is not None else None)
         if dense is None:
