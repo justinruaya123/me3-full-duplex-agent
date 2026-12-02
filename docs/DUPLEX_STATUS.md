@@ -2,10 +2,15 @@
 
 ## December 3 · Voice-first RAG qualification
 
-The reviewed baseline is `b66d1e1`. The offline replay uses 54 synthetic
-documents, the pinned local MiniLM encoder and 128 held-out turns across
-16 document families. Endpoint and acoustic measurements require separate
-receipts. See the [baseline trace](evidence/2026-12-03-voice-rag-pi5/baseline.json).
+Rust now binds document intent and delivery focus to the active owner and turn.
+The local host ranks and verifies source spans before speech, with one bounded refinement.
+On the Mac, 128 paired synthetic turns produced 80/80 supported answers and 48/48
+correct abstentions. The reviewed baseline produced 49/80 and 32/48. Raw median
+retrieval moved from 5.80 ms to 8.46 ms. An eight-second concurrent digital run had
+one retrieval timeout and zero digital PCM underruns. Ordinary native Live can emit
+audio before a document cue. Explicit document mode fences that output from startup.
+Pi hardware, acoustic onset and the historical 533-query MiniLM score remain unmeasured.
+[Qualification report and raw evidence](evidence/2026-12-03-voice-rag-pi5/README.md)
 
 ## December 3 · CS 138 course context
 

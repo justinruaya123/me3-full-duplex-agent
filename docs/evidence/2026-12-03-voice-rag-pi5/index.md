@@ -17,8 +17,8 @@ the same source and installed model paths and the new cache path:
 python -m integrations.me4.files_intake "$ME4_FILES_DIR" "$candidate_cache" "$ME4_FILES_MODEL_DIR"
 ```
 
-After verifying retrieval with the new generation, point the launcher’s
-`ME3_LECTURE_CACHE` at that directory. To roll back, stop the launcher and select
+After verifying retrieval with the new generation, point the managed launcher’s
+`ME4_FILES_CACHE` at that directory. To roll back, stop the launcher and select
 the previous checkout and its preserved private cache together. Generation-bound
 citation handles and delivery grants must be minted again after either switch.
 
