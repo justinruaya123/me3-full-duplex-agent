@@ -3,6 +3,7 @@ import argparse
 import asyncio
 from contextlib import contextmanager
 import hashlib
+import io
 import json
 from pathlib import Path
 import subprocess
@@ -11,7 +12,10 @@ import tempfile
 import time
 from unittest.mock import patch
 
-from run import HERE, fixture, metadata
+if __package__:
+    from .run import HERE, fixture, metadata
+else:
+    from run import HERE, fixture, metadata
 
 
 @contextmanager
@@ -26,6 +30,16 @@ def controller(binary):
             yield send
         finally:
             proc.stdin.close()
+
+
+def score_support(gold, items, speech):
+    """Count exact gold clauses attributed to the matching served source."""
+    return sum(any(
+        item["file"] == path and span in item["text"] and
+        any(item["source"] in record["evidence_ids"] and span in record["text"]
+            for record in speech)
+        for item in items
+    ) for path, span in gold.items())
 
 
 async def evaluate(args):
@@ -67,6 +81,8 @@ async def evaluate(args):
         host.get_foreground = BlockProvider()
         host.generate = baseline_excerpt
         try:
+            if args.trace_output:
+                host.trace_sink = io.StringIO()
             if hasattr(host, "rag"):
                 await host.rag.start()
             for case, kind, question, gold in turns:
@@ -97,22 +113,25 @@ async def evaluate(args):
                             send({"kind":"rag_delivery", **{k:v for k,v in dmeta.items() if k != "segment_ids"},
                                   "segment_id":segment, "status":status, "modality":"console"})
                             with_receipt = True
-                    elif not versioned:
+                    elif not versioned and kind != "version":
                         send({"kind":"played", "revision":event["revision"]})
                 answer = terminal.get("presentation", {}).get("kind")
-                spoken = result.get("speech", "") if delivered else ""
+                speech = terminal.get("presentation", {}).get("speech", []) if delivered else []
                 items = terminal.get("items", [])
                 covered = sum(any(item["file"] == p and span in item["text"] for item in items)
                               for p, span in gold.items())
+                attributed = score_support(gold, items, speech)
                 results.append({"id":case, "type":kind, "presented":delivered, "kind":answer,
                     "reason":terminal.get("decision_reason"), "error":result.get("message") if result else terminal["kind"],
-                    "fixture_receipt":with_receipt, "gold_roles":len(gold), "covered":covered,
+                    "fixture_receipt":with_receipt, "attributed":attributed, "gold_roles":len(gold), "covered":covered,
                     "supported_answer":bool(gold) and delivered and answer == "answer" and covered == len(gold)
-                                       and all(span in spoken for span in gold.values()),
+                                       and attributed == len(gold),
                     "correct_abstention":not gold and delivered and answer == "clarification",
                     "ms":round(ms,3)})
         finally:
             await host.close()
+        if args.trace_output:
+            args.trace_output.write_text(host.trace_sink.getvalue(), encoding="utf-8")
     report = metadata(args.checkout, args.model)
     report["manifest_sha256"] = hashlib.sha256((HERE / "manifest.json").read_bytes()).hexdigest()
     args.output.write_text(json.dumps({**report, "mode":"Rust stdio + local host, deterministic extractive speech; simulated receipts",
@@ -125,4 +144,5 @@ if __name__ == "__main__":
     parser.add_argument("--bmod", type=Path, required=True)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--trace-output", type=Path, help="Optional payload-free candidate stage trace in JSONL")
     asyncio.run(evaluate(parser.parse_args()))
