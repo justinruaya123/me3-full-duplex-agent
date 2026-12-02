@@ -12,7 +12,8 @@ import sqlite3
 import stat
 import sys
 
-from me3.file_collection import build, open_collection
+from me3.file_collection import _ocr_signature, build, open_collection
+from me3.file_parents import encoder_fingerprint
 from me3.file_sources import MAX_ENTRIES, Source, selected_path
 from me3.local_file_embeddings import local_embedder
 
@@ -54,7 +55,10 @@ def refresh(root, cache, embedder, *, ocr=True, saved_ocr=None):
     root = selected_path(root)
     if not root.is_dir():
         raise ValueError("Choose the project files directory")
-    signature = fingerprint(root, embedder.MODEL, ocr)
+    encoding = encoder_fingerprint(embedder)
+    extraction = (ocr, _ocr_signature() if ocr else "", hashlib.sha256(
+        json.dumps(saved_ocr, sort_keys=True).encode()).hexdigest())
+    signature = fingerprint(root, encoding, extraction)
     try:
         with open_collection(root, cache) as collection:
             if collection.db.execute(
@@ -67,7 +71,7 @@ def refresh(root, cache, embedder, *, ocr=True, saved_ocr=None):
         pass  # The first refresh creates the index.
     return build(
         root, cache, ocr=ocr, saved_ocr=saved_ocr, embedder=embedder, fingerprint=signature,
-        unchanged=lambda: fingerprint(root, embedder.MODEL, ocr) == signature,
+        unchanged=lambda: fingerprint(root, encoding, extraction) == signature,
         ocr_workers=4 if sys.platform == "darwin" else 1,
         collection_bytes=PROJECT_COLLECTION_BYTES,
     )

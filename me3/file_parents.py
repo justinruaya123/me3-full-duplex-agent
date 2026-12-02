@@ -8,7 +8,7 @@ import operator
 import struct
 from threading import Lock
 
-from me3 import file_embeddings
+from me3 import file_chunks, file_embeddings
 from me3.file_collection import MAX_HITS, query_branches
 
 # Search a deeper list locally than the four parents supplied to the foreground.
@@ -18,7 +18,18 @@ TEXT_CHILDREN = 3
 DENSE_CACHE_BYTES = 32 * 1024 * 1024
 
 
-def _embedding_text(path, native, ocr):
+def encoder_fingerprint(embedder):
+    fields = (file_chunks.SCHEMA, embedder.MODEL, str(embedder.DIMENSIONS),
+              getattr(embedder, "fingerprint", "provider-pinned-by-name"))
+    return hashlib.sha256("\0".join(fields).encode()).hexdigest()
+
+
+def _embedding_text(path, native, ocr, embedder):
+    if hasattr(embedder, "token_offsets"):
+        text = file_chunks.title_prefix(path, embedder) + native
+        if embedder.token_count(text) > embedder.max_tokens:
+            raise ValueError("Embedding child exceeds the tokenizer limit")
+        return text
     filename = path.encode()[-1024:].decode(errors="ignore")
     text = f"{filename}\n{native}\n{ocr}"
     return text.encode()[: file_embeddings.MAX_INPUT_BYTES].decode(errors="ignore")
@@ -43,20 +54,27 @@ def index_children(db, *, embedder=file_embeddings, prior=None):
         "parent INTEGER NOT NULL, vector BLOB NOT NULL, input_digest TEXT NOT NULL)"
     )
     db.execute("CREATE INDEX retrieval_input_digest ON retrieval_children(input_digest)")
-    db.execute("CREATE TABLE retrieval_model (model TEXT, dimensions INTEGER)")
+    db.execute("CREATE TABLE retrieval_model (model TEXT, dimensions INTEGER, fingerprint TEXT)")
+    has_origins = db.execute(
+        "SELECT 1 FROM sqlite_master WHERE name='span_origins'"
+    ).fetchone()
+    origin = "o.provenance" if has_origins else "'native'"
+    join = " LEFT JOIN span_origins o ON o.passage=p.rowid" if has_origins else ""
     cursor = db.execute(
-        "SELECT p.rowid,p.member,l.page,p.start,p.end,p.path,p.body,p.ocr "
-        "FROM passages p LEFT JOIN locations l ON l.passage=p.rowid ORDER BY p.rowid"
+        f"SELECT {origin},p.rowid,p.member,l.page,p.start,p.end,p.path,p.body,p.ocr "
+        "FROM passages p LEFT JOIN locations l ON l.passage=p.rowid" + join + " ORDER BY p.rowid"
     )
     first = previous_child = previous_end = previous_member = previous_page = None
+    prior_origin = None
     while rows := cursor.fetchmany(embedder.BATCH_SIZE):
         texts = []
         children = []
-        for child, member, page, start, end, path, native, ocr in rows:
-            new_group = member != previous_member or page != previous_page
+        for origin, child, member, page, start, end, path, native, ocr in rows:
+            new_group = member != previous_member or page != previous_page or origin != prior_origin
+            prior_origin = origin
             if page is None and first is not None:
                 new_group = (
-                    new_group or child - first >= TEXT_CHILDREN or start != previous_end
+                    new_group or child - first >= TEXT_CHILDREN or start > previous_end
                 )
             if first is None or new_group:
                 if first is not None:
@@ -66,7 +84,7 @@ def index_children(db, *, embedder=file_embeddings, prior=None):
                     )
                 first = child
             children.append((child, first))
-            texts.append(_embedding_text(path, native, ocr))
+            texts.append(_embedding_text(path, native, ocr, embedder))
             previous_child, previous_member, previous_page, previous_end = (
                 child,
                 member,
@@ -100,8 +118,8 @@ def index_children(db, *, embedder=file_embeddings, prior=None):
             (first, previous_child, previous_member),
         )
     db.execute(
-        "INSERT INTO retrieval_model VALUES (?,?)",
-        (embedder.MODEL, embedder.DIMENSIONS),
+        "INSERT INTO retrieval_model VALUES (?,?,?)",
+        (embedder.MODEL, embedder.DIMENSIONS, encoder_fingerprint(embedder)),
     )
 
 
@@ -110,8 +128,8 @@ def _check_index(db, embedder=None):
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='retrieval_model'"
     ).fetchone():
         raise ValueError("Rebuild this collection with hybrid indexing enabled")
-    row = db.execute("SELECT model, dimensions FROM retrieval_model").fetchone()
-    if not row or (embedder is not None and tuple(row) != (embedder.MODEL, embedder.DIMENSIONS)):
+    row = db.execute("SELECT * FROM retrieval_model").fetchone()
+    if not row or (embedder is not None and tuple(row) != (embedder.MODEL, embedder.DIMENSIONS, encoder_fingerprint(embedder))):
         raise ValueError("Embedding model changed; rebuild the hybrid index")
 
 

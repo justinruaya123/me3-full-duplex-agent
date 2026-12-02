@@ -2,6 +2,7 @@
 
 from functools import lru_cache
 import hashlib
+import json
 import os
 from pathlib import Path
 import sys
@@ -20,6 +21,11 @@ _MAC_EIGHT_CORE = (
 
 class LocalEmbedder:
     MODEL = MODEL
+    max_tokens = 256
+    fingerprint = hashlib.sha256(json.dumps(
+        [CHECKSUMS, "onnx-fp32", "attention-mean", "l2", max_tokens],
+        sort_keys=True,
+    ).encode()).hexdigest()
     DIMENSIONS = 384
     BATCH_SIZE = 1 if _MAC_EIGHT_CORE else 16
     INTRA_OP_THREADS = 4 if _MAC_EIGHT_CORE else 2
@@ -35,7 +41,7 @@ class LocalEmbedder:
                 if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
                     raise ValueError(f"Local MiniLM asset failed its checksum: {name}")
         self.tokenizer = Tokenizer.from_file(str(directory / "tokenizer.json"))
-        self.tokenizer.enable_truncation(max_length=256)
+        self.tokenizer.no_truncation()
         self.tokenizer.enable_padding(pad_id=0, pad_token="[PAD]")
         options = onnxruntime.SessionOptions()
         options.intra_op_num_threads = self.INTRA_OP_THREADS
@@ -43,10 +49,18 @@ class LocalEmbedder:
             str(directory / "model.onnx"), options, providers=["CPUExecutionProvider"],
         )
 
+    def token_offsets(self, text):
+        return self.tokenizer.encode(text, add_special_tokens=False).offsets
+
+    def token_count(self, text):
+        return len(self.tokenizer.encode(text).ids)
+
     def embed(self, texts):
         import numpy as np
 
         encoded = self.tokenizer.encode_batch(texts)
+        if any(len(row.ids) > self.max_tokens for row in encoded):
+            raise ValueError("Local embedding input exceeds its tokenizer window")
         mask = np.array([row.attention_mask for row in encoded], dtype=np.int64)
         inputs = {
             "input_ids": np.array([row.ids for row in encoded], dtype=np.int64),

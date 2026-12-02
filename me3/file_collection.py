@@ -14,7 +14,7 @@ from pathlib import Path
 from urllib.parse import unquote
 from zipfile import BadZipFile
 
-from me3 import file_visual
+from me3 import file_chunks, file_visual
 from me3.file_lock import lock_exclusive
 from me3.file_sources import TOTAL_BYTES, Source, selected_path
 
@@ -201,6 +201,8 @@ def build(source, cache, *, ocr=True, hybrid=False, saved_ocr=None, embedder=Non
             db.executescript("""
                 CREATE TABLE generation(id TEXT NOT NULL, ocr_pages INTEGER NOT NULL);
                 CREATE TABLE locations(passage INTEGER PRIMARY KEY, member INTEGER, page INTEGER);
+                CREATE TABLE span_origins(passage INTEGER PRIMARY KEY,
+                    provenance TEXT NOT NULL, canonical_sha256 TEXT NOT NULL);
                 CREATE INDEX page_location ON locations(member,page);
                 CREATE TABLE members(id INTEGER PRIMARY KEY, path, ordinal, digest, issue);
                 CREATE VIRTUAL TABLE passages USING fts5(
@@ -286,26 +288,31 @@ def build(source, cache, *, ocr=True, hybrid=False, saved_ocr=None, embedder=Non
                             extracted_bytes += len(extra.encode())
                             if extracted_bytes > collection_bytes:
                                 raise ValueError("Collection exceeds the decoded-input limit")
-                        for start, end, first, last, body in passages(text):
-                            passage = db.execute(
-                                "INSERT INTO passages VALUES(?,?,?,?,?,?,?,?)",
-                                (
-                                    body,
-                                    name,
-                                    row.lastrowid,
-                                    start,
-                                    end,
-                                    first,
-                                    last,
-                                    extra,
-                                ),
-                            )
-                            extra = ""  # One ranked OCR entry per page.
-                            if page is not None:
-                                db.execute(
-                                    "INSERT INTO locations VALUES(?,?,?)",
-                                    (passage.lastrowid, row.lastrowid, page),
+                        token_aware = hasattr(embedder, "token_offsets")
+                        sources = [("native", text)]
+                        if token_aware and extra.strip():
+                            sources.append(("ocr", extra))
+                        for provenance, canonical in sources:
+                            parts = passages(canonical)
+                            if token_aware:
+                                parts = file_chunks.windows(
+                                    canonical, parts, name, embedder
                                 )
+                            canonical_hash = _digest(canonical.encode())
+                            for start, end, first, last, body in parts:
+                                passage = db.execute(
+                                    "INSERT INTO passages VALUES(?,?,?,?,?,?,?,?)",
+                                    (body, name, row.lastrowid, start, end, first,
+                                     last, "" if token_aware else extra),
+                                )
+                                extra = ""
+                                db.execute("INSERT INTO span_origins VALUES (?,?,?)",
+                                           (passage.lastrowid, provenance, canonical_hash))
+                                if page is not None:
+                                    db.execute(
+                                        "INSERT INTO locations VALUES(?,?,?)",
+                                        (passage.lastrowid, row.lastrowid, page),
+                                    )
             for image, labels in captions.items():
                 if Path(image).suffix.lower() in file_visual.IMAGE_SUFFIXES:
                     db.execute(
@@ -404,6 +411,9 @@ class Collection:
         self.page_index = bool(
             db.execute("SELECT 1 FROM sqlite_master WHERE name='locations'").fetchone()
         )
+        self.has_origins = bool(db.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='span_origins'"
+        ).fetchone())
         self.generation = db.execute("SELECT id FROM generation").fetchone()[0]
 
     def status(self):
@@ -590,12 +600,28 @@ class Collection:
                     if self.page_index
                     else None
                 )
-                if location:
+                origin = self.db.execute(
+                    "SELECT provenance,canonical_sha256 FROM span_origins WHERE passage=?",
+                    (rowid,),
+                ).fetchone() if self.has_origins else None
+                provenance = origin[0] if origin else "native"
+                if provenance == "ocr":
+                    terms = self.db.execute(
+                        "SELECT terms FROM ocr_terms WHERE file=? AND digest=? AND page=?",
+                        (row["path"], row["digest"], location[0]),
+                    ).fetchone()
+                    if terms is None:
+                        raise ValueError("Indexed OCR no longer available")
+                    original = terms[0]
+                elif location:
                     ((_, original),) = file_visual.pages(
                         row["path"], originals[key], location[0]
                     )
                 else:
                     original = _decode(originals[key])
+                canonical_sha256 = _digest(original.encode())
+                if origin and canonical_sha256 != origin[1]:
+                    raise ValueError("Canonical extraction changed; rebuild the index")
                 body = original[row["start"] : row["end"]]
                 if body != row["body"]:
                     raise ValueError("Indexed passage differs from source")
@@ -625,6 +651,10 @@ class Collection:
                         "char_start": row["start"],
                         "char_end": end,
                         "text": body,
+                        "provenance": provenance,
+                        "canonical_sha256": canonical_sha256,
+                        "start_byte": len(original[:start].encode()),
+                        "end_byte": len(original[:end].encode()),
                         **({"page": location[0]} if location else {}),
                     }
                 )
