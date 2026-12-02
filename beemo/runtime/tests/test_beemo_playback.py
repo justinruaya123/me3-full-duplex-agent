@@ -128,7 +128,12 @@ class BeemoPlaybackTests(unittest.IsolatedAsyncioTestCase):
         engine.close.assert_awaited_once()
 
     async def test_native_worker_synthesizes_a_mic_check(self):
-        voice = LocalBmo(ROOT)
+        from pathlib import Path
+        from me3.bmo import PINS, verify
+        root = Path(os.environ.get("ME3_BMO_DIR", ROOT))
+        for name in PINS:
+            self.assertTrue(verify(root / name), name)
+        voice = LocalBmo(root)
         try:
             pcm = b"".join([chunk async for chunk in voice.synthesize("Yes, I can hear you.")])
             self.assertTrue(pcm and any(pcm))

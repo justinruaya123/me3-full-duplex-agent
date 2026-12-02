@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -21,30 +22,42 @@ def main():
     parser.add_argument("--full", action="store_true", help="also run checkout-wide Python discovery")
     parser.add_argument("--live", action="store_true", help="also query the configured foreground through Pi")
     parser.add_argument("--browser", action="store_true", help="exercise a live typed turn in headless Chrome")
+    parser.add_argument("--host-fixtures", action="store_true",
+                        help="run the same bundled tests using this host Python and Node")
+    parser.add_argument("--source", type=Path, help="already indexed local lecture fixture root")
+    parser.add_argument("--cache", type=Path, help="existing local index directory")
     args = parser.parse_args()
-    if not PYTHON.exists() or not NODE.exists():
+    python, node, install = PYTHON, NODE, INSTALL
+    source, cache = CLIENT / ".local/lecture-source", TOOLS / "lecture-index"
+    if args.host_fixtures:
+        if not args.source or not args.cache or not args.source.exists() or not args.cache.is_dir():
+            parser.error("provide --source and --cache for an existing indexed lecture collection")
+        executable = shutil.which("node")
+        if not executable:
+            parser.error("host fixtures require Node on PATH")
+        python, node, install = Path(sys.executable), Path(executable), CLIENT / "beemo/runtime"
+        source, cache = args.source.resolve(), args.cache.resolve()
+    if not python.exists() or not node.exists():
         parser.exit(2, "Run beemo/setup.py --setup-only first.\n")
-    env = {**os.environ, "VOICECHAT_PYTHON":str(PYTHON), "ME3_NODE":str(NODE), "PYTHONIOENCODING":"utf-8",
-           "ME3_LECTURE_SOURCE":str(CLIENT / ".local/lecture-source"),
-           "ME3_LECTURE_CACHE":str(TOOLS / "lecture-index")}
+    env = {**os.environ, "VOICECHAT_PYTHON":str(python), "ME3_NODE":str(node), "PYTHONIOENCODING":"utf-8",
+           "ME3_LECTURE_SOURCE":str(source),
+           "ME3_LECTURE_CACHE":str(cache)}
     commands = [
-        ([PYTHON,"-m","unittest","discover","-s","tests","-v"], INSTALL),
-        ([NODE,"--test",*sorted((INSTALL / "tests").glob("*.test.mjs"))], INSTALL),
-        ([PYTHON,"-m","unittest","tests.test_beemo_files_v1","tests.test_lecture_match_v1",
+        ([python,"-m","unittest","discover","-s","tests","-v"], install),
+        ([node,"--test",*sorted((install / "tests").glob("*.test.mjs"))], install),
+        ([python,"-m","unittest","tests.test_beemo_files_v1","tests.test_lecture_match_v1",
           "tests.test_file_collection_v1","tests.test_core"], CLIENT),
-        ([NODE,"--test","--test-skip-pattern=BMO startup preserves the installed tools",
+        ([node,"--test","--test-skip-pattern=BMO startup preserves the installed tools",
           "tests/bmo_lectures.test.mjs"], CLIENT),
     ]
     if args.full:
-        commands.append(([PYTHON,"-m","unittest","discover","-s","tests","-v"], CLIENT))
+        commands.append(([python,"-m","unittest","discover","-s","tests","-v"], CLIENT))
     passed = all([command(cmd, cwd, env) for cmd, cwd in commands])
     cases = json.loads((CLIENT / "docs/evidence/2026-12-01-lecture/cases.json").read_text(encoding="utf-8"))
-    source = CLIENT / ".local/lecture-source"
-    cache = TOOLS / "lecture-index"
     for case in cases["cases"]:
         if "references" not in case:
             continue
-        argv = [PYTHON,"-m","me3.files","--cache",cache,"search",source,"--",case["prompt"]]
+        argv = [python,"-m","me3.files","--cache",cache,"search",source,"--",case["prompt"]]
         start = time.perf_counter()
         output = subprocess.run(argv, cwd=CLIENT, env=env, capture_output=True, check=True)
         result = json.loads(output.stdout)
@@ -57,8 +70,8 @@ def main():
     if args.live:
         question = "Why do the orange dots spread out in the CNN receptive field?"
         start = time.perf_counter()
-        run = subprocess.run([NODE,INSTALL / "Launch-Beemo.mjs","--probe",question],
-                             cwd=INSTALL, env=env, capture_output=True, timeout=180)
+        run = subprocess.run([node,install / "Launch-Beemo.mjs","--probe",question],
+                             cwd=install, env=env, capture_output=True, timeout=180)
         events = [json.loads(line) for line in run.stdout.splitlines() if line.startswith(b"{")]
         answers = [e["message"] for e in events if e.get("type") == "message_end"
                    and e.get("message",{}).get("role") == "assistant"]
@@ -69,7 +82,7 @@ def main():
                           "elapsed_ms":round(1000*(time.perf_counter()-start)), "answer":answer}))
         passed &= correct
     if args.browser:
-        passed &= command([NODE,INSTALL / "Launch-Beemo.mjs","--browser-check"], INSTALL, env)
+        passed &= command([node,install / "Launch-Beemo.mjs","--browser-check"], INSTALL, env)
     return 0 if passed else 1
 
 
