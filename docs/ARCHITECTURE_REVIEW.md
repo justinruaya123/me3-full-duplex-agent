@@ -40,12 +40,86 @@ We considered a shared Figma/FigJam board and a chat-only workflow. You selected
 repository Markdown/Mermaid with comments in chat on November 17, 2026. This keeps
 the review with the source and gives subsequent sessions the same context.
 
+<a id="voice-first-grounding"></a>
+
+## D6 · Voice-first document grounding
+
+**R14 · Current implementation, December 3, 2026, `3208a68`.** The Rust
+session owns document intent, delivered focus and evidence grants. Python
+owns the local index, retrieval and checks against the original source. The
+host uses verified excerpts directly by default. An operator can authorize
+the configured foreground to receive the selected evidence for a grounded
+response. The existing presentation protocol carries speech. A separate,
+versioned wrapper binds its records to the current turn, packet and spans.
+
+```mermaid
+flowchart TD
+    Turn["Committed owner input"] --> Rust["Rust session: revision, scope, epoch and delivered focus"]
+    Rust -->|Raw transcript and separately resolved intent| Host["Local Python host"]
+    Files["Managed files"] --> Intake["One supervised intake worker: extraction, OCR and MiniLM"]
+    Intake -->|Validate and atomically publish| DB["Private SQLite generation"]
+    Host -->|Turn key and cumulative phase deadline| Query["One warm retrieval process, one pending slot"]
+    DB --> Query
+    Query -->|Reopen matched spans, roles and original page| Packet["Host evidence packet"]
+    Packet --> Local["Local excerpt composer"]
+    Packet -->|Explicit model-evidence setting| Foreground["Configured foreground proposes grounded records"]
+    Foreground -->|At most one anchored reread| Query
+    Local --> Verify["Host validates record support and rechecks current source"]
+    Foreground --> Verify
+    Verify -->|Packet metadata and grounded records| Rust
+    Rust -->|Admitted current segment| Media["Cascaded PCM adapter or local text display"]
+    Media -->|Completed PCM receipt or explicit source selection| Rust
+    Media --> View["Beemo Files and console"]
+    Rust -.->|Replacement revokes foreground work| Query
+```
+
+A named file, year or course narrows the search before ranking. Each planned
+scope contributes lexical and dense child candidates. The host packs up to
+four verified parents and two page images, with a 2,400-token estimate and a
+9,600-byte text ceiling. A required role, header or verified figure that cannot
+be supplied can end the turn with an evidence-specific clarification. A model
+may propose one anchored read while its remaining local budget permits.
+Immediately before releasing a record, the host checks source digests,
+generation, scope and exact support handles. Numeric and qualified claims have
+additional conservative checks. The Rust actor enforces the matching session,
+revision, packet and media epoch. [Host admission](../integrations/me4/backend.py) ·
+[Evidence packing](../integrations/me4/rag_retrieval.py) ·
+[Rust authority](../crates/bmod/src/rag/mod.rs)
+
+Cascaded audio completion requires matching submitted frame counts and a
+nonempty signal. A started segment or interrupted output cannot advance
+spoken focus. The console provides `/select S1` for explicit selection of a
+current source. Ordinary native Live suppresses untagged output after a
+document request is recognized. Strict native document mode suppresses it from
+startup. Native transcripts supply no completed document playback receipt.
+[Receipt mapping](../integrations/me4/receipts.mjs) ·
+[Live output gate](../integrations/me4/live.py)
+
+The host fences a revoked retrieval immediately. It gives the old operation
+50 ms to stop cooperatively and reaps a stalled process before replacing it.
+Intake yields at source, page and embedding boundaries while foreground work
+or active voice holds priority. A configured microphone can remain idle while
+intake proceeds. Durable delegated jobs retain their independent cancellation
+and delivery lifecycle. [Execution](../integrations/me4/rag_execution.py)
+
+**Measured on the development Mac.** All 100 blocked-process replacement
+probes completed. The 95th percentile was 3.375 µs from host revocation to
+cancellation acknowledgement and 135.570 ms through the replacement worker’s
+reply. In the 8-second concurrent smoke, 69 of 70 queries returned supported
+spans, 32 changed generations published, and 29 digital audio frames were
+consumed while both operations were outstanding. One query timed out after
+forced worker replacement. Pi 5 sustained latency, thermals and physical
+audible onset remain open. [Cancellation observations](evidence/2026-12-03-voice-rag-pi5/cancellation.json) ·
+[Concurrent smoke](../benchmarks/voice_rag/evidence/macos-concurrent-smoke.json) ·
+[Qualification procedure](../benchmarks/voice_rag/QUALIFICATION.md)
+
 ## D5 · ME4 replacement (December 1, working tree on `2c32c17`)
 
 **R13 · Implemented trial.** The operator selected a fresh replacement with
 the familiar Beemo frontend, existing environment files and attachable Hermes
 or Pi.dev. The desktop window launches a local console adapter and one Rust
-session actor. Delegated workers have no media interface.
+session actor. Delegated workers have no media interface. D6 records the subsequent
+changes to document intent, retrieval and playback evidence.
 
 ```mermaid
 flowchart LR
@@ -275,7 +349,7 @@ flowchart LR
     Files[Project files folder] --> Scan[Local change detection]
     Scan --> Source[Verified source bytes]
     Source --> Passages[Native text and OCR passages]
-    Source --> OCR[Reuse saved terms or run bounded Mac OCR processes]
+    Source --> OCR[Reuse saved terms or run bounded local OCR]
     OCR --> Passages
     Passages --> Embed[Local MiniLM embeddings]
     Passages --> Store[Atomically published SQLite index]

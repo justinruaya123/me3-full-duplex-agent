@@ -23,47 +23,129 @@ project's Pi extension includes the command. An already running Pi client
 may need `/reload` to discover a newly installed command extension.
 On macOS, `python3 start.py` installs this launcher and opens the same
 frontend. [Mac setup](#one-command-mac-setup)
-Beemo watches `files/` while its session runs. Add project documents under
-that folder and check the indexing status in **Files**. The project index
-includes extracted text, OCR, and local passage vectors. Beemo uses keyword
-and vector matches together to rank evidence. The index and the embedding
-inputs stay on the host during intake.
+Beemo watches the managed project folder during a session. Use `/browse` to
+list it, `/browse CS 138` to inspect a course, or `/files <question>` to ask
+about a source. Natural requests such as “What does the textbook say about
+the stability condition?” also require supporting evidence. A named file,
+course or year narrows the search. The 2026 theory branch remains the default
+for an otherwise unqualified lecture question when present. Use
+`courses/<course-code>/slides` and `courses/<course-code>/reference` for
+comparisons. A missing branch, changed source, timeout or ambiguous follow-up
+produces a clarification or status message.
 
-Ask “What folders can you see?” or enter `/browse` to list the collection.
-`/browse cnn` can open the CNN lecture branch. Use `/files <question>`
-for source-grounded answers. Beemo uses `versions/2026/theory` for lecture
-examples when that branch is present. Name another year to search its branch.
-The Files panel shows the excerpts and original page images supplied for a
-turn. For a public lookup use `/lookup <standalone query>`.
-A mixed request can name its public clause explicitly, e.g. “Explain the CNN
-slide and search the web for convolutional receptive fields.”
+Files shows the excerpts selected for the turn with their source locations.
+In the interactive console, enter `/select S1` using an ID from the current
+packet to refer to that source on the next turn. A fully completed cascaded
+PCM segment can also establish spoken context. For an interrupted segment,
+name the document or select its source. Public lookup still requires its own
+standalone query or explicit public clause, such as “Explain the CNN slide
+and search the web for convolutional receptive fields.”
 
-For a new managed collection, install the `file-embeddings` extra into the
-Beemo Python environment. Put the pinned MiniLM `onnx/model.onnx` and
-`tokenizer.json` in `.local/files-model/` as `model.onnx` and
-`tokenizer.json`. The host verifies both checksums. Create `files/` and
-launch Beemo. The private index lives in `.local/files-index/`. If an older
-installation has a separately selected lecture collection, it continues to
-use that collection until the managed folder exists.
-[Pinned MiniLM assets](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41)
+### Install and check managed document retrieval
 
-The intake applies format allowlists and per-file limits. It
-skips hidden paths, links, and unsupported or unreadable files. A failed
-refresh leaves the last complete generation available. A grounded question
-can send the selected evidence to the configured foreground for answering.
-Managed `files/` intake allows 128 MiB of aggregate input and extracted text.
-Use `courses/<course-code>/slides` and `courses/<course-code>/reference` for
-named course materials. For example, `/browse CS 138` opens that course, and
-a question naming CS 138 and the 2026 theory lectures retrieves evidence
-from both under the normal citation limit.
-On macOS, automatic intake uses up to four isolated processes for pages
-that need OCR. Saved and previously indexed OCR terms are reused. The
-Files window keeps its branch and text preview readers warm between
-requests and reads the current published index on each request.
-Hybrid retrieval keeps one generation of vectors in memory per retrieval
-process, with a 32 MiB budget for the matrix and parent offsets. A 384-dimension
-MiniLM index fits up to 10,866 passages in that budget. Larger collections
-score vectors directly from SQLite. The budget covers the retrieval cache.
+Use the Python environment selected by the launcher (`ME3_PYTHON` overrides
+its default). From the checkout, install the reader and embedding extras and
+run the explicit model setup command. PDF and image OCR uses local Tesseract
+with English data.
+
+```sh
+python -m pip install -e '.[context,file-embeddings]'
+python beemo/setup.py --install-rag-model .local/files-model
+```
+
+The installer verifies an existing directory against the pinned revision,
+sizes and SHA-256 values. For a new installation it stages the model and
+tokenizer under the destination's parent, verifies both and publishes the
+directory together. To replace a damaged installation, use a fresh directory
+and select it with `ME4_FILES_MODEL_DIR`. During intake and queries the host
+opens local assets. [Model lock](../models.lock.json)
+
+Create `files/` or set `ME4_FILES_DIR` to an existing project folder.
+`ME4_FILES_CACHE` selects the private cache and defaults to
+`.local/files-index/`. On POSIX, an existing cache directory must have mode
+0700. Add source documents and open Beemo. Files reports indexed and skipped
+counts. The managed aggregate input and extracted-text limit is 128 MiB.
+The watcher skips hidden entries, symlinks, unsupported formats and unreadable
+files. Without a managed folder, an explicitly selected older lecture
+collection continues to use `ME3_LECTURE_SOURCE` and `ME3_LECTURE_CACHE`.
+
+Run the document doctor after intake publishes the index. This command works
+with the same binary and environment used for `window` or `console`.
+
+```sh
+.local/bmod-target/release/bmod doctor --rag
+```
+
+On Windows, use `& $bmod doctor --rag` with the path above. The JSON report
+includes expected asset hashes, verification status, encoder/index fingerprint,
+dimensions, tokenizer limit, CPU execution provider availability, effective
+threads and deadlines, linked SQLite version and index compatibility. It exits
+successfully when the required runtime, verified assets and compatible managed
+index are available. The reported cold state applies to the fresh doctor
+process. The live query worker warms its model independently.
+
+### Resource, provider and trace settings
+
+| Operator setting | Default | Effect |
+| --- | --- | --- |
+| `ME4_RAG_ONNX_THREADS` | `1` | Intra-op CPU threads. `2` is the supported comparison setting. Execution is sequential, inter-op threads are fixed at one and spinning is disabled. |
+| `ME4_RAG_TEXT_DEADLINE_MS` | `250` | Total milliseconds available to local text phases, including queueing and final verification. Range 1–10,000. |
+| `ME4_RAG_VISUAL_DEADLINE_MS` | `750` | Equivalent local budget for visual requests. Range 1–10,000. Foreground-provider generation runs outside these local budgets. |
+| `ME4_RAG_MODEL_EVIDENCE` | Unset | The default composer reads verified excerpts locally. Setting `1` permits the configured foreground to receive the question, resolved query, selected source text and attached page images for document answers. |
+| `ME4_RAG_TRACE` | Unset | Set `1` to write correlated JSON stage events to backend stderr. Records contain a hashed turn identifier, revision, stage, monotonic time and optional durations or counts. |
+| `ME4_LIVE_DOCUMENT_MODE` | `0` | Set `1` for a native Live document session that suppresses provider output audio and transcript from startup. Document results appear locally in Files and the console. |
+
+Managed intake uses one OCR worker and yields between batches during active
+speech, playback and foreground reasoning. The query worker admits one active
+request and one replaceable pending request. Revocation releases the caller
+immediately. The supervisor allows 50 ms for cooperative cleanup, then
+terminates and reaps a stuck worker. A replacement query can time out while
+the new process warms. The dense cache holds one generation under its 32 MiB
+limit and streams larger collections from SQLite. The Files panel’s branch
+and preview readers remain independent.
+
+Visual interpretation requires the explicit model-evidence setting, an
+image-capable foreground and a verified page image. The default text path
+can quote and label OCR text. A model request for an anchored reread gets
+one refinement within the remaining local budget. A document answer remains
+subject to source, scope and grounded-record checks on either path.
+
+Ordinary native Live sessions clear buffered output when the adapter recognizes
+a document request. Native audio lacks a per-response playback identity, so
+audio can arrive before ordinary mode recognizes the request. For a session
+that must suppress native output from its first frame, set
+`ME4_LIVE_DOCUMENT_MODE=1` before launching `--profile live`. Microphone input
+still uses the selected Live service. Spoken automatic delegation still
+requires the configured verifier. Type the question locally if delegation is
+unavailable. Use the cascaded profile for grounded speech. To resume ordinary
+native audio after a recognized document request in mode `0`, reopen the
+microphone. After strict mode, restart with the setting cleared or set to `0`.
+
+### Migrate or roll back a managed index
+
+The new layout fingerprints tokenizer/model settings, extraction and chunking.
+Managed intake rebuilds an incompatible hybrid index in a private staging
+database. Publication follows source checks and SQLite validation. Readers
+can continue using the prior complete generation while the writer builds.
+
+To retain a rollback copy, stop the watcher and choose a **new private cache
+directory**. From the checkout, for the default project and model locations,
+prebuild into the new cache using the launcher's Python environment.
+
+```sh
+python -m integrations.me4.files_intake files .local/files-index-rag .local/files-model
+```
+
+Set `ME4_FILES_CACHE=.local/files-index-rag` in the launch environment, run
+`bmod doctor --rag` with the installed binary, then reopen the window. To roll
+back, stop Beemo and relaunch the prior checkout and binary with the previous
+`ME4_FILES_CACHE`. Keep its private cache and the operator environment
+available. Select the evidence again after switching generation. The Pi 5
+procedure includes a 30-minute concurrent qualification runner.
+[Pi testing](RASPBERRY_PI_TESTING.md#beemo-local-document-worker-on-pi-5) ·
+[Architecture D6 and decision R14](ARCHITECTURE_REVIEW.md#voice-first-grounding)
+
+### Jobs and voice profiles
 
 Use `/task <brief>` or say “Delegate a task: …” to start a local draft.
 `/jobs` lists jobs, `/read <id>` displays the result, and `/cancel <id>`
