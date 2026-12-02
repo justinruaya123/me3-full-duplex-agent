@@ -220,8 +220,10 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Local runtime, credentials, environments and recordings
+/target/
 .venv313/
 .local/
+/files/
 .env.*
 !.env.example
 
@@ -241,3 +243,8 @@ __marimo__/
 .venv-pi/
 bmo-config.json
 .DS_Store
+
+
+# Operator-supplied project context stays local.
+/context/*
+!/context/.gitkeep

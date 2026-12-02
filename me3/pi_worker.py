@@ -47,6 +47,9 @@ class PersistentPiBackend(PiBackend):
             "PI_CODING_AGENT_DIR",
         )
         return {
+            **({k: os.environ[k] for k in ("SystemRoot", "TEMP", "TMP", "USERPROFILE",
+                                           "APPDATA", "LOCALAPPDATA") if k in os.environ}
+               if os.name == "nt" else {}),
             **{name: os.environ[name] for name in names if name in os.environ},
             **self.env,
         }

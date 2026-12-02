@@ -365,18 +365,20 @@ class MemoryTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("I prefer green", prompt)
 
     async def test_verified_ingress_only_and_deduplicated_commits(self):
-        from me3.ownership import OwnershipGate, SessionIngress, VoiceEvidence
+        from me3.ownership import (
+            MIN_REFERENCE_BYTES, OwnershipGate, SessionIngress, VoiceEvidence,
+        )
 
         gate = OwnershipGate("voice", "wake")
-        gate.wake("wake")
+        gate.wake("wake", bytes(MIN_REFERENCE_BYTES))
         gate.begin_enrollment()
-        gate.enroll("alice", duration=2, clean=True)
+        accepted = VoiceEvidence("alice", True, True, False)
+        gate.enroll("alice", duration=2, clean=True, wake_evidence=accepted)
         ingress = SessionIngress(self.session, gate)
         event = TranscriptRevision(
             "voice", "one", 1, "verified orchid", 0, 1, committed=True
         )
         rejected = VoiceEvidence("bob", True, True, False)
-        accepted = VoiceEvidence("alice", True, True, False)
         self.assertEqual(await ingress.accept(event, rejected), "unverified")
         self.assertFalse(self.runtime.memory.recall("alice", "")["messages"])
         self.assertEqual(await ingress.accept(event, accepted), "turn")

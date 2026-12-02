@@ -3,6 +3,10 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 src="integrations/openintelligentui"
 dest=".local/openintelligentui-renderer"
+if [[ "${1:-}" == --beemo ]]; then
+  src="beemo/runtime/integrations/openintelligentui"
+  dest="beemo/runtime/.local/openintelligentui-renderer"
+fi
 mkdir -p "$dest"
 # CopilotKit/OpenIntelligentUI, commit 8391a94c1c3939c679e40ddd7bfc08a9ef690e70.
 # Strip only TypeScript types, preserving the two upstream streaming functions.
@@ -18,7 +22,10 @@ if (createHash("sha256").update(ts).digest("hex") !== "6a5cf9f0ed122f690a77ca308
 writeFileSync(destination + "/process-partial-html.mjs", stripTypeScriptTypes(ts));
 NODE
 cp "$src/LICENSE" "$src/package.json" "$dest/"
-if ! cmp -s "$src/package-lock.json" "$dest/package-lock.json" || ! (cd "$dest" && node -e 'require("parse5")') 2>/dev/null; then
+if ! cmp -s "$src/package-lock.json" "$dest/package-lock.json" || ! (
+  cd "$dest"
+  node -e 'for (const name of Object.keys(require("./package.json").dependencies)) require.resolve(name)'
+) 2>/dev/null; then
   cp "$src/package-lock.json" "$dest/"
   npm ci --prefix "$dest" --ignore-scripts --no-audit --no-fund
 fi

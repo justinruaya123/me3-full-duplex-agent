@@ -1,0 +1,133 @@
+{
+  "zip_sha256": "a58ab8a9905be2055d30e1ed5fa6617a2a2a77057b216d60f121c93efa6af6bf",
+  "input_bytes": 72279,
+  "zip_bytes": 30262,
+  "coverage": {
+    "text_ready": 6,
+    "unsupported": 1
+  },
+  "indexed_lines": 997,
+  "sqlite_bytes": 180224,
+  "build_ms": 5.905,
+  "keyword_queries": [
+    {
+      "query": "16 KiB",
+      "support_rank": null,
+      "candidates": [
+        "docs/SETUP.md#0:L330",
+        "docs/BENCHMARK.md#1:L200",
+        "docs/BENCHMARK.md#1:L80"
+      ]
+    },
+    {
+      "query": "--legacy",
+      "support_rank": 1,
+      "candidates": [
+        "docs/BENCHMARK.md#1:L11"
+      ]
+    },
+    {
+      "query": "/forget KEY",
+      "support_rank": 1,
+      "candidates": [
+        "docs/MEMORY.md#2:L156",
+        "docs/SETUP.md#0:L222",
+        "docs/MEMORY.md#2:L76"
+      ]
+    },
+    {
+      "query": "ME3_TTS_BACKEND=server",
+      "support_rank": null,
+      "candidates": [
+        "docs/SETUP.md#0:L430",
+        "docs/BENCHMARK.md#1:L223",
+        "docs/DEPLOYMENT_2026-11-18.md#3:L44"
+      ]
+    },
+    {
+      "query": "camellia",
+      "support_rank": 1,
+      "candidates": [
+        "notes.txt#4:L1"
+      ]
+    },
+    {
+      "query": "amaryllis",
+      "support_rank": 1,
+      "candidates": [
+        "notes.txt#5:L151"
+      ]
+    }
+  ],
+  "paraphrases": [
+    {
+      "query": "How big can a saved note be?",
+      "support_rank": null,
+      "candidates": [
+        "docs/SETUP.md#0:L227",
+        "docs/MEMORY.md#2:L171",
+        "docs/MEMORY.md#2:L128"
+      ]
+    },
+    {
+      "query": "Can erasing a preference remove every rewording?",
+      "support_rank": null,
+      "candidates": [
+        "docs/MEMORY.md#2:L71",
+        "docs/MEMORY.md#2:L66",
+        "docs/SETUP.md#0:L144"
+      ]
+    }
+  ],
+  "literal_keyword_queries": [
+    {
+      "query": "16 KiB",
+      "support_rank": 1,
+      "candidates": [
+        "docs/SETUP.md#0:L81"
+      ]
+    },
+    {
+      "query": "--legacy",
+      "support_rank": 1,
+      "candidates": [
+        "docs/BENCHMARK.md#1:L11"
+      ]
+    },
+    {
+      "query": "/forget KEY",
+      "support_rank": 1,
+      "candidates": [
+        "docs/MEMORY.md#2:L156",
+        "docs/SETUP.md#0:L222"
+      ]
+    },
+    {
+      "query": "ME3_TTS_BACKEND=server",
+      "support_rank": null,
+      "candidates": [
+        "docs/SETUP.md#0:L430",
+        "docs/BENCHMARK.md#1:L223",
+        "docs/DEPLOYMENT_2026-11-18.md#3:L44"
+      ]
+    },
+    {
+      "query": "camellia",
+      "support_rank": 1,
+      "candidates": [
+        "notes.txt#4:L1"
+      ]
+    },
+    {
+      "query": "amaryllis",
+      "support_rank": 1,
+      "candidates": [
+        "notes.txt#5:L151"
+      ]
+    }
+  ],
+  "absent_term_hits": 0,
+  "warm_searches": 120,
+  "warm_search_p50_ms": 0.017,
+  "warm_search_p95_ms": 0.053
+}

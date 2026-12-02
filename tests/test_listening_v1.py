@@ -15,7 +15,7 @@ from test_duplex_v1 import Jobs
 
 from me3.duplex import DuplexController
 from me3.incremental import TranscriptRevision
-from me3.ownership import OwnershipGate, SessionIngress, VoiceEvidence
+from me3.ownership import MIN_REFERENCE_BYTES, OwnershipGate, SessionIngress, VoiceEvidence
 
 
 class ListeningControllerTests(unittest.IsolatedAsyncioTestCase):
@@ -62,10 +62,10 @@ class ListeningControllerTests(unittest.IsolatedAsyncioTestCase):
         self.controller.focus = self.job["id"]
         self.gate = OwnershipGate("session", "fixture wake")
         self.ingress = SessionIngress(self.controller, self.gate)
-        self.gate.wake("fixture wake")
-        self.gate.begin_enrollment()
-        self.gate.enroll("owner", duration=2, clean=True)
         self.evidence = VoiceEvidence("owner", True, True, False)
+        self.assertTrue(self.gate.wake("fixture wake", bytes(MIN_REFERENCE_BYTES)))
+        self.gate.begin_enrollment()
+        self.gate.enroll("owner", duration=2, clean=True, wake_evidence=self.evidence)
         self.controller.user_started()
         self.controller.user_stopped()
 

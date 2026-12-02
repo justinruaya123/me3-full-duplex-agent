@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "voice": {
+    "id": "beemo.active",
+    "revision": "v1.0-voice",
+    "source": "https://github.com/brenpoly/be-more-agent/releases/tag/v1.0-voice",
+    "verification": "installed bytes matched local Beemo setup pins",
+    "distribution_approval": "unreviewed",
+    "license": "non-commercial fan release; redistribution terms unverified",
+    "files": [
+      {
+        "name": "bmo.onnx",
+        "bytes": 63511038,
+        "sha256": "0b5a2f9e035f7798977320167f7b1bc5a5eeab4b15470d975b80fc56ae3bd8e0"
+      },
+      {
+        "name": "bmo.onnx.json",
+        "bytes": 7105,
+        "sha256": "32e87407fd1a33b1282d6ddc80cc2af58eeec86d5c004062100732a8e996ca05"
+      }
+    ],
+    "engine": "piper-tts",
+    "version": "1.4.2",
+    "onnxruntime": "1.32.0",
+    "soxr": "1.0.0",
+    "device": "CPU",
+    "speaker": "model default",
+    "native_sample_rate": 22050,
+    "playback_format": "mono s16le 24000 Hz",
+    "inference": {
+      "noise_scale": 0.667,
+      "length_scale": 1,
+      "noise_w": 0.8
+    },
+    "pronunciation": "BMO -> Bee Mo",
+    "runtime_source": {
+      "name": "bmo.py",
+      "bytes": 5281,
+      "sha256": "bf8c4b25e91de8f79999292dbbfa3f61e1c5b71cbbb4e9e53e293e012880bf6e"
+    },
+    "windows_phonemizer": {
+      "name": "espeakbridge.pyd",
+      "bytes": 501248,
+      "sha256": "52c59d1351a70b509df5a04c1da2dc33f6369d7029f7e538bfda8e15c1a47d3a"
+    },
+    "phonemizer_data": {
+      "files": 365,
+      "sha256": "b441fe06e6d5c19e1f12282ad03ed4a41528b7ec4c9486ce410a3cad47c74f65",
+      "method": "sorted relative path and file sha256 pairs serialized as compact JSON"
+    }
+  }
+}

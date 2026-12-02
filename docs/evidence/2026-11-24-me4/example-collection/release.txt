@@ -1,0 +1,4 @@
+Larch release rules
+
+Only sealed crates with a blue inspection tag may leave on the Larch courier.
+Unsealed crates remain at intake until the next inspection.

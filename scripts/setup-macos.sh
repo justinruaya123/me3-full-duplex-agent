@@ -2,13 +2,26 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 client_env="${ME3_ENV_FILE:-.env}"
-if [[ "${1:-}" != '--speech-server-only' ]]; then
+beemo=false
+speech_server=false
+speech_only=false
+for option in "$@"; do
+  case "$option" in
+    --beemo) beemo=true ;;
+    --speech-server) speech_server=true ;;
+    --speech-server-only) speech_server=true; speech_only=true ;;
+    *) printf 'Unknown setup option: %s\n' "$option" >&2; exit 2 ;;
+  esac
+done
+if ! $speech_only; then
   python_bin="${ME3_PYTHON:-python3.13}"
   if [[ ! -x .venv313/bin/python ]]; then "$python_bin" -m venv .venv313; fi
-  signature="$(shasum -a 256 pyproject.toml requirements-duplex.txt scripts/setup-macos.sh)"
+  extras=test,mcp,local-tts,website
+  if $beemo; then extras+=,beemo-macos,file-embeddings,live; fi
+  signature="$extras $(shasum -a 256 pyproject.toml requirements-duplex.txt scripts/setup-macos.sh)"
   receipt=.venv313/.me3-client-install
   if [[ ! -f "$receipt" || "$(<"$receipt")" != "$signature" ]]; then
-    .venv313/bin/python -m pip install -e '.[test,mcp,local-tts,website]'
+    .venv313/bin/python -m pip install -e ".[$extras]"
     .venv313/bin/python -m pip install -r requirements-duplex.txt
     printf '%s\n' "$signature" > "$receipt"
   fi
@@ -19,13 +32,17 @@ if [[ "${1:-}" != '--speech-server-only' ]]; then
     npm install --prefix .local/pi-cli @earendil-works/pi-coding-agent@0.84.2
   fi
   ./scripts/setup-openintelligentui.sh
+  if $beemo; then
+    ./scripts/setup-openintelligentui.sh --beemo
+    cargo build --locked --release -p bmod --target-dir .local/bmod-target
+  fi
   mkdir -p .local/pi
   chmod 700 .local/pi
 fi
-if [[ "${1:-}" != --speech-server-only && ! -f "$client_env" ]]; then
+if ! $speech_only && [[ ! -f "$client_env" ]]; then
   (umask 077; cp .env.example "$client_env")
 fi
-if [[ "${1:-}" == '--speech-server' || "${1:-}" == '--speech-server-only' ]]; then
+if $speech_server; then
   if [[ ! -f .env.speech-server ]]; then
     (
       umask 077
@@ -57,7 +74,7 @@ if [[ "${1:-}" == '--speech-server' || "${1:-}" == '--speech-server-only' ]]; th
   "$speech_python" -m venv .speech-venv312
   .speech-venv312/bin/python -m pip install -e '.[speech-server]'
 fi
-if [[ "${1:-}" == '--speech-server-only' ]]; then
+if $speech_only; then
   printf '%s\n' 'Speech service installed. Configure .env.speech-server, then run scripts/me3.sh speech --check.'
 else
   (

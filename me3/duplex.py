@@ -117,6 +117,7 @@ class DuplexController:
         self.memory = None
         self.terminal_request = None
         self.work_folder = None
+        self.native_playback = None
         self.history: list[dict[str, str]] = []
         self.discussed_job: str | None = None
         self.focus: str | None = None
@@ -290,7 +291,9 @@ class DuplexController:
                 and not self.user_speaking and not self.pending_question
                 and not self.pending_approval
                 and self._question_epoch != self.epoch
-                and self.busy and self._speaking
+                and ((self.busy and self._speaking) or (
+                    self.native_playback is not None and self.native_playback()
+                ))
                 and self.is_playing is not None and self.is_playing()
                 and self.delivery_authorized()
             ):
@@ -344,6 +347,7 @@ class DuplexController:
         addressed: bool | None = None,
         complete: bool = True,
         expected_job_revision: int | None = None,
+        reply_locally: bool = True,
     ) -> str:
         text = text.strip()
         if self._closed:
@@ -399,7 +403,10 @@ class DuplexController:
         }:
             self._cancel_generation()
             return "cancel_generation"
-        await self._interrupt()
+        if reply_locally or speaking or self.busy:
+            await self._interrupt()
+            if self.native_playback is not None and (self.user_speaking or self.turn_open):
+                return "stale"
         self.pending_question = False
         folder = self.work_folder
         if (folder and folder.owner == self.jobs.owner and self.jobs.authorized()
@@ -528,6 +535,8 @@ class DuplexController:
                 ))
                 self._generation = self._active
                 return "proposal"
+        if not reply_locally:
+            return "native"
         request_id = self._request_id or uuid.uuid4().hex
         self._spawn(self._reply(epoch, text, request_id, getattr(self.jobs, "owner", None)))
         self._generation = self._active

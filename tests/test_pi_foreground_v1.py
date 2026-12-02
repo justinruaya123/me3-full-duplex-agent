@@ -86,6 +86,34 @@ class PiForegroundTests(unittest.IsolatedAsyncioTestCase):
         finally:
             await backend.close()
 
+    async def test_prewarm_verifies_rpc_without_inference_and_isolates_turns(self):
+        log = self.root / "commands.log"
+        def record_commands(source):
+            return source.replace(' if kind=="get_state":',
+                f' with open({str(log)!r}, "a") as log: print(kind, file=log)\n'
+                ' if kind=="get_state":')
+        backend = self.backend(transform=record_commands)
+        await backend.prewarm()
+        process = backend.process
+        commands = log.read_text().splitlines()
+        self.assertIn("get_state", commands)
+        self.assertNotIn("prompt", commands)
+        await backend.prewarm()
+        self.assertEqual(commands, log.read_text().splitlines())
+        for message in ("first", "second"):
+            self.assertEqual(await backend.run(message, self.root), "Hello.")
+            self.assertIs(backend.process, process)
+        commands = log.read_text().splitlines()
+        first = commands.index("prompt")
+        self.assertIn("new_session", commands[:first])
+        self.assertIn("new_session", commands[first + 1:commands.index("prompt", first + 1)])
+
+    async def test_rejected_startup_reaps_child(self):
+        backend = self.backend('"minimal"')
+        with self.assertRaisesRegex(ValueError, "reasoning"):
+            await backend.prewarm()
+        self.assertIsNone(backend.process)
+
     async def test_clamped_reasoning_is_explicit_failure(self):
         backend = self.backend('"minimal"')
         with self.assertRaisesRegex(ValueError, "reasoning"):

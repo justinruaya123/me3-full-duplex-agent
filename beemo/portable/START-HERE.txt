@@ -1,0 +1,30 @@
+Beemo for Windows x64
+====================
+
+Extract the outer ZIP into a short, writable folder on a local drive, such as
+%USERPROFILE%\Beemo. Keep Beemo.cmd and runtime.tar.gz together. Double-click
+Beemo.cmd. The first launch unpacks the application, builds the local lecture
+index, and downloads the pinned Beemo voice from its upstream release.
+Windows 10/11 x64 with the built-in tar.exe and curl.exe is required.
+
+The launcher opens Pi for sign-in on first use. Type /login, choose OpenAI
+Codex, complete the browser flow, then /quit to continue into Beemo. Your
+account must have access to the configured models. Enter your own Deepgram
+API key at the hidden prompt to enable microphone input, or press Enter for
+typed testing. Model inference and live speech recognition need internet.
+The settings file is app\.env. The local Pi profile is app\.local\pi.
+
+From a terminal in this folder:
+
+  .\Beemo.cmd check       Offline runtime, Rust, PDF retrieval and browser checks
+  .\Beemo.cmd login       Open the bundled Pi sign-in interface
+  .\Beemo.cmd voice       Set the Deepgram key and prepare the Beemo voice
+  .\Beemo.cmd console     Open the text/voice console
+  .\Beemo.cmd ask "Create an interactive 3D Transformer visualization from the attached lecture slides. Cite the slides and let me rotate the scene."
+  .\Beemo.cmd ask "/jobs"
+  .\Beemo.cmd ask "/read JOB_ID"
+
+Close the submitting session after the job ID appears. Reopen in the same
+extraction to read the result. Use a new extraction for independent test
+state. Transfer the original ZIP to another tester; a used app folder holds
+that tester's credentials, jobs and index. Use a headset for microphone tests.

@@ -1,0 +1,28 @@
+{
+  "measure": "10 warm repetitions per prompt in one local process. Candidate selection excludes reopening, rendering and inference.",
+  "load_average_at_start": [
+    178.38671875,
+    115.64697265625,
+    72.1171875
+  ],
+  "cases": {
+    "cnn-orange": {
+      "candidate_median_ms": 0.78,
+      "candidates_and_reopen_median_ms": 331.63,
+      "candidates": 4
+    },
+    "attention-cat": {
+      "candidate_median_ms": 0.67,
+      "candidates_and_reopen_median_ms": 466.6,
+      "candidates": 4
+    }
+  },
+  "index": {
+    "ocr_pages": 262,
+    "ready": 8,
+    "skipped": 0,
+    "passages": 262,
+    "skip_reasons": {},
+    "skipped_examples": []
+  }
+}

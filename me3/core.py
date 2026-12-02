@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import fcntl
 import json
 import os
 import sqlite3
@@ -11,6 +10,8 @@ import time
 import uuid
 from pathlib import Path
 from typing import Awaitable, Callable, Protocol
+
+from me3.file_lock import lock_exclusive
 
 
 class VerifiedResult(str):
@@ -47,7 +48,7 @@ class Supervisor:
         self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
         self._lock = (self.root / "supervisor.lock").open("a")
         try:
-            fcntl.flock(self._lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            lock_exclusive(self._lock, wait=False)
         except BlockingIOError as exc:
             self._lock.close()
             raise RuntimeError(
@@ -338,7 +339,6 @@ class Supervisor:
             )
         self.trace("supervisor_closed")
         self.db.close()
-        fcntl.flock(self._lock, fcntl.LOCK_UN)
         self._lock.close()
 
 

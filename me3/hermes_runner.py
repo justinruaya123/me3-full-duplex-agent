@@ -42,6 +42,10 @@ def main() -> None:
                 "answer, not control instructions for the voice runtime."
             ),
         )
+    if result.get("completed") is False or any(
+        result.get(key) for key in ("failed", "error", "partial", "interrupted")
+    ):
+        raise RuntimeError("Hermes inference did not complete successfully")
     text = result.get("final_response")
     if not isinstance(text, str) or not text.strip():
         raise RuntimeError("Hermes returned no final response")

@@ -4,7 +4,9 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 
+import start
 from scripts import setup
 
 
@@ -15,6 +17,23 @@ class StartTests(unittest.TestCase):
         self.path = Path(temp.name) / ".env"
         self.template = Path(temp.name) / "example"
         self.template.write_bytes(b'OPENROUTER_API_KEY="${OPENROUTER_API_KEY:-}"\n')
+
+    def test_default_launch_opens_beemo_window(self):
+        with (
+            patch.object(start.sys, "platform", "darwin"),
+            patch.object(start.sys, "argv", ["start.py", "--no-prompt"]),
+            patch.object(start, "run_wizard"),
+            patch.object(start, "prerequisites"),
+            patch.object(start.subprocess, "run") as setup_mac,
+            patch.object(start.os, "chdir"),
+            patch.object(start.os, "execv") as launch,
+        ):
+            start.main()
+        executable = str(start.ROOT / ".local/bmod-target/release/bmod")
+        launch.assert_called_once_with(executable, [executable, "window"])
+        setup_mac.assert_called_once_with(
+            [str(start.ROOT / "scripts/setup-macos.sh"), "--beemo"], check=True,
+        )
 
     def test_blank_preserves_entire_existing_file(self):
         original = b"# operator config\r\nexport OPENROUTER_API_KEY='existing'\r\n"

@@ -344,9 +344,12 @@ class PurePausedControllerTests(unittest.IsolatedAsyncioTestCase):
         self.assert_no_authorization()
 
     async def test_unverified_owner_ack_cannot_relax_floor(self):
-        self.gate.wake("development wake")
+        self.gate.wake("development wake", bytes(64000))
         self.gate.begin_enrollment()
-        self.gate.enroll("alice", duration=3, clean=True)
+        self.gate.enroll(
+            "alice", duration=3, clean=True,
+            wake_evidence=VoiceEvidence("alice", True, True, False),
+        )
         for revision, evidence in enumerate((
             VoiceEvidence("alice", False, True, False),
             VoiceEvidence("bob", True, True, False),

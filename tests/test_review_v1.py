@@ -8,7 +8,7 @@ from pathlib import Path
 from test_duplex_v1 import Backend
 from test_results_v1 import Worker
 
-from me3.ownership import OwnershipGate
+from me3.ownership import MIN_REFERENCE_BYTES, OwnershipGate, VoiceEvidence
 from me3.runtime import AgentRuntime
 from me3.website import REQUEST_PREFIX
 
@@ -158,9 +158,10 @@ class ReviewTests(unittest.IsolatedAsyncioTestCase):
     ):
         now = [0.0]
         gate = OwnershipGate("s", "wake", clock=lambda: now[0], timeout=10)
-        gate.wake("wake")
+        gate.wake("wake", bytes(MIN_REFERENCE_BYTES))
         gate.begin_enrollment()
-        gate.enroll("alice", duration=3, clean=True)
+        gate.enroll("alice", duration=3, clean=True,
+                    wake_evidence=VoiceEvidence("alice", True, True, False))
         self.session.delivery_authorized = gate.is_active
         job = self.session.jobs.submit("done")
         await self.runtime.supervisor.wait(job["id"])
@@ -175,7 +176,7 @@ class ReviewTests(unittest.IsolatedAsyncioTestCase):
 
         started, release = asyncio.Event(), asyncio.Event()
         gate = OwnershipGate("s", "wake")
-        gate.wake("wake")
+        gate.wake("wake", bytes(MIN_REFERENCE_BYTES))
         gate.begin_enrollment()
         valid = [True]
 

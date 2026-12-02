@@ -10,13 +10,17 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
+beemo-macos = ["ptyprocess==0.7.0", "PyAudio==0.2.14"]
 benchmark-audio = ["scipy>=1.11,<2", "soundfile>=0.12", "websockets>=12"]
+context = ["pypdfium2>=5.13,<6", "Pillow>=11,<14", "pywin32; sys_platform == 'win32'"]
+file-embeddings = ["numpy>=1.26,<3", "onnxruntime>=1.20,<2", "tokenizers>=0.21,<1"]
 web = ["aiohttp>=3.14.4,<4", "httpx>=0.28,<1"]
 local-tts = ["sherpa-onnx==1.13.8", "numpy>=1.26,<3"]
+live = ["websockets>=14,<18", "soxr>=0.5,<2", "numpy>=1.26,<3"]
 website = ["playwright==1.58.0"]
 speech = ["httpx>=0.28,<1", "sounddevice>=0.5,<0.6", "mcp>=1.28,<2"]
 mcp = ["mcp>=1.28,<2", "httpx>=0.28,<1"]
-test = ["playwright==1.58.0", "httpx>=0.28,<1", "aiohttp>=3.14.4,<4"]
+test = ["pypdfium2>=5.13,<6", "Pillow>=11,<14", "pywin32; sys_platform == 'win32'", "playwright==1.58.0", "httpx>=0.28,<1", "aiohttp>=3.14.4,<4"]
 speech-server = [
     "aiohttp>=3.14.4,<4",
     "numpy>=1.26,<3; sys_platform == 'darwin'",
@@ -34,5 +38,5 @@ include = ["me3*", "integrations"]
 
 [tool.setuptools.package-data]
 me3 = ["pi_luna_voice.mjs", "pi_extension.mjs", "pi_voice_view.mjs", "pi_voice_mode.mjs",
-       "pi_github.mjs", "pi_prototype.mjs", "skills/github/SKILL.md"]
+       "pi_beemo.mjs", "pi_github.mjs", "pi_prototype.mjs", "skills/github/SKILL.md"]
 integrations = ["openintelligentui/*"]

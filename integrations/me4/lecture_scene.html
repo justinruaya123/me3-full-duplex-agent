@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lecture explorer</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f7f5ef;
+  color: #182e35;
+  font:
+    16px/1.45 "Segoe UI",
+    sans-serif;
+}
+main {
+  max-width: 1440px;
+  margin: auto;
+  padding: clamp(16px, 3vw, 46px);
+}
+header {
+  border-bottom: 2px solid #203c42;
+  padding-bottom: 16px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2 {
+  font:
+    normal clamp(29px, 3.2vw, 56px)/1.08 Georgia,
+    serif;
+  letter-spacing: -0.035em;
+}
+h2 {
+  font-size: clamp(25px, 2.7vw, 41px);
+  margin: 8px 0 12px;
+}
+h3 {
+  font-size: 0.86rem;
+  letter-spacing: 0.05em;
+  margin: 14px 0 7px;
+}
+small {
+  font-weight: 650;
+  color: #426467;
+}
+button,
+select {
+  font: inherit;
+  border: 1px solid #8ea4a4;
+  border-radius: 6px;
+  background: #fffdf7;
+  color: inherit;
+  padding: 6px 11px;
+  cursor: pointer;
+}
+button:hover,
+button[aria-pressed="true"] {
+  background: #204d52;
+  color: white;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button:focus-visible,
+canvas:focus-visible {
+  outline: 3px solid #ea733d;
+  outline-offset: 2px;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(250px, 1fr);
+  gap: clamp(16px, 2.5vw, 44px);
+  margin: 22px 0;
+}
+.frame {
+  background: #102c36;
+  border-radius: 12px;
+  color: #e6f2ed;
+  overflow: hidden;
+}
+.tools,
+nav,
+.choices {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.tools {
+  padding: 10px 14px;
+  justify-content: space-between;
+  border-top: 1px solid #496069;
+  font-size: 0.83rem;
+}
+.tools button {
+  color: white;
+  background: #254652;
+}
+.tools div {
+  display: flex;
+  gap: 4px;
+}
+.scene {
+  display: block;
+  width: 100%;
+  height: clamp(310px, 48vw, 550px);
+  touch-action: none;
+  cursor: grab;
+}
+.scene:active {
+  cursor: grabbing;
+}
+.choices button {
+  font-size: 0.9rem;
+}
+.note {
+  border-left: 3px solid #d76d42;
+  padding: 6px 12px;
+  margin: 12px 0;
+}
+.notation {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #22555a;
+}
+.source {
+  margin-top: 12px;
+}
+nav {
+  border-top: 1px solid #a7b9b3;
+  padding: 16px 0;
+}
+nav select {
+  max-width: 100%;
+  min-width: 0;
+  flex: 1;
+}
+dialog {
+  padding: 16px;
+  width: min(94vw, 1050px);
+  max-height: 94vh;
+  border: 0;
+  border-radius: 10px;
+}
+dialog::backdrop {
+  background: #061b26bf;
+}
+dialog canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: auto;
+}
+dialog header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  overflow-wrap: anywhere;
+}
+#values {
+  overflow-wrap: anywhere;
+}
+#toy {
+  border-top: 1px solid #a7b9b3;
+  margin-top: 16px;
+  padding-top: 4px;
+}
+@media (max-width: 750px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  .scene {
+    height: 340px;
+  }
+  main {
+    padding: 14px;
+  }
+  .tools {
+    padding: 8px;
+  }
+  .note {
+    margin: 8px 0;
+  }
+  nav select {
+    flex-basis: 100%;
+    order: -1;
+  }
+}
+</style></head><body><main data-lecture-viewer><header><small id="deck"></small><h1 id="title"></h1></header>
+<nav aria-label="Lesson navigation"><button id="prev">Previous</button><select id="steps" aria-label="Lecture stage"></select><button id="next">Next</button></nav>
+<div class="layout"><section class="frame" aria-label="Interactive scene"><canvas id="scene" class="scene" tabindex="0" aria-label="3D scene. Drag or use arrow keys to rotate."></canvas>
+<div class="tools"><span>Drag to orbit · Arrow keys to rotate</span><div><button id="out" aria-label="Zoom out">−</button><button id="reset">Reset view</button><button id="zoom" aria-label="Zoom in">+</button></div></div></section>
+<article aria-live="polite"><small id="position"></small><h2 id="stage"></h2><p id="explanation"></p><h3>Lecture notation</h3><p class="notation" id="notation"></p><h3>Inspect the scene</h3><div class="choices" id="choices"></div><p class="note" id="note"></p><button id="source" class="source"></button>
+<section id="toy" hidden><h3>Illustrative calculation</h3><p>Set Q = K = V = X. Choose a query to compute its scaled dot products, softmax weights and weighted output. These values are illustrative.</p><select id="query" aria-label="Query token"></select><p id="values"></p></section></article></div></main>
+<dialog id="dialog"><header><strong id="citation"></strong><button id="close">Close slide</button></header><canvas id="slide" aria-label="Original lecture slide"></canvas></dialog>
+<script type="application/json" id="lesson"><!--LECTURE_DATA--></script>
+<script>
+"use strict";
+const by = (id) => document.getElementById(id),
+  lesson = JSON.parse(by("lesson").textContent),
+  stages = lesson.stages,
+  canvas = by("scene"),
+  ctx = canvas.getContext("2d");
+let stage = 0,
+  view = 0,
+  yaw,
+  pitch,
+  scale,
+  drag = null;
+const put = (id, value) => {
+  by(id).textContent = value;
+};
+const option = (label, i) => new Option(label, String(i));
+document.title = lesson.title;
+put("title", lesson.title);
+put("deck", lesson.deck.split("/").pop());
+stages.forEach((s, i) => by("steps").add(option(i + 1 + ". " + s.title, i)));
+function reset() {
+  yaw = 0.34;
+  pitch = -0.2;
+  scale = 1;
+  draw();
+}
+function draw() {
+  const s = stages[stage],
+    w = canvas.clientWidth,
+    h = canvas.clientHeight;
+  if (!w || !h) return;
+  const ratio = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = w * ratio;
+  canvas.height = h * ratio;
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.fillStyle = "#102c36";
+  ctx.fillRect(0, 0, w, h);
+  const width = Math.max(...s.layers.map((l) => l.length)),
+    height = s.layers.length;
+  const unit = Math.min(w / (Math.max(3, width * 1.6) + 1.8), h / (height * 1.36 + 1.35)) * scale;
+  function pt(x, y, z) {
+    const a = x * Math.cos(yaw) + z * Math.sin(yaw),
+      b = z * Math.cos(yaw) - x * Math.sin(yaw),
+      c = y * Math.cos(pitch) - b * Math.sin(pitch),
+      d = y * Math.sin(pitch) + b * Math.cos(pitch),
+      persp = 14 / (14 - d);
+    return [w / 2 + a * unit * persp, h / 2 + c * unit * persp, d];
+  }
+  function line(a, b, color, weight = 1) {
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = weight;
+    ctx.stroke();
+  }
+  const nodes = new Map(),
+    active = new Set(s.views[view].nodes),
+    colors = ["#7fd5cd", "#f4a46c", "#a5bbed", "#c1d88b", "#d8a8bd"];
+  s.layers.forEach((l, j) =>
+    l.forEach((n, i) => {
+      const x = (i - (l.length - 1) / 2) * 1.67,
+        y = (j - (height - 1) / 2) * 1.35,
+        z = 0.36 * Math.sin(j * 1.8 + i);
+      nodes.set(n.id, { ...n, x, y, z, j, center: pt(x, y, z) });
+    }),
+  );
+  for (const [a, b] of s.edges) {
+    const p = nodes.get(a).center,
+      q = nodes.get(b).center,
+      highlight = active.has(a) && active.has(b),
+      color = highlight ? "#ffcb89" : "#829fa8";
+    line(p, q, color, highlight ? 3 : 1.4);
+    const t = 0.69,
+      ax = p[0] + (q[0] - p[0]) * t,
+      ay = p[1] + (q[1] - p[1]) * t,
+      ang = Math.atan2(q[1] - p[1], q[0] - p[0]);
+    for (const side of [-0.52, 0.52])
+      line([ax, ay], [ax - 7 * Math.cos(ang + side), ay - 7 * Math.sin(ang + side)], color, 1.5);
+  }
+  const faces = [],
+    labels = [];
+  for (const n of nodes.values()) {
+    const dx = 0.43 + 0.022 * n.cols,
+      dy = 0.2 + 0.02 * n.rows,
+      dz = 0.22,
+      verts = [
+        [-1, -1, -1],
+        [1, -1, -1],
+        [1, 1, -1],
+        [-1, 1, -1],
+        [-1, -1, 1],
+        [1, -1, 1],
+        [1, 1, 1],
+        [-1, 1, 1],
+      ].map(([a, b, c]) => pt(n.x + a * dx, n.y + b * dy, n.z + c * dz));
+    for (const [ids, tone] of [
+      [[0, 1, 2, 3], 0.55],
+      [[0, 3, 7, 4], 0.65],
+      [[1, 5, 6, 2], 0.7],
+      [[0, 4, 5, 1], 0.9],
+      [[3, 2, 6, 7], 0.7],
+      [[4, 7, 6, 5], 1],
+    ]) {
+      faces.push({
+        v: ids.map((i) => verts[i]),
+        depth: ids.reduce((a, i) => a + verts[i][2], 0) / 4,
+        n,
+        tone,
+        front: ids[0] === 4,
+        dx,
+        dy,
+        dz,
+      });
+    }
+    labels.push({ p: pt(n.x, n.y + dy + 0.18, n.z + 0.28), n });
+  }
+  faces.sort((a, b) => a.depth - b.depth);
+  for (const f of faces) {
+    const { n, v } = f;
+    ctx.beginPath();
+    v.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+    ctx.fillStyle = colors[n.j % colors.length];
+    ctx.fill();
+    ctx.fillStyle = "rgba(8,36,46," + (1 - f.tone * (active.has(n.id) ? 1 : 0.56)) + ")";
+    ctx.fill();
+    ctx.strokeStyle = "#173944";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    if (f.front) {
+      const face = (a, b) => pt(n.x + f.dx * a, n.y + f.dy * b, n.z + f.dz);
+      for (let t = 1; t < n.cols; t++)
+        line(face(-1 + (2 * t) / n.cols, -1), face(-1 + (2 * t) / n.cols, 1), "#294854", 0.65);
+      for (let t = 1; t < n.rows; t++)
+        line(face(-1, -1 + (2 * t) / n.rows), face(1, -1 + (2 * t) / n.rows), "#294854", 0.65);
+    }
+  }
+  ctx.font = "600 " + Math.max(10, Math.min(15, unit * 0.24)) + "px system-ui";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  for (const { p, n } of labels) {
+    ctx.strokeStyle = "#102c36";
+    ctx.lineWidth = 4;
+    const mw = Math.max((w / Math.max(width, 2)) * 0.9, 45);
+    ctx.strokeText(n.label, p[0], p[1], mw);
+    ctx.fillStyle = active.has(n.id) ? "#fff7de" : "#bcd1d1";
+    ctx.fillText(n.label, p[0], p[1], mw);
+  }
+}
+function inspect(i) {
+  view = i;
+  const s = stages[stage];
+  put("note", s.views[i].note);
+  Array.from(by("choices").children).forEach((b, k) => b.setAttribute("aria-pressed", k === i));
+  draw();
+}
+function calculate() {
+  const t = stages[stage].toy;
+  if (!t) return;
+  const qi = by("query").selectedIndex,
+    q = t.x[qi],
+    scores = t.x.map((r) => r.reduce((v, x, j) => v + x * q[j], 0) / Math.sqrt(q.length)),
+    peak = Math.max(...scores),
+    exp = scores.map((x) => Math.exp(x - peak)),
+    sum = exp.reduce((a, b) => a + b, 0),
+    weights = exp.map((x) => x / sum),
+    out = q.map((_, k) => weights.reduce((v, x, i) => v + x * t.x[i][k], 0));
+  const fmt = (a) => a.map((x) => x.toFixed(2)).join(", ");
+  put(
+    "values",
+    "Query " +
+      t.tokens[qi] +
+      " = [" +
+      q.join(", ") +
+      "]. Score [" +
+      fmt(scores) +
+      "] · Weights [" +
+      fmt(weights) +
+      "] · Output [" +
+      fmt(out) +
+      "]. Token order: " +
+      t.tokens.join(", "),
+  );
+}
+function show(i) {
+  stage = i;
+  const s = stages[i];
+  view = 0;
+  by("steps").value = String(i);
+  by("prev").disabled = i === 0;
+  by("next").disabled = i === stages.length - 1;
+  put("position", "Stage " + (i + 1) + " of " + stages.length + " · Slide " + s.page);
+  put("stage", s.title);
+  put("explanation", s.explanation);
+  put("notation", s.notation);
+  put("source", "View slide " + s.page);
+  by("choices").replaceChildren(
+    ...s.views.map((v, j) => {
+      const b = document.createElement("button");
+      b.textContent = v.label;
+      b.onclick = () => inspect(j);
+      return b;
+    }),
+  );
+  by("toy").hidden = !s.toy;
+  if (s.toy) {
+    by("query").replaceChildren(...s.toy.tokens.map(option));
+    calculate();
+  }
+  reset();
+  inspect(0);
+}
+by("query").onchange = calculate;
+by("steps").onchange = (e) => show(Number(e.target.value));
+by("prev").onclick = () => show(stage - 1);
+by("next").onclick = () => show(stage + 1);
+by("source").onclick = async () => {
+  const s = stages[stage],
+    bytes = Uint8Array.from(atob(s.image), (c) => c.charCodeAt(0)),
+    im = await createImageBitmap(new Blob([bytes], { type: "image/jpeg" }));
+  const c = by("slide");
+  c.width = im.width;
+  c.height = im.height;
+  c.getContext("2d").drawImage(im, 0, 0);
+  im.close();
+  put("citation", lesson.deck + " · Slide " + s.page);
+  by("dialog").showModal();
+};
+by("close").onclick = () => by("dialog").close();
+function orbit(x, y) {
+  yaw += x;
+  pitch = Math.max(-1.2, Math.min(1.2, pitch + y));
+  draw();
+}
+canvas.onpointerdown = (e) => {
+  drag = [e.clientX, e.clientY];
+  canvas.setPointerCapture(e.pointerId);
+};
+canvas.onpointermove = (e) => {
+  if (drag) {
+    orbit((e.clientX - drag[0]) * 0.009, (e.clientY - drag[1]) * 0.008);
+    drag = [e.clientX, e.clientY];
+  }
+};
+canvas.onpointerup = canvas.onpointercancel = () => {
+  drag = null;
+};
+canvas.onkeydown = (e) => {
+  const d = { ArrowLeft: [-0.12, 0], ArrowRight: [0.12, 0], ArrowUp: [0, -0.1], ArrowDown: [0, 0.1] }[e.key];
+  if (d) {
+    e.preventDefault();
+    orbit(...d);
+  }
+};
+function zoom(f) {
+  scale = Math.max(0.6, Math.min(1.8, scale * f));
+  draw();
+}
+by("out").onclick = () => zoom(0.85);
+by("zoom").onclick = () => zoom(1.18);
+by("reset").onclick = reset;
+new ResizeObserver(draw).observe(canvas);
+show(0);
+</script></body></html>

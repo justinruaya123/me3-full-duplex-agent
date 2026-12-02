@@ -1,5 +1,776 @@
 # Implementation and qualification status
 
+## December 3 · CS 138 course context
+
+The Mac's private Files collection now includes 12 CS 138 slide PDFs and
+the ninth edition of Burden and Faires's *Numerical Analysis*. The published
+index covers 21 PDFs, 4,325 passages, and 2,519 OCR pages. The build reused
+262 OCR pages and existing vectors, and embedded 4,063 new passages.
+The expanded vector cache measured 12.74 MiB.
+
+Local retrieval checked CS 138 slides, the textbook, the default 2026 theory
+scope, and mixed-context questions. The successful three-context question
+supplied Gauss–Seidel evidence from the iterative-methods deck, Jacobi
+convergence evidence from the textbook, and receptive-field evidence from
+the 2026 CNN deck in one foreground evidence packet. A broader wording
+surfaced a generic convergence page in the textbook. Naming the Jacobi
+iteration for linear systems retrieved the topical page.
+Chrome opened the textbook preview and displayed the three-context packet
+with local fixture data.
+
+The full suites passed 464 Python tests with two Windows-only skips,
+including 434 passing versioned tests with the same skips, plus 42 Node
+tests and seven Rust tests. The duplex simulator and byte compilation passed.
+
+## December 3 · Bounded in-memory file retrieval
+
+The dense scorer retains one published generation's vector matrix and
+parent offsets. The 32 MiB cap is per retrieval process. The eight-file,
+262-passage index used 809,056 bytes (0.77 MiB). The synthetic 10,000-passage
+index used 30,880,000 bytes (29.45 MiB). Larger generations use the SQLite
+streaming scorer. Source verification and generation checks still apply.
+
+On the Mac, interleaved queries produced these warm retrieval medians with
+the same MiniLM model and SQLite snapshots.
+
+| Local operation | Paired queries | Streaming median | Cached median |
+| --- | ---: | ---: | ---: |
+| Dense ranking, 262 passages | 95 | 1.96 ms | 0.24 ms |
+| Dense ranking, CNN folder | 95 | 0.63 ms | 0.30 ms |
+| Text evidence, including query embedding and citation verification | 96 | 12.61 ms | 10.61 ms |
+| Visual evidence, including page rendering | 24 | 57.77 ms | 55.46 ms |
+| Dense ranking, 10,000 synthetic passages | 47 | 76.26 ms | 1.00 ms |
+
+All dense ranks and evidence packets matched in the paired runs. The first
+unscoped fill and ranking took 10.87 ms in one run on the current corpus.
+The memory figures count the resident arrays. Physical Pi memory usage
+during concurrent voice and agent work remains unmeasured.
+Verification passed 462 Python tests with two Windows-only skips, including
+432 passing tests and the same two skips in the versioned subset. Node
+passed 42 tests and Rust passed seven. The duplex simulator and byte
+compilation passed.
+
+## December 3 · Warm Files readers and parallel Mac OCR
+
+The graphical Files window reuses independent branch and preview readers.
+In 24 paired requests per operation, the warm-worker benchmark reduced
+folder listing median from 47.03 to 0.56 ms and text preview median from
+66.67 to 2.99 ms. Each request reopened the current index. The Chrome smoke
+opened the 2026 CNN file preview and measured a 2.31 ms median over 12
+loopback branch requests. It verified reader recovery after process exit
+and cleanup when the window closed.
+
+Mac automatic intake runs up to four isolated OCR processes for uncached
+pages. On a 41-page lecture PDF, median cold build time fell from 9.04 to
+3.51 seconds across two runs per setting, with identical OCR terms on all
+four builds. Cached and bundled OCR still bypass processing and the host
+publishes the index only after building the complete generation.
+
+The Rust scorer prototype reduced the current 262-passage dense scan
+median from 2.02 to 0.27 ms including the SQLite read. At 10,000 synthetic
+passages, it reduced 73.54 to 10.08 ms. All tested dense rankings matched
+the existing scorer. The full suites passed 459 Python tests with two
+Windows-only skips, 42 Node tests, and seven Rust tests. The duplex
+simulator and byte compilation passed.
+
+## December 2 · Default graphical Beemo launch on Mac
+
+`python3 start.py` now prepares the client and opens the shared Beemo
+window through `bmod window`. The Mac uses the bundled frontend with a
+native PTY. Pi.dev's `/beemo` command opens the same installed launcher.
+The Mac startup smoke reused the existing operator environment, opened
+with the microphone off, and displayed the eight-file local index. A
+second smoke through the Pi command opened the same frontend. The full
+suites passed 457 Python tests with two Windows-only skips, 42 Node tests,
+and seven Rust tests. The duplex simulator and byte compilation passed.
+
+## December 2 · MiniLM indexing on the Mac
+
+The eight-core Apple M2 benchmark used ONNX Runtime 1.31.1 and the 262
+passages from the private `files/` collection in index order. The sweep
+covered 37 batch and thread combinations. Eight candidates, including the
+previous default, ran three times each in mixed order after warm-up.
+
+| Passages per batch | Inference threads | Median embedding time |
+| ---: | ---: | ---: |
+| 1 | 4 | 11.92 s |
+| 8 | 4 | 14.10 s |
+| 4 | 6 | 17.20 s |
+| 8 | 2 | 17.72 s |
+| 16 (previous default) | 2 | 19.11 s |
+| 8 | 6 | 19.13 s |
+| 32 | 6 | 24.55 s |
+| 8 | 8 | 26.10 s |
+
+The eight-core Apple Silicon profile now uses one passage per batch and
+four inference threads. A fresh index with prepared OCR took 5.33 s after
+0.16 s of model startup. All eight documents indexed, and all 262 rebuilt
+vectors matched the existing index with cosine similarity above 0.99999.
+The live index fingerprint still matches the collection. The full suites
+passed 456 Python tests with two Windows-only skips, 42 Node tests, and
+seven Rust tests. The duplex simulator and byte compilation also passed.
+
+## December 2 · Automatic Beemo file intake
+
+The Mac Beemo worktree now uses the private, Git-ignored `files/` collection.
+The local index covers eight lecture documents and 262 passages, using the
+prepared OCR and locally computed MiniLM vectors. In the graphical smoke,
+adding a synthetic document changed the Files count from eight to nine, and
+local hybrid retrieval found the new document. Removing it restored the
+eight-file index. No document payload was sent to an embedding provider.
+The full suites passed 456 Python tests with two Windows-only skips,
+42 Node tests, and seven Rust tests.
+
+## December 2 · Beemo project lecture context
+
+The graphical Files panel and a natural folder question both showed CNN,
+MLP, RNN, and Transformer from `versions/2026/theory` in the selected
+lecture index. Local retrieval selected four verified 2026 passages for a
+CNN example. Fixtures also checked explicit year selection and the Live
+prompt catalog. The retrieval check sent no lecture excerpts to a model.
+The full suites passed 454 Python tests with two Windows-only skips,
+42 Node tests, and seven Rust tests.
+
+## December 2 · ME4 delegate visibility
+
+Agents now shows live worker text and bounded result excerpts. Opening the
+monitor reads owner-scoped state and leaves supervisor ownership alone. The
+browser smoke submitted a synthetic typed draft through the configured Pi.dev
+worker and showed its completed result. The transport smoke opened a Live
+WebSocket without microphone audio. Control fixtures verified that an
+unconfigured Live delegation returns a reason and submits no job, and that
+Agents can read a running job without taking over its SQLite store. Voice
+delegation still requires an authenticated speaker verifier and enrollment.
+The full suites passed 451 Python tests with two Windows-only skips,
+42 Node tests, and seven Rust tests.
+
+## December 2 · Launch Beemo from Pi.dev
+
+The local operator can open the installed graphical Beemo window with
+`/beemo`. The installed Pi client discovered the command in both Mac profiles
+and executed it through the extension command path. The Beemo Chrome app
+remained running and served the graphical ME4 frontend after invocation.
+
+## December 2 · ME4 automatic Live delegation
+
+Beemo matches provider delegation hints to independently committed Whisper
+turns. An authenticated local speaker verifier checks the enrolled speaker,
+addressee and overlap before the turn reaches Rust and Pi. Enrollment starts
+from Beemo Settings and is scoped to the microphone session. Pi remains a
+local inference worker and system provisioning remains an operator step.
+[D5/R13f](ARCHITECTURE_REVIEW.md#d5--me4-replacement-december-1-working-tree-on-2c32c17)
+
+The local control fixtures exercised hint ordering, one-time dispatch,
+stale work, unverified speech and the reply path. The full Python suite passed
+448 tests with two Windows-only skips. Node passed 39 tests and Rust passed
+seven. The browser smoke opened the
+graphical Beemo face, displayed the verifier setup state and opened Settings
+and Files. The configured Live provider opened and closed a WebSocket without
+media. The Mac environment has no speaker verifier configured, so physical
+speech, speaker enrollment and end-to-end voice delegation remain open.
+
+## December 2 · Interactive lecture websites after the submitting session closes
+
+The installed ME4 console and the native Beemo Pi launcher each received the
+same saved 3D Transformer prompt. The submitting processes exited before
+publication. A fresh ME4 console read job `c76a0f09fea944718bc44beaebe0d619`
+while running and retrieved its verified website after completion. A new native
+bridge for the original chat retrieved job `ee9891593f134ab18840cccef0ac027c`
+as completed. Both jobs published revision 1. Earlier trials exposed a Pi
+inference failure and model-generated scenes outside the renderer's limits.
+
+Each final site has ten stages with embedded pages from
+`versions/2026/theory/transformer/slides/transformer.pdf`. Every embedded
+image matched a fresh render of its cited PDF page. On each site at 1280 px
+and 390 px, Chromium exercised 37 inspection choices, all source dialogs,
+pointer and keyboard rotation, zoom, reset and stage navigation. Six query
+calculations per site and viewport matched NumPy at displayed precision.
+The desktop and mobile checks recorded zero remote requests and console
+errors. Both HTML files matched their publication hashes and ZIP entries.
+These were typed, live-provider runs. Local receipts and browser audits are
+in `.local/benchmarks/lecture-routing-reconnect/`. [Architecture decision R13e](ARCHITECTURE_REVIEW.md)
+
+## December 2 · Pi reply latency and the “Roomie” side conversation
+
+On the matched Windows digital course, all 30 latency phrases produced recorded speech, up from 28. The previously silent guitar and retirement replies both played. Official end-to-end p95 fell from 4.593 to 3.165 s, and recorded audible-onset p95 fell from 4.782 to 3.777 s. Both runs answered 3/3 explicit turns and stayed silent on 6/6 standalone negatives.
+
+With live Deepgram and Beemo Piper, the installed media controller withheld all seven known side conversations without a listening cue. The same-final gate comparison retained all 113 direct clips. All eight additional direct “roomy” prompts also committed through the media controller. Separate background overlays still triggered new Pi requests on 3/3 course trials. [Matched recordings, held-out results and verification](evidence/2026-12-02-me4-bench/P95_AND_ROOMIE.md)
+
+## December 2 · Side talk and the missed SmartTurn endpoint
+
+The installed Deepgram and Beemo path withheld 6/7 held-out side conversations from live audio and 7/7 using reference transcripts. Deepgram transcribed the remaining “Roomie” address as “Roomy fridge.” All 113 direct clips stayed eligible at recorded and one-eighth amplitude in the reference-transcript gate checks.
+
+The matched Windows digital course completed all 60 scheduled items and scored all 72 recordings. Explicit spoken replies rose from 2/3 to 3/3, including the previously missed “time is up” turn. Standalone false turns stayed at 0/6. Overlapping side talk triggered a second Pi request on 0/3 trials, down from 2/3. Substantive phrase coverage stayed at 28/30. Official end-to-end p95 fell from 4.90 to 4.59 seconds, and p95 audible onset on the 26 common substantive recordings fell from 5.26 to 4.79 seconds. Two late Pi responses exceeded the recording window. [Matched scorecards, recordings, direct-turn checks and remaining limitations](evidence/2026-12-02-me4-bench/SIDE_TALK_ENDPOINT.md)
+
+## December 2 · False turns and accessible Pi answers
+
+On the matched Windows digital course, false turns fell from 3/6 to 0/6. All six negative recordings were silent. Both runs missed the same one of three explicit turns. End-to-end p95 fell from 5.02 to 4.90 s. The official mean rose from 4.13 to 4.38 s as two near-zero cue timings left the measured population. On 24 paired recordings with substantive speech the mean fell from 4.69 to 4.60 s. Quiet and normally recorded direct speech were retained on 113/113 separate inputs at each gain. The gate discarded 7/18 separate unrelated inputs.
+
+Pi returned all 50 document answers on the final replay. Missing-fallback rejections fell from ten to zero. Strict end-to-end correctness went from 9/20 to 12/20. The corpus and all 533 page rankings were identical. [Two matched reruns, paired recordings, test results and limitations](evidence/2026-12-02-me4-bench/ADDRESSEE_RERUN.md)
+
+## December 2 · Warm Pi and Beemo Piper with Deepgram
+
+The Windows digital course rerun yielded 28/30 measurable phrase replies, up from 11/30. End-to-end p95 fell from 8.03 to 5.02 seconds. All eight phrase/repetition pairs with a playback callback in both runs improved. Missed explicit turns fell from 3/3 to 1/3 and false turns rose from 0/6 to 3/6. The 4-second latency target and physical-device qualification remain open.
+
+ME4 returned ten distinct pages on all 533 ViDoRe questions and supplied up to four excerpts to Pi. Recall@10 rose from 44.06% to 64.36% on computer science and from 32.93% to 50.90% on HR. End-to-end Pi correctness moved from 8/20 to 9/20. Ten of 50 answer requests failed visual-fallback validation. [Matched benchmarks, paired measurements and remaining failures](evidence/2026-12-02-me4-bench/WARM_RERUN.md)
+
+## December 2 · Windows ME4 benchmarks
+
+The course voice run completed 59 of 60 scheduled items. Eleven of 30 scheduled stage phrases yielded end-to-end timings, with a mean of 6.09 s and p95 of 8.03 s. ME4 retrieved pages for all 533 English ViDoRe questions. The separately judged RAG practice run scored 8 of 20 end-to-end ViDoRe answers as correct. [Benchmark results, coverage and raw reports](evidence/2026-12-02-me4-bench/README.md)
+
+## December 1 · ME4 replacement trial
+
+The Windows Beemo launcher now starts the Rust session controller. Both Pi.dev
+and Hermes completed delegated drafts. The browser displayed an original CNN
+lecture page, and one recorded question passed through the committed speech
+path to a synthesized answer. Native Live was checked at the transport layer.
+The [Windows baseline and remaining gates](BASELINE.md) give the wider test
+results. Launch and rollback commands are in [setup](SETUP.md#me4-replacement).
+
+## December 1 · Windows Files view, automatic lecture grounding and setup
+
+The installed Files tab opens beside Agents. A headless Chrome check traversed
+folders by hovering, previewed a PDF with an empty turn context, typed a
+question into the Pi terminal and observed the supplied excerpts, a decoded
+original page image and the checked text attached to the voice agent. The
+check passed at 1000 × 720 and 390 × 670. The example CNN question displayed
+both page-8 citations. Its live typed probe took 23.3 seconds from Pi launch
+through settlement, with zero model-selected tool calls.
+
+A synthetic speech fixture passed through Deepgram as “Explain convolution
+in my CNN lecture.” The reader received four teaching-guide pages. The voice
+caption showed the checked answer 13.5 seconds after Pi's user-message event,
+while the foreground turn was still active. This measures caption availability
+for one fixture. Physical speaker latency was not measured.
+
+Native setup succeeded in an empty installation with a fresh Python environment
+and npm dependencies. It downloaded and verified Piper, baked all 12 cues,
+and loaded Silero and SmartTurn. Repeated setup on the running installation
+reused all cues. Restoring the indexed OCR terms by PDF digest into an empty
+index, then rebuilding it, recovered 262 pages and both frozen slide/guide
+pairs each time. Local retrieval took 656 ms for the CNN case and 707 ms for
+the Transformer case in one benchmark run, including Python process startup.
+
+The native benchmark passed 30 Python and 16 Node tests (zero skips in the
+selected native tests), the two retrieval cases, the live typed probe, and the
+browser check. The Unix launcher fixture is excluded from the native benchmark.
+The five duplex simulator checks and Python compilation passed. The checkout
+v1 suite ran 393 tests with 11 failures, 78 errors and two skips. Full discovery
+ran 423 tests with 12 failures, 81 errors and two skips.
+
+## December 1 · Windows Beemo job notifications and lecture PDFs
+
+The installed Windows launcher loads the D4 lecture extension for the folder
+selected by `ME3_LECTURE_SOURCE`. The local reader verified all eight PDF digests
+against the transferred SQLite index. The active Windows copy in
+`.local/windows-frontend/lecture-index` contains 262 passages, 262 OCR pages,
+eight ready files, zero skipped files and no embeddings. Ranking uses SQLite
+full-text search. The configured foreground receives the selected page images
+when answering a lecture question.
+
+A typed Pi turn using the Windows launcher's tool list and provider selected
+`lecture_material` for the CNN orange dots and returned page 8 of both the slide
+deck and teaching guide. The Windows supervisor now takes an exclusive native
+lock. A live draft completed and its ID was returned by the pending-notices
+poll in the same chat. The notification check stopped before acoustic delivery.
+
+On native Windows, 24 collection, lecture-match and supervisor tests passed.
+The installed Beemo passed all four Node tests and all five Python tests.
+These focused runs skipped zero tests. Of 11 lecture-extension Node tests,
+10 passed and the Unix shell launcher test failed, with zero skips.
+The five duplex simulator checks passed and Python compilation succeeded.
+The checkout-wide v1 run had 392 tests, 11 failures, 78 errors and two skips.
+Full discovery had 422 tests, 12 failures, 81 errors and two skips.
+
+## December 1 · Beemo microphone settings on Windows
+
+The local Beemo installation prompts for a compatible microphone each launch.
+The Settings dialog also opens from the Pi workspace. An optionally remembered
+device is preselected, and each session requires confirmation before PortAudio
+resolves the current device index. Capture still requires
+turning on the microphone. [D1 microphone path](ARCHITECTURE_REVIEW.md#d1--microphone-selection-in-the-installed-windows-beemo-window)
+
+The focused device tests passed 3/3. Browser checks with real Windows device
+enumeration covered the startup chooser, Pi workspace settings, selection across
+relaunches and clearing the saved choice. The Windows process pipe passed a
+close-command check. Silero, SmartTurn and WebRTC audio processing initialized
+with synthetic samples. The pinned local Piper assets verified and 12 clips
+were baked. Physical capture and live Deepgram transcription remain unverified.
+When the Deepgram key is missing, Settings names the required environment
+variable separately from the selected microphone. Beemo rechecks the private
+client configuration on the next microphone start.
+Standalone committed mic checks receive a direct local reply. The Windows
+speech worker receives its required system directory through the existing
+environment allowlist. Beemo reports speaker failures independently of capture.
+The focused routing and state tests passed 3/3. The installed Beemo Python
+tests passed 5/5, including reply synthesis through the native worker.
+A synthetic voiced mic check passed through Deepgram and received the local
+reply without a model or tool call.
+The separate main checkout suite ran 319 tests on Windows with 13 failures,
+128 errors and one skip.
+
+## December 1 · Parent retrieval on lecture diagrams (D4 / R10f)
+
+The opt-in file and context commands combine local BM25 with live OpenAI
+text-embedding-3-large inference and reopen up to four original pages or
+text sections. On four frozen decks with native text, BM25 found all required
+pages for 4/13 questions and hybrid found 5/13. With English OCR on 138 pages,
+BM25 found 7/13 and hybrid found 6/13. The deeper BM25 parent control matched
+the passage baseline on both runs. With OCR, hybrid moved GAN 28 from rank
+four to first but lost GAN 22 and 23 on the unconditional training question.
+None found the VAE 26–27 point-cloud and decoded-grid pair. These scores
+measure page selection before answer generation.
+[Methods, per-figure ranks and reproduction](evidence/2026-12-01-parent/README.md)
+
+## December 1 · Lecture retrieval in the normal Pi session (D4 / R10e)
+
+The local trial loaded the MLP, CNN, RNN and Transformer slide decks and
+their four official teaching guides from *Deep Learning Experiments*. The
+index contains 262 pages from all eight PDFs, including 132 guide pages with
+no native text. The first full OCR build took about 18 minutes 31 seconds on
+this Mac while other work was running. A warm search selected four
+candidates in median 0.67–0.78 ms over ten repetitions per question.
+Reopening and verifying those sources brought the medians to 332–467 ms.
+Preparing images and calling the configured vision model took additional
+time. [Corpus and scoring](evidence/2026-12-01-lecture/README.md) ·
+[Search timings](evidence/2026-12-01-lecture/search-times.json)
+
+On two short questions, native text alone retrieved neither complete
+slide/guide pair. Adding OCR retrieved both pairs within the four-item
+budget. The initial model responses cited two of four required pages. With
+the instruction to cite the visible diagram and its explanation separately,
+the same questions cited all four. Both guide crops passed the independent
+region test. Both diagram crops missed part of the relationship. These are
+development examples. The study site shows the original page by default and
+lets readers expand the predicted detail. [Initial grades](evidence/2026-12-01-lecture/qa-initial-scores.json) ·
+[Second-run grades](evidence/2026-12-01-lecture/qa-tuned-scores.json)
+
+The ordinary installed BMO session used Brave for a public PyTorch question.
+In a mixed turn, it displayed the course claims with local PDF pages and the
+public documentation URLs. The normal ME3 Pi launcher also returned live
+Brave URLs with the folder selected. [Routing receipts](evidence/2026-12-01-lecture/pi-routing.json)
+
+“Make me a website about the different neural nets” produced a self-contained
+four-topic site with a slide and teaching guide for every topic. All sixteen
+page and crop images matched fresh source renders. Seven of eight automatic
+claim paragraphs were fully supported. One RNN paragraph referred to an
+unfolded diagram absent from its cited page. A separately labeled edition
+removes that sentence and adjusts seven crops. Both sites rendered offline
+at widths of 390 and 1440 pixels. [Automatic grades](evidence/2026-12-01-lecture/site-scores.json) ·
+[Reviewed edition and edits](evidence/2026-12-01-lecture/reviewed-edits.json)
+
+In the digital speech trial, a 2.82-second Piper recording produced one
+Deepgram commit, “Inattention, why does it point at cat?” Replaying that
+exact commit in normal BMO yielded two displayed page-7 citations, with both
+boxes passing the frozen region test. A stock single-session fixture lost the
+word “cat” and asked for clarification. Another single-session test exposed
+only the read-only lecture tool, recognized “Explain convolution in my CNN
+lecture” exactly, and displayed guide pages 1, 12 and 31. Its answer omitted
+the basic weighted sum. Physical audio and natural tool selection from a
+microphone on the target device remain unqualified. [Digital voice trials](evidence/2026-12-01-lecture/voice-results.json)
+
+The 30 focused Python tests and 37 checkout Node tests passed. The linked BMO
+checkout passed 71 voicechat Node tests and 48 lookup Python tests. Compilation
+and the five duplex simulator checks passed. All these runs had zero skips.
+The v1 Python run passed 375 of 380 with five failures or errors. The full
+installed Python run passed 422 of 426 with four failures or errors. Neither
+suite skipped tests. On an isolated recheck of the four full-suite cases, VAD
+and stale audio cancellation passed. Subprocess cleanup still raised a
+process-group permission error and the speech-startup timeout test still
+missed its child PID file. In the v1 recheck one speech-ack timing case
+also continued to time out. These failures keep the checkout-wide gate open.
+
+## December 1 · Retrieving figures from speech-like text
+
+The local `FileCollection` search indexed the four LE3 lecture PDFs in fresh
+temporary SQLite indexes, once with native text and once with English OCR.
+The OCR run processed 138 pages and produced 142 passages. Each query ran
+independently with the existing four-passage limit. Ranks are one-based.
+
+| Input text | Expected evidence | Native text | Native text and OCR |
+| --- | --- | --- | --- |
+| On the VAE slide with four arrows, which KL measures the gap to the evidence? | VAE 14 | Rank 1 | Rank 2 |
+| On the vee ay ee slide with four arrows, which kay el measures the gap to the evidence? | VAE 14 | Rank 2 | Outside top four |
+| What does the other arrow mean? | VAE 14, assuming the preceding exchange cited it | Outside top four | Outside top four |
+| Which slide shows the point cloud and which shows the decoded image grid? | VAE 26 and 27 | Neither page | Neither page |
+
+The follow-up probe deliberately supplied no conversation reference. The
+spoken spellings were entered as text. These four examples measure candidate
+selection on a familiar corpus. They do not measure ASR, answer quality,
+acoustic latency or performance on unseen files.
+
+## November 28 · Production PDF retrieval (D4 / R10c)
+
+The handoff branch adds local English OCR to PDF ingestion. The normal file CLI
+indexed all four frozen lecture PDFs (138 pages, 142 passages). With native
+text, the top four results contained every required page for 4/13 questions
+and covered 8/23 evidence requirements. With OCR enabled the same queries
+reached 7/13 questions and 13/23 requirements. Indexing on this Mac took 0.16 s
+and 48.13 s respectively. These are retrieval scores. Answer quality and
+Raspberry Pi timings require separate runs.
+
+In a separate project-folder launcher check, a previously unseen three-page
+scan returned the unique requested page and reopened its original citation.
+Regressions cover an OCR-only phrase, changed source bytes, a missing engine,
+atomic refresh failure, native-only indexing and an index built with the older
+schema. The installed handoff checkout passed 508 v1 and 538 full Python tests,
+114 Node tests and five duplex simulator checks. Both Python suites and the
+Node suite had zero skips. Compilation passed.
+
+[Production ranks](evidence/2026-11-28-rag/production.json) · [Reproduction](evidence/2026-11-28-rag/README.md) · [Setup on another computer](SETUP.md#local-document-retrieval)
+
+## November 28 · Wake-speaker ownership and Downloads retrieval
+
+The owner-verified microphone profile now requires a committed, clean wake
+sample and a separately armed enrollment sample from the same speaker. The
+first wake stays in memory until comparison, expiry, mute or session end. A
+failed comparison discards the candidate and reference. The accepted enrollment
+remains the reference for follow-up turns. [D1 decision R12](ARCHITECTURE_REVIEW.md#d1--wake-speaker-ownership-november-28-working-tree-on-2c32c17)
+
+A digital Pipecat transport trial drove two fixture sources through the normal
+ownership pipeline. Source A opened the candidate. Source B's enrollment was
+rejected, and a second enrollment command required a fresh wake. A then woke
+and enrolled successfully. The controller rejected B's next question and
+accepted A's follow-up transcript. The recognizer, turn decisions and verifier
+were scripted. The Mac's private client configuration has no wake phrase or
+verifier endpoint configured. Physical multi-speaker acceptance remains open.
+
+The installed checkout passed 8 focused ownership tests, 369 v1 tests, 399
+tests in full Python discovery, and 26 Node tests. All runs had zero skips.
+The five duplex simulation checks and Python compilation passed. The final
+Python runs used the project-pinned Chromium headless shell from a temporary
+installation.
+
+The Downloads trial exercised a private index of four public lecture PDFs and
+a separate pair of synthetic dispatch notes. One live agent request correctly
+cited both notes. A 13-question offline comparison measured which original slide
+pages reached the evidence budget for lexical retrieval, local embeddings,
+neighboring pages, rank fusion and local OCR. [Trial design and measured results](evidence/2026-11-28-rag/README.md)
+
+## November 26 · GPT-Live 1.1 prototype
+
+The Pi terminal exposes `/me3 voice live` as a trusted-room mode. `gpt-live-1.1`
+receives continuous microphone audio over its primary WebSocket. ME3 uses local
+capture, the configured recognizer and SmartTurn to authorize committed requests.
+An OpenAI delegation can select the existing Pi foreground for a matching
+committed request. The local controller owns Brave lookup, Pi.dev jobs, and
+playback. Configured synthesis reads backend responses through the same speaker
+lane. A Live audio burst uses a client playback context. The primary WebSocket
+does not label audio by response, so the prototype uses a quiet boundary after
+discarding interrupted audio. [D1/D2, R11](ARCHITECTURE_REVIEW.md#d1-and-d2--gpt-live-prototype)
+
+**Matched software transport fixtures.** Four overlap trials ran through
+Pipecat with the same scripted VAD events, transcript results and output PCM.
+The current trusted-room pipeline cut the old reply for “mm-hmm” and for a
+correction. The Live prototype kept the same playback context for “mm-hmm” and
+cut the old context for the correction. The same running job revision survived
+all four overlaps. Two more Live fixture trials checked that a matching provider
+hint reaches the configured foreground only after commit and that an explicit
+public query reaches the existing Brave boundary. These are client behavior
+checks using fixture inference.
+
+**Baseline with real inference and digital audio.** Three synthesized overlaps
+reached the software sink with authenticated loopback MLX Whisper large-v3-turbo,
+the configured Pi.dev foreground and client Kokoro. The old playback received
+zero PCM frames after the stop request in all three trials.
+
+| Overlap input | Onset to host stop request | What played afterward |
+| --- | ---: | --- |
+| “Yeah” | 220.3 ms | The old reply did not resume during the observation window. |
+| “Mm-hmm” | 206.4 ms | The old reply did not resume, and ASR did not commit the overlap. |
+| Correction to snow | 209.4 ms | A new playback context produced audible PCM after the correction committed. |
+
+**Hosted startup.** OpenAI rejected the original 1,000 ms acknowledgment
+delay for client delegation. The adapter now requests 800 ms, OpenAI's
+documented maximum. A real `gpt-live-1.1` session opened and returned the
+final close event. [WebSocket session schema](https://developers.openai.com/api/reference/resources/live/primary-websocket#session-start)
+
+The first hosted overlap runs also exposed a playback queue overrun. During a
+provisional pause, OpenAI could deliver more than 32 short PCM packets before
+ME3 resumed playback. The queue now caps buffered audio at 16 seconds of
+mono PCM16. A regression injects a burst during the pause and requires the
+same playback context to resume after the acknowledgment.
+
+**Hosted backchannels after the buffer fix.** Both modes heard the same
+generated clips while playing an answer. Neither mode resumed the original
+reply for “yeah” or “mm-hmm”. In GPT-Live the last old PCM frame ended about
+221 ms after “yeah” onset and 316 ms after “mm-hmm” onset at the software sink.
+ME3 produced no committed transcript for either GPT-Live overlap. These are
+two digital trials. Acoustic and Raspberry Pi tests remain open.
+
+**Hosted correction after the buffer fix.** In a fresh matched pair, the
+baseline's last old PCM frame ended 187.3 ms after the correction began,
+compared with 195.1 ms for GPT-Live. Both recognized the request to explain
+snow. The baseline played a new reply. GPT-Live generated a snow explanation
+in its streamed transcript, but no new PCM reached the sink in that trial.
+The local controller committed the correction 4.654 s after onset. A separate
+hosted run did produce new PCM after the correction, with the last old frame
+ending at 211.2 ms. Its baseline attempt returned Whisper's HTTP 503 capacity
+error before reaching overlap. The runner can retry a transient failure once
+before overlap, in a fresh session using the same PCM. [Run the comparison](SETUP.md#gpt-live-11-prototype)
+
+**Streaming playback.** A BMO headset session exposed stutter while streaming.
+GPT-Live now starts playback with up to 60 ms of buffered audio and uses a
+monotonic playback deadline with a small transport lead. This avoids adding
+each frame's submission time to its sleep. A digital check received all 150
+20 ms frames, with a 20.0 ms median gap and a 21.9 ms maximum gap. The window
+was reopened and received microphone frames after the change.
+
+Verification passed 13 dedicated Python tests, 366 v1 tests, 396 in the full
+Python suite, and 26 Node tests, with zero skips in each run. The five duplex
+simulation checks passed, as did Python compilation.
+
+## November 25 · Project context, visual citations and public search
+
+The project CLI and a typed Pi host command now search `context/`. The operator's working folder on this Mac contains the four LE3 decks and the supplied 516-page Strang PDF. The combined index reports 5 PDFs and 1,459 passages. A scoped Fig. 3.5 question retrieved Strang PDF page 156 (printed page 144) first. The live foreground identified the projection residual as perpendicular to the line and placed a box around the relevant vectors. A separate Brave Web Search restricted to `ocw.mit.edu` returned five distinct MIT sources for “linear algebra projections.” Context questions do not invoke public search.
+
+In the four-deck regression suite, original pixels supported substantive answers on all requested pages for 4/13 questions. ME3 returned eight cited answers, five abstentions and zero protocol errors. The prior native PDF reader returned zero answers. Page retrieval still covered 8/23 required evidence roles, matching the exported-text baseline. On six roles a claim box overlapped the reference by at least 0.30 under best-box matching. The hard VAE answer got both KL terms right but misplaced its first box. A separate live typed Pi host request highlighted the correct equality. The two marked-image interpretations were both correct. Warm search and source verification took a median of 7.73 ms across 130 queries. The complete visual CLI took a median of 5.45 s across 13 questions. [Visual results and screenshots](../LE3/results/visual/report.md) · [Usage](../README.md#read-and-ask-about-local-files)
+
+The installed checkout passed 383 Python tests, including a separately run 353-test v1 subset, 25 Node tests and seven LE3 evaluation tests, with zero skips. Python compilation and five in-memory duplex checks passed. Live Pi CLI and Pi host results cover the configured foreground on this Mac. The HTTP image adapter has a fixture-based transport check. Voice capture, Raspberry Pi and Hailo performance were outside this measurement.
+
+## November 25 · Earlier LE3 slide grounding baseline
+
+The earlier file reader skipped all four source PDFs and both marked PNGs. A
+separate export of the slides’ text yielded 141 passages from 137 nonempty
+pages. The expected page appeared among the top four for 8 of 23 evidence
+roles. Across 13 live questions the configured foreground returned one partial
+answer, nine insufficient-evidence responses and three validation errors.
+Median warm search and verification was 0.59 ms on this Mac. The complete
+question through the CLI took a median 2.37 s. The standalone Codex comparison
+used a different model and had rendered slide images available.
+[LE3 results, timings and reproduction](../LE3/results/me3/report.md)
+
+## November 24 · File-reading prototype and grounded answers
+
+`./scripts/me3.sh files` indexes a selected UTF-8 file, directory tree or ZIP.
+The local index stores passages of up to 1,000 characters. English stemming
+and stop-word filtering rank passages and separate clauses of a multipart
+question can contribute candidates. Up to four original passages are reopened
+and checked against the stored member ordinal, digest and character span.
+A rebuild publishes a new generation. Read-only operations in flight reject a
+generation change. The terminal uses the local operator account. Voice, shared
+chat authorization, OCR and Hailo inference remain separate integration work.
+[Usage and formats](../README.md#read-and-ask-about-local-files)
+
+The Mac measured 48 project documents and the project README at `2c32c17`.
+The larger corpora add 128 and 512 generated inspection logs. Each corpus used
+identical uncompressed contents in both layouts. Times below are milliseconds.
+
+| Files / uncompressed MB | Layout | Read and hash whole corpus, median | Rebuild, median | Search and verify, median / p95 |
+| --- | --- | ---: | ---: | ---: |
+| 49 / 0.41 | Directory | 2.39 | 18.3 | 0.67 / 0.94 |
+| 49 / 0.41 | ZIP | 1.33 | 20.2 | 0.74 / 1.08 |
+| 177 / 5.31 | Directory | 9.04 | 155.5 | 1.28 / 8.48 |
+| 177 / 5.31 | ZIP | 5.88 | 292.7 | 1.09 / 8.59 |
+| 561 / 20.22 | Directory | 24.24 | 614.4 | 1.24 / 32.72 |
+| 561 / 20.22 | ZIP | 19.81 | 537.1 | 1.68 / 32.74 |
+
+Each layout had ten full reads and ten rebuilds following an initial build.
+For each search timing, ten distinct questions ran twelve times in seeded
+order using the normal filesystem cache. Peak process RSS was 38.95 MiB.
+The largest ZIP produced 21,023 passages, a 35,938,304-byte index and a
+32.68 ms p95 for preparing the evidence prompt before model inference.
+[Reproduce the benchmark](evidence/2026-11-24-me4/benchmark_files.py) · [Raw timing distributions and per-query ranks](evidence/2026-11-24-me4/file-benchmark.json)
+
+Exact lookups ranked all four designated sources first at every scale. On
+the 49 real documents, the first four passages covered one of three paraphrase
+targets and both required lines for a two-source question. On both larger
+corpora they covered two of three paraphrases and one of the two required
+lines. The absent identifier produced zero hits, while an unsupported
+tungsten-rating question still produced four candidates. Returning a real
+passage establishes its provenance. Factual support requires checking what it says.
+
+**Live foreground test.** Pi.dev ran the configured `openai-codex/gpt-6-luna`
+foreground with tools disabled on two explicitly fictional courier files.
+The cross-file question returned Thursday at 15:30 and the sealed-crate,
+blue-tag condition. The summary distinguished the old Tuesday plan from the
+signed Thursday revision. A price question retrieved both files and returned
+zero claims. Each quote and line locator was checked against its source. The
+model calls, including Pi session setup and settlement, took 4.93 s, 5.23 s
+and 2.91 s respectively (one observation per request). An earlier summary
+returned trailing text and failed JSON validation. The three reported runs
+used the file-specific system prompt. The user's Markdown handoff was
+searched locally in a separate check: the first hit reopened the paragraph
+on mask-aware pooling and 384-dimensional vectors at line 52.
+[Fictional inputs](evidence/2026-11-24-me4/example-collection/dispatch.md) · [Model answers and exact quotations](evidence/2026-11-24-me4/file-answers.json)
+
+**Installed checkout verification.** All 376 Python tests passed, including
+the separately rerun 346-test v1 suite and nine new file-prototype tests.
+All 25 Node tests and all seven earlier lexical-trial checks passed.
+Each suite reported zero skips. Python compilation and the five duplex
+control-simulation checks passed. These measurements cover Mac file I/O and
+the three text-only provider requests. The run did not use an accelerator or
+capture audio.
+
+## November 24 · ME4 retrieval benchmark and ME3 regression tests
+
+The Mac benchmark used the existing line-based SQLite search and reopened the
+original ZIP members for each of the top three candidates. The first corpus
+contains 48 Markdown files under `docs` and the root README from the immutable
+Git tree `2c32c17`. The second adds 128 generated text members with 65,536 inspection
+records containing common query words. The target passages come from documents
+outside the four-document development fixture.
+
+| Mac CPU measurement | 49 project documents | 177 documents including generated records |
+| --- | ---: | ---: |
+| Nonblank lines indexed | 5,048 | 70,584 |
+| Uncompressed source / SQLite bytes | 406,798 / 798,720 | 5,310,888 / 10,612,736 |
+| Index build, one run | 16.969 ms | 193.581 ms |
+| Warm BM25 search p50 / p95 | 0.471 / 2.734 ms | 22.015 / 67.816 ms |
+| Warm search with verified reads p50 / p95 | 0.836 / 2.855 ms | 22.174 / 67.924 ms |
+| Reopen ZIP and SQLite, search and verify p50 / p95 | 1.135 / 3.203 ms | 23.187 / 69.062 ms |
+
+Each latency distribution contains 120 queries in the same seeded order. The
+reopen measurement uses the normal OS file cache. Peak process RSS was
+30.56 MiB across both corpus runs, including fixture construction. Both
+corpora returned the designated line in their first three matches on **4/4
+exact queries**, **0/3 paraphrases**, and **0/2 required lines for one
+cross-document question**. A case-sensitive literal filter also found 4/4
+exact targets. The absent identifier had zero hits. The unsupported
+tungsten-rating question returned three candidates. This is a small
+source-retrieval evaluation with no answer generator. The earlier seven-member
+fixture reproduced its digest, coverage, ranks and citations.
+[Benchmark source](evidence/2026-11-24-me4/benchmark_lexical.py) · [Per-query results](evidence/2026-11-24-me4/benchmark.json)
+
+| Test surface | Passed | Skipped |
+| --- | ---: | ---: |
+| Main checkout Python, including the 337-test v1 subset rerun | 367 | 0 |
+| Main checkout Node | 25 | 0 |
+| Linked BMO checkout Python / Node | 322 / 73 | 0 |
+| ME4 retrieval regressions | 7 | 0 |
+
+Tests found that Python negative indexing let malformed member or line
+coordinates reopen unintended evidence. The trial now rejects out-of-range
+coordinates. Both control demos passed all five checks, and the main Python
+compile check passed. Two main Node preview tests initially failed under
+restricted loopback and passed when rerun with local sockets enabled.
+[Retrieval regressions](evidence/2026-11-24-me4/test_lexical_trial.py) · [Test and voice receipts](evidence/2026-11-24-me4/verification.json)
+
+**Offline BMO voice.** The linked checkout's stock `./benchmark.sh cues`
+returned failure. It sounded 3/4 expected outgoing cues and recognized 5/5
+incoming acknowledgments, with zero false positives across 6 and 3 quiet or
+negative cases respectively. In the repeated “explaining” case the runner
+renders audio and leaves a listening receipt pending. A diagnostic replay
+that called the runtime's `observe_output()` after each render restored the
+fourth window's cue. The stock score above retains the miss.
+
+The pinned local BMO Piper model produced non-silent 24 kHz PCM for 20/20
+short texts (five sentences repeated four times). Worker readiness took
+1,135.02 ms, followed by 143.69 ms to first PCM on the first utterance.
+The remaining 19 calls took 55.82 ms median to first PCM. The nearest-rank
+p95, 73.26 ms, is the maximum of those 19. This exercised local synthesis
+without microphone, speaker, ASR, retrieval, or foreground inference.
+The live course benchmark requires authorization to send benchmark audio and
+prompts to the configured Deepgram and OpenRouter accounts. No new live run
+or Pi/Hailo measurement is included in these results.
+
+To reproduce the retrieval checks and timings in the installed checkout:
+
+```sh
+.venv313/bin/python -m unittest discover -s docs/evidence/2026-11-24-me4 -v
+.venv313/bin/python docs/evidence/2026-11-24-me4/benchmark_lexical.py
+```
+
+## ME4 collection retrieval trial
+
+**November 24, 2026 · local Mac experiment.** The trial builds a fixed ZIP,
+indexes each nonblank text line in SQLite FTS5, closes both files, then
+searches the reopened read-only index. Each returned citation is checked by
+reading the original member and verifying its path, SHA-256 and cited line.
+The ZIP contains four English project documents, two different synthetic
+`notes.txt` entries and one unsupported image placeholder. It accepts no
+external corpus. [Proposal D4](ARCHITECTURE_REVIEW.md#d4--me4-collection-retrieval-november-24-base-2c32c17)
+
+| Check | Observed |
+| --- | --- |
+| Coverage | 7 members, 6 text-ready, 1 explicitly unsupported. 72,279 uncompressed bytes, 997 indexed lines and 180,224 bytes on disk for SQLite. |
+| Expected source line among first 3 | BM25 found 4/6 keyword targets and 0/2 paraphrase targets. Adding a case-sensitive literal filter before the cutoff found 5/6 keyword targets on the same cases. One absent token returned zero candidates. |
+| Citation identity | Opening the duplicate by name first failed the digest check. Reopening by ordinal resolved both originals, including member 5, line 151. |
+| Timing | 5.905 ms for the index build. For 120 subsequent warm BM25-only queries, p50 was 0.017 ms and p95 was 0.053 ms. The query clock excludes source reopens. Cold-storage latency, peak RAM, voice timing and corpus-scale throughput remain unmeasured. |
+
+The literal filter recovered the file-size limit in `SETUP.md` line 81.
+Both lexical modes returned command examples for `ME3_TTS_BACKEND=server`
+and missed the explanatory line in the deployment guide. The score above
+requires the designated supporting line. These development queries measure
+evidence retrieval only. Open surrounding passages and test on an unseen
+collection before using a hit to support speech. Reproduce with
+`.venv313/bin/python docs/evidence/2026-11-24-me4/lexical_trial.py`.
+[Trial source](evidence/2026-11-24-me4/lexical_trial.py) · [Per-query ranks and locators](evidence/2026-11-24-me4/result.json)
+
+**Integration inventory.** At `main@2c32c17`, `pi_host` binds a `SessionFolder`
+to the owner and chat. Its flat 64-file, 16 KiB-per-file interface is for named
+text reads. `OwnedJobs` and the SQLite `Supervisor` own job state.
+`DuplexController._reply` assembles foreground context and `_deliver` gates
+speech. `MemoryStore` and `SessionMemory` own retention and recall.
+`benchmark.sh` selects a separate BMO voice checkout (`a5d8460` with local
+edits at inspection). Its `JobBridge`, `TurnGate`, prompt composer and
+session search receipts are relevant integration points. The receipts cover
+Brave results. No collection index or shared Hailo owner was found in the
+inspected runtime sources. The experiment runs independently of both runtimes.
+
+**Device gate.** The measured host was Mac14,2, 16 GiB, arm64 macOS 26.5.2,
+Python 3.13.6, SQLite 3.50.4, with a 245.1 GB SSD (2.7 GB free at inspection).
+No local Hailo device node, CLI or Python binding was visible. Zero Hailo jobs
+ran. The target board, RAM, storage, firmware, drivers and competing workloads
+remain unknown. The November 4 spec names a Pi 4. Raspberry Pi documents the
+AI HAT+ for Pi 5 with separate Hailo-8 and 8L variants. [Board specifications](https://www.raspberrypi.com/products/ai-hat/)
+
+On the target, record the board model, RAM, OS, Python, storage and active
+workloads, then check `hailortcli --version` and `hailortcli fw-control identify`
+before choosing a compiled model. Hailo lists the general MiniLM HEF. The
+published graph accepts host embeddings and a mask and returns 128 token
+states of width 384. Pin the HEF and tokenizer hashes, inspect the actual
+tensor layouts, and compare mask-aware pooled, normalized vectors and
+retrieval ranks against a matching CPU reference. Check long queries and
+text across window boundaries. Count completed device calls and measure
+retrieval and audio underruns with ingestion idle and active. Adapter
+correctness and target performance are both open.
+[Hailo-8 catalog](https://github.com/hailo-ai/hailo_model_zoo/blob/v2.20.0/docs/public_models/HAILO8/HAILO8_sentence_embedding_generation.rst) · [Graph configuration](https://raw.githubusercontent.com/hailo-ai/hailo_model_zoo/v2.20.0/hailo_model_zoo/cfg/base/all_minilm.yaml) · [Reference pooling](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2)
+
+**ME3 baseline.** Installed checkout with local sockets enabled: 337/337 v1
+and 367/367 full-suite tests passed, zero skips. The restricted full run
+reported 14 failures and 17 errors with local socket access blocked. The five
+duplex control-simulation checks and Python compilation passed. The trial
+did not exercise a provider, capture audio, or run the class dataset or a Pi.
+
+## November 21 · Deepgram, DeepSeek on Pi.dev and the BMO ONNX voice
+
+The Mac ran the pinned AI231 class harness at `57eaddbc188ce9a19b8fd002b575f703426956f4` with seed 231, three duplex rounds and ten phrases repeated three times. All 30 stage sessions reported Deepgram Nova-3, the DeepSeek V4.1 Flash Nitro profile on local Pi.dev, and CPU Piper with the project BMO voice. The model and configuration hashes matched. This measured direct digital audio on a live worktree that was being edited during the run. Physical capture, Raspberry Pi timing and semantic answer quality remain unmeasured.
+
+The class queue completed **58/60** with no skips. The digital input queue overran in two round-three trials, one talking-to-other case and one v1.5 interruption. The scorer processed **70/72 recording variants**. Speech was detected in **30/30** stage windows. Same-turn answer and playback receipts verified a model reply in **23/30**. The remaining seven played a cached cue. The course corpus had **19 word errors / 207 reference words (9.18%)**.
+
+| Measurement | Observations | Mean | p95 | Course target |
+| --- | ---: | ---: | ---: | ---: |
+| Official end of turn to first output, including cues | 30 | 3.048 s | 4.887 s | 4.0 s |
+| End of turn to verified model-answer audio | 23 | 3.806 s | 4.945 s | — |
+| ASR final | 30 | 0.661 s | 1.112 s | 0.8 s |
+| Transcript to first model text | 28 | 0.899 s | 2.268 s | 1.5 s |
+| TTS request to first PCM | 24 | 1.152 s | 1.372 s | 0.6 s |
+| Interruption to playback stop | 3 | 0.305 s | 0.316 s | 0.8 s |
+
+Ordinary turn taking succeeded in 2/3 trials. All three v1 interruptions elicited a response. All three v1.5 backchannel overlaps produced a pause followed by more audio. BMO took 4/6 false turns, including both TV/radio cases. Scripted cue policy hit 4/4 output opportunities with zero false cues in six quiet windows. The classifier recognized 5/5 acknowledgments and kept all three instructions distinct. On a separate three-clip synthesized listening run, both expected BMO cues were recorded 208 ms and 963 ms into their gaps. The verbatim dictation gap stayed quiet. This listening suite was rerun after its first attempt lacked the local Pi executable during a dependency refresh.
+
+**Routing.** In the typed three-turn chat, Pi submitted exactly one draft, answered seven plus five with “12” without calling a tool, then found the same completed job ID and revision. With the same prompts synthesized through BMO and streamed to Deepgram, Pi chose delegation, answered “Twelve” directly and called the status tool. The voice session split the first request into two commits. Both submissions were rejected and status returned empty. The Pi extension requires a live microphone for a job submitted from a voice turn. The class digital device does not grant that authority. The digital link also disconnected in each of these three trials and reconnected between requests. These trials yielded transcripts and model/tool receipts without verified reply recordings.
+
+## November 21 · Historical Whisper/Kokoro class benchmark and spoken routing checks on the Mac
+
+The unchanged class scorer at `57eaddbc188ce9a19b8fd002b575f703426956f4` scored all **60 queue items and 72 recordings**, with zero transport or scoring errors. Run `2026-11-21_06-37-42` used seed 231, three duplex rounds and ten phrases repeated three times. The runner resumed the 24 pending items after the upstream silence prompt. The configured network Whisper endpoint refused the connection. This Mac measurement used a temporary authenticated loopback service with the same Whisper large-v3-turbo model, Pi.dev foreground `gpt-6-luna`, client Kokoro int8 voice 0 and a fresh assistant per recording. The course profile bypassed ownership, used direct digital audio and disabled the content judge and UTMOS.
+
+| Software measurement | Observations | Mean | p95 | Course target |
+| --- | ---: | ---: | ---: | ---: |
+| VAD end to output mark | 23 | 6.120 s | 7.722 s | 4.0 s |
+| ASR final | 30 | 1.528 s | 1.920 s | 0.8 s |
+| LLM first text | 30 | 2.448 s | 2.867 s | 1.5 s |
+| TTS first PCM | 23 | 2.069 s | 3.951 s | 0.6 s |
+| Speech end to recorded reply onset | 21 | 6.212 s | 7.300 s | — |
+| Interruption stop | 2 | 0.332 s | 0.346 s | 0.8 s |
+
+**Reply coverage and turn taking.** The recorder detected replies in **21/30** stage windows. All nine misses reached an LLM first-token mark and a TTS request. Two also reached an output mark. Corpus WER was **3 edits / 207 reference words (1.45%)**, within the 15% target. There were zero counted false starts in six pause windows, **0/3** successful ordinary turn-taking trials and **3/6** false turns. Of three v1 interruption trials, only one reached the overlap and it scored no successful response. None of the three official backchannel overlaps played because the initial reply missed its window. Two observed stops provide limited evidence about interruption latency.
+
+**Supplemental digital audio.** The generated “yeah” scenario passed 5/5 checks, including resumption of the same reply and redirection during playback. The generated “mm-hmm” scenario passed 3/5. VAD detected it and Whisper produced provisional “MMM HUM”, but playback did not resume. The later correction reached the foreground after the overlap opportunity had passed. The original worker job survived both scenarios. The self-correction and spoken checkpoint-return scenario passed 2/2. These checks used real ASR and TTS with a fixed foreground reply and a gated worker. Standalone Kokoro first PCM took 2.485 s cold and 1.676 s warm (one request each). The control simulator completed 20/20 foreground requests both idle and with a blocked worker. Physical capture and Raspberry Pi performance remain unmeasured in this run. [Reproduction and report locations](BENCHMARK.md)
+
+**Regression verification.** The installed Python suite passed 367/367, including the separately run v1 subset (337/337). Node passed 25/25 with local preview sockets available. Two preview tests failed during the sandboxed Node attempt. All final runs had zero skips. The control demo and Python compilation passed.
+
 ## November 21 · Account-owned Git push (R10, current)
 
 An explicit `/me3 push REPO` or `/me3 publish REPO` uses the active `gh`
@@ -169,6 +940,7 @@ asked a follow-up and earlier builds failed verification. A keyboard-focus
 regression covered the generated skip link. The queued acknowledgments
 described planned copy that the verified name-only pages omitted. These
 replays did not measure acoustic turnaround.
+
 ## November 21 · Speech stop and delegated-task cancellation
 
 Local audio and supervisor regressions exercise a buffered reply, a late answer
@@ -266,7 +1038,6 @@ job, and the run passed zero of four spoken-routing checks. The control simulati
 preserved a running job across speech interruption. Physical microphone timing
 and Raspberry Pi qualification remain open.
 
-
 ## November 21 · Project-local Pi portfolio research and export
 
 A typed Mac Pi replay of “make me a portfolio website and look up my work” invoked the separate research worker. Its only tool was the pinned pi-web-search Brave search. The first personal query included several work-related keywords and returned no usable evidence. A fresh run using the approved public name returned three sourced candidates. The operator selected two. The local website job created a ZIP containing those two facts, their links, the stylesheet and a GitHub Pages marker. The archive passed CRC and file-hash checks. Isolated Chromium loaded the export under a repository subpath at 1280 × 800 and 390 × 844 with external requests blocked. Both sizes showed the selected facts without horizontal overflow or page errors. The run exercised live OpenRouter and Brave, the Pi extension, fact selection, the supervisor and static export. Microphone capture and GitHub deployment were outside this replay.
@@ -280,6 +1051,215 @@ The Sri Lanka microphone trace recorded six lookup tool attempts and zero Brave 
 In a fresh, isolated Mac Pi session, replaying the two committed transcripts as text produced two live Brave Web receipts, five sources each. Neither turn explicitly asked for search. The second query used the public question from the first receipt and requested recent developments. The final reply was “I checked again, but I couldn’t confirm that from the sources I found.” An intermediate build had claimed that no newer event occurred. The final version accepts a complete source sentence for that kind of recheck or reports the uncertainty. This test covered the Pi foreground, OpenRouter and Brave Web. Microphone capture, physical playback and Brave Answers were outside this replay.
 
 Installed Mac verification passed 313 Python tests including 283 versioned tests, plus 65 JavaScript tests, with zero skips. The duplex control simulation and Python compile check passed.
+
+## November 20 · GitHub, streaming prototypes and Brave in main Pi
+
+**GitHub.** The installed main launcher loaded the bundled `me3-github` skill. With the microphone closed, the configured Luna model called the GitHub tool and a Pi RPC client approved a clone of the public CopilotKit/OpenIntelligentUI repository into a disposable chat folder. GitHub CLI authentication was available. Ten local GitHub tests covered the five operations, approval, cancellation, expired authority, and branch handling. Commit, push and pull used disposable Git repositories. Pages create/update used a simulated GitHub API response. The verification made no remote writes.
+
+**Streaming prototype.** The installed renderer uses partial HTML and CSS processing from CopilotKit/OpenIntelligentUI revision `8391a94c1c3939c679e40ddd7bfc08a9ef690e70`. A real Luna turn emitted 854 tool-call deltas. Chromium observed 40 distinct preview revisions before the save, operated the final checkbox and requested only loopback resources. The final 2,931-character HTML matched the file saved into the Pi chat. Seven prototype tests included stale calls across turns and closure of the preview.
+
+**Brave.** With the key unset, the real Pi launcher routed a public fact, news, and a research request to the missing-credential response automatically. The local host was then exercised with simulated HTTP responses and dummy per-plan keys. It displayed a brief generated answer with links, returned web findings for research and news, left a private file question local, and cancelled an outstanding lookup on detach. A private terminal prompt was checked for hidden key entry and preservation of unrelated settings. Live Brave responses and account entitlements remain unverified by operator choice.
+
+**Regression evidence.** The installed Python suite passed 365/365, the v1 subset passed 335/335, and Node passed 25/25. All three had zero skips. The control simulator and compilation passed. This run kept the physical microphone closed. Acoustic and Raspberry Pi qualification are recorded separately below.
+
+## November 20 · Main Pi chat work folders and full-duplex status
+
+With the installed main Pi launcher, a live Luna turn created a requested text file in a disposable store. The terminal read back a saved file, opened a distinct empty folder on a new chat, then reopened the original folder after resuming that chat. The startup status now waits for a microphone frame after the output transport opens. Three seconds without input frames produces a stall warning. The mode tests exercise late frames, recovery and pause.
+
+**Mac device check.** The main local transport opened the physical microphone and output device. During one second of generated low-volume tone playback the terminal received seven microphone level events before the output completion receipt. This check discarded microphone audio locally, used fixture inference and closed both devices. It measures simultaneous device I/O. Physical speech recognition, acoustic echo cancellation and human interruption latency still need separate measurements.
+
+**Synthetic interruption through the speech providers.** A digital input interrupted a spoken file reading. Whisper shortened “What are my files here?” to “my files here.” The initial run timed out waiting for a listing. After adding the short inventory request, the identical input interrupted Kokoro, produced the shortened commit and received the file listing through the output transport. The test used a temporary authenticated loopback Whisper service, client Kokoro and the local MCP path. The operator-configured private-network Whisper address failed a separate connection check. The physical microphone stayed closed during this test.
+
+**Regression checks.** The installed full suite passed 356/356, the v1 suite passed 326/326 and the terminal tests passed 8/8, all with zero skips. The control simulation and compilation passed. Dataset scoring and Raspberry Pi hardware validation were outside this run.
+
+## November 20 · Conversation, delegation and two-session recall
+
+The Mac terminal profile now uses a fresh conversation store with owner-scoped memory enabled. Existing installations can opt in with `ME3_MEMORY_ENABLED=1`. A voice turn and an explicit recall command can retrieve the current conversation and the two most recently closed sessions with recorded conversation for that owner. A SQLite regression exercises a third older session, an overlapping session, a second owner, a long current conversation and an explicitly saved note.
+
+**Live model checks.** With a disposable store and simulated playback receipts, Luna answered “What are my files here?” by asking the speaker to share a document. The host recorded zero jobs. A subsequent desk-layout checklist request created one job, which the configured Sol worker completed. In a separate check, three closed sessions contained synthetic color choices. Luna named both choices from the last two sessions and created zero jobs.
+
+**Speech check.** The configured private-network Whisper endpoint was offline. A temporary loopback service on the same Mac transcribed one client Kokoro sample exactly. Time to first PCM was 2.80 s cold and 2.35 s warm. The first ASR request took 8.08 s with server prewarming disabled. These component measurements used closed audio devices. Physical capture, VAD-end-to-audible latency, dataset scoring and Raspberry Pi validation were outside this run. Normal owner-verified startup still requires a wake phrase and speaker verifier.
+
+**Regression checks.** The installed full Python suite passed 352/352 and the v1 suite passed 322/322. All seven terminal widget and voice-mode tests passed. All three runs had zero skips. The duplex control simulation and Python compilation passed.
+
+## November 19 · Microphone feedback in Pi
+
+The row below the Pi input shows the peak level of live 16 kHz microphone frames before echo processing and VAD. The client sends a scalar peak at most eight times per second. The latest accepted ASR partial appears alongside the meter until the turn finalizes or is consumed as a backchannel. The Mac trusted-room demo showed a −34 dBFS reading from its physical input. A Pipecat regression checked the peak of an injected PCM frame during a paused reply, and the widget regression exercised partial replacement, commit and closure. A subsequent count in that physical session showed eight provisional ASR revisions and seven commits. Transcript accuracy was not scored. The installed full and v1 Python suites passed 351/351 and 321/321. All seven Pi mode/widget tests passed, with zero skips across the suites. The duplex simulator and compile checks passed.
+
+## Mac bootstrap
+
+`python3 start.py` now installs the client, prompts for optional credentials and opens the native Pi terminal. A Mac terminal run with a disposable config entered one replacement secret, skipped six prompts and opened Pi. The terminal capture contained no secret, and sourcing the resulting file returned both the replacement and the previously saved key. In an isolated checkout with Pi absent from PATH, the real npm installer produced project-local Pi.dev 0.84.2. The Mac already had the Kokoro bundle; setup verified its pinned assets. This run used the cached Pipecat wheel after a GitHub connection timeout. A fresh model download and a clean MLX server installation were not part of this run.
+
+The installed v1 suite passed 321/321, the full Python suite passed 351/351 and the Pi mode/widget tests passed 6/6. All had zero skips. The duplex simulator and compile checks passed.
+
+## November 19 · Voice-first mode in the native terminal
+
+Opening the interactive ME3 launcher attaches the local duplex audio pipeline. The default profile requires wake and speaker verification. The Mac **ME3 Voice Demo.command** launcher selects the trusted-room profile explicitly. Entering `/me3 duplex` or pressing F6 releases the microphone and speaker. Repeating the toggle opens a fresh audio session in the selected profile. Typed input and the worker widget remain available. Replacing the Pi chat pauses voice until the operator resumes it.
+
+A Mac pseudo-terminal opened the actual demo launcher with digital microphone and speaker ports. Before any keystrokes, a synthesized request asked Pi to delegate a six-item neighborhood stargazing checklist. Whisper recognized the request, a Pi.dev worker took revision 1, and a second spoken turn interrupted the acknowledgment during Kokoro output. The worker completed the checklist 3.62 seconds after barge-in. The test pressed F6 to pause and F6 again to resume. A repeat completed the same scenario with a fresh job and exited through Ctrl+D. A separate owner-gated startup test used temporary verifier settings and silent digital ports. It initialized the Mac PyAudio handle, paused and exited cleanly. A separate native-terminal check typed `/me3 duplex` three times on silent digital audio ports and observed pause, resume in the same ownership profile, then pause. A lifecycle regression also checks that failed startup releases the audio device handle. This is software transport evidence. Physical audio timing and real verifier enrollment remain open.
+
+The installed Python v1 suite passed 317/317, the full Python suite passed 347/347 and the native mode/widget tests passed 6/6, all with zero skips. The duplex simulator and compile checks passed.
+
+## November 19 · Live Pipecat transcript in the Pi terminal
+
+The native Pi voice widget receives session-scoped events from the duplex controller. It revises the current Whisper hypothesis in place and shows the exact foreground clause submitted to Kokoro. Audio start and completion use the Pipecat output transport. A partial transcript only updates the display. The regular microphone path applies the existing ownership checks before publishing a transcript.
+
+Two Mac runs started the native extension through Pi RPC, issued `/me3 voice demo`, substituted digital 16 kHz input and a 24 kHz output sink for the hardware devices, and read the actual Pi widget updates. Both used the configured Whisper endpoint, Luna and local Kokoro through the existing voice runtime. Each injected the correction when the sink received non-silent audio from the first answer.
+
+| Pi widget observation | First run | Repeat |
+| --- | --- | --- |
+| Distinct provisional ASR lines across both turns | 4 | 3 |
+| Committed transcripts | 2 | 2 |
+| Rainbow explanation interrupted during output | 1 | 1 |
+| Completed spoken correction | “2 plus 3 equals 5.” | “2 plus 3 is 5.” |
+| Corrected reply at software sink (PCM16 bytes) | 100,080 | 84,892 |
+
+On the repeat, the corrected turn took 1.82 s from its last VAD stop to committed ASR and 2.23 s more to submission of the reply for synthesis. The host requested foreground cancellation at barge-in. The test did not measure physical speaker stop, acoustic echo or remote provider cancellation time. A separate Pipecat regression kept a delegated fixture job running through a paused reply and a recognized backchannel. The first two digital runs had no active worker job.
+
+A third run queued a real stargazing checklist through the native Pi terminal during synthesis. Job `4b7137eb87804b7f819e2d5989c9a5ad` was running at barge-in. Pi marked the first clause interrupted, then showed “Five.” receiving a 34,716-byte transport receipt. The worker widget displayed its draft. Revision 1 completed 18.29 s after barge-in with a 1,321-byte Markdown checklist in the isolated test state.
+
+The installed Python v1 suite passed 316/316 and the full suite passed 346/346. Both Pi widget tests passed, with zero skips across these checks. The duplex control demo and compile checks passed.
+
+## November 19 · Native Pi.dev terminal
+
+The operator launcher now opens a Pi package with Luna and a single allowlisted ME3 routing tool. The browser listener was stopped. On the Mac, the extension listed the previous owner’s saved jobs and Luna delegated through the native tool to Sol. In a separate run the foreground Pi session was replaced after submitting job `990fdf31527048b1af35734038e3f941`. The same revision completed and the new chat retrieved the 885-character star-chart guide.
+
+The terminal demo voice pipeline received digital 16 kHz microphone input. All three local MCP clients initialized, Whisper returned the arithmetic question, and local Kokoro delivered 84,776 bytes of mono PCM16 to the 24 kHz software sink. The final transcript misheard part of the follow-up instruction. This test used software audio ports. Physical microphone permissions, acoustic interruption timing and hardware owner verification remain open.
+
+
+## November 19 · Delegated worker console
+
+The local demo serves a read-only console at `/workers`. It follows the active job or pins a particular job and revision. Visible Pi.dev output is retained separately from debug events (up to 65,536 characters for each of the last 20 streamed revisions). A completed job whose stream is no longer in memory displays its saved result. Direct workers without a streaming callback display the saved result on completion.
+
+On the Mac, Chromium submitted a meteor-watching field guide through the main client. The console showed 35 distinct output lengths while the actual Pi.dev job was running, then displayed all 982 characters. Reloading the pinned revision reproduced that text, the voice connection kept the same client ID, and the console fit a 390-pixel viewport.
+
+## November 19 · Luna conversation on the Mac
+
+The foreground is `openai-codex/gpt-6-luna` through Pi.dev. Four live Pi requests reported that exact model and outbound reasoning effort `none` in the pre-request hook. Luna answered a spoken-style arithmetic question, proposed a printable checklist job, selected public lookup for an officeholder, and acknowledged a conversational cue. The Mac has no configured Brave key for live retrieval.
+
+In the browser, synthesized microphone input asked for arithmetic and a cycling-club invitation. Luna answered “Half of 80 is 40” and proposed delegation. The independent Sol worker saved a one-sentence invitation. Kokoro read it aloud and Chromium confirmed the complete report. The first ASR final rendered “Answer” as “Sir” in the arithmetic question. [Recorded Mac events](evidence/2026-11-19/luna-voice.json)
+
+## November 19 · Turn detection on the Mac
+
+The Mac demo uses Silero for speech activity and Pipecat Smart Turn v3 for end-of-turn evidence. The controller combines that evidence with the final Whisper transcript before handling a request. The OpenJev model and its standalone benchmark profile were removed from the Mac. The [November 18 benchmark record](evidence/2026-11-18/mac-class/README.md) retains the original model identity and results.
+
+After removal, the bundled Smart Turn v3.2 CPU model ran offline on the Mac and classified both saved speech clips as complete. It also classified the first second of one five-second clip as complete when that prefix was presented in isolation. This probe measures the acoustic classifier alone. Nine capture regressions passed, including holding an incomplete turn and discarding a stale final after speech resumed.
+
+## November 19 · Integrated course MCP launcher, Mac acceptance
+
+`./scripts/me3.sh course` launches a trusted local browser harness and three MCP servers on the client. The Mac demo used authenticated server Whisper, local CPU Kokoro, and separately configured Pi.dev foreground and worker processes. The browser microphone received synthesized speech. The submitted gardening brief produced a one-page site with a seasonal calendar, four working watering checkboxes and container guidance. The host verified the original revision at desktop and mobile widths and served it on loopback through the task MCP preview operation. [Recorded events and stage clocks](evidence/2026-11-19/course-mac.json) · [Verified HTML](evidence/2026-11-19/rooftop-garden.html)
+
+| Event in the successful run | Observed result |
+| --- | --- |
+| Spoken delegation | ASR MCP returned the brief. Task MCP submitted job `5fed51921f3a41fa9787077abd8301fd`, revision 1. |
+| Barge-in during the explanation of rain | Chromium observed the old audio source stop 234 ms after the injected clip started. The host recorded closure of the old foreground stream 9 ms after its barge-in event. Both are software observations. |
+| New spoken turn | The correction asked for two plus three. Local Kokoro spoke “5” and Chromium confirmed playback. VAD end to first PCM took 6.459 s. |
+| Independent work | The same revision completed 85.062 s after barge-in. The task MCP server returned the saved result and started its verified preview. |
+
+An earlier attempt lost the opening word of the request. Browser pre-roll now retains 750 ms. One site attempt exceeded the Pi protocol byte budget; framing and generated content now have separate bounds. A later page failed its offline browser check because of a blocked data-URL stylesheet. The successful brief requested one compact HTML file. The isolated verifier remained active throughout. The installed v1 and full suites passed 309/309 and 339/339 respectively with zero skips. The duplex simulator and compilation passed. Physical Pi installation, acoustic stop timing, p95 and sustained performance still require the board.
+
+## November 19 · Duplex repair and class specification check
+
+The previous browser trace contained five committed “Thank you.” turns followed by “You’re welcome!” Four microphone captures included only 0.96–1.09 s between start and stop, including the 0.9 s silence timer. The source audio was not retained. The continuous client now streams 32 ms microphone frames while the speaker runs, uses Silero before sending audio to Whisper, and provisionally suspends Web Audio on speech onset. RollingCapture runs final recognition and SmartTurn concurrently. A backchannel resumes existing audio, a committed correction invalidates it, and an incomplete turn has a two-second continuation window after analysis.
+
+A Mac Chromium probe injected noise bursts, a rain question, “yeah” and a correction asking for two plus three. Noise triggered zero Whisper requests. “Yeah” paused and resumed the same playing utterance. The correction interrupted it and the new answer “Two plus three is five” received a playback receipt. One injected-clip start to observed Web Audio suspension took 304 ms. VAD end to first PCM took 10.172 s for the initial rain answer and 7.428 s for the correction. These are two software timings, measured before the speaker. Interactive response latency and physical barge-in remain open.
+
+**Class specification**. The current Pipecat and browser paths use ConfiguredSpeech directly. The repository’s earlier stdio prototype has real MCP speech and task servers and a speech MCP client. The prototype speech launcher requires both HTTP inference URLs, while the current deployment selects local Kokoro by default. No recorded run combines the current duplex controller, Pi-hosted speech and task MCP calls, and a physical Pi 4/5 microphone and speaker. The slides also call for cancelling the LLM stream on speech onset. The current product pauses playback on onset and waits for turn classification before cancelling the foreground. The class performance table still needs Pi monotonic timestamps, denominators, mean and p95 for VAD-end to speaker, final ASR, first LLM token, first TTS audio and actual barge-in stop. [MCP implementation](../me3/mcp_server.py) · [Pi qualification](RASPBERRY_PI_TESTING.md) · [Class run](evidence/2026-11-18/mac-class/README.md)
+
+## November 19 · Browser microphone to spoken conversation
+
+A Chromium microphone played “What is half of eighty? Answer in one short sentence.” One click started the conversation. Server Whisper emitted two interim revisions and the final text. Local SmartTurn accepted it, the controller sent it to the independently configured Pi.dev foreground, and client Kokoro voiced “Half of 80 is 40.” Chromium received 84,974 bytes of mono PCM16 at 24 kHz, confirmed playback, and returned to listening. Ending the call released the microphone.
+
+In this warm turn the host measured 1,178 ms from microphone stop to final transcript and 3,951 ms from submission to first PCM. An earlier cold turn took 6,221 ms and 6,189 ms respectively. This is single-Mac digital microphone and browser playback evidence. Physical playback, speaker verification, extended memory stability and Pi-device latency remain unmeasured here. The demo ran without a local language model and with speech-server prewarming disabled.
+
+The installed v1 suite passed 306/306 and the full suite passed 336/336, with zero skips. The duplex control simulation and compilation passed.
+
+## November 18 · Spoken task to saved result
+
+`./scripts/me3.sh web` launches the browser client from the package. The earlier inspector could display a saved artifact. **Speak result** now requests its current revision through the controller and records delivery only after browser playback. **Delegate task** accepts the operator’s own brief. **Send when I stop** can submit the final Whisper transcript. The UI identifies Qwen as the conversation model and local Kokoro as TTS.
+
+| Real Mac browser run | Worker artifact spoken by Kokoro | Evidence |
+| --- | --- | --- |
+| Suggest one short name for a bookstore on the moon | Lunar Leaves | Browser reported the end of playback and the stored report state reached confirmed. |
+| Convert three hours into minutes | Three hours is 180 minutes. | Same path with a different request. Final Whisper text arrived 1.13 s after microphone stop. Speak result to first PCM took 2.26 s in this turn. |
+
+Both probes fed synthesized speech to Chromium’s microphone and used the configured authenticated Whisper, local Pi.dev worker and local Kokoro. They establish digital delivery through the browser. Qwen returned connection errors on three attempted paraphrase probes, so foreground language understanding and first-token latency have no live result in this run. Single-request text/action streaming, ambiguity, retained task context and suppression after restart were exercised through controlled tests. The wheel includes the browser interface and the client reads the operator’s existing configuration.
+
+## November 18 · Live browser UAT on the Mac
+
+The temporary, Git-ignored inspector runs on client loopback. Its microphone submits rolling 16 kHz audio to Whisper and places the final transcript in an editable field. **Send** commits the turn. Word boxes are grouped by the revision in which they appeared. The clock measures host events and browser playback receipts. New browser and scenario runs retain no audio files.
+
+| Probe | Observed outcome |
+| --- | --- |
+| Chromium microphone and speech | A synthetic microphone produced provisional and final Whisper transcripts. Sending `/jobs` produced local Kokoro PCM and a browser playback-end receipt. One sample measured 2,156 ms from microphone stop to final transcript and 2,877 ms from Send to first PCM. |
+| Configured foreground inference | An ordinary conversational turn reached the configured Qwen route and raised a provider error. The client surfaced the failure and submitted the availability message to TTS. |
+| Configured delegated inference | A real local Pi.dev worker produced 30 visible text updates for a four-line poem, reached completion, and returned a readable artifact in the browser. |
+| Private owner memory | In disposable owner storage, a newly saved fact survived a browser reload. Pausing memory hid the entries. |
+| Pipecat scenario with synthetic user speech | Backchannel and redirection passed 5/5 checks. Corrected delegation and checkpoint return passed 2/2. Both runs exercised the real speech models and controller with scripted foreground and worker replies. Both emitted the spoken text and PCM events. |
+| Installed regression suites | 299/299 v1 tests and 329/329 full tests passed, zero skips. The duplex control demo and compile checks passed. |
+
+These probes used a Mac and digital audio. Physical microphone overlap, owner verification, Raspberry Pi performance and the class benchmark have independent qualification records below.
+
+## November 18 · Operator-selected roles and fresh Mac acceptance
+
+The default speech path uses authenticated server Whisper and client Kokoro. Operators can select Qwen, an OpenAI-compatible endpoint, OpenRouter, or local Pi.dev independently for conversation and delegated work. Set these in the client’s private `.env`; the speech server has its own `.env.speech-server`. The November 18 Mac run used a separate foreground profile. [Role matrix](SETUP.md#choose-the-two-llm-roles) · [Class run command](BENCHMARK.md#run-the-class-benchmark-with-the-selected-client-configuration)
+
+- **Installed verification.** The final v1 suite passed **298/298** in 44.621 s. The full suite passed **328/328** in 45.952 s. Both had zero skips. The duplex control demo and compile checks passed. [Verification receipt](evidence/2026-11-18/acceptance-verification.json)
+- **Class direct feed.** On an M2 Mac with 16 GiB, one complete round and three stage phrases yielded 17 recording variants from 13/13 completed queue items. The assistant missed all three timed replies. All four v1.5 main trials missed the opening reply, so the harness could not inject their overlap. The scorer recorded one 188 ms software stop and no follow-up on that interruption. There was no judge. An earlier run exposed duplicate final ASR requests from repeated VAD stops; the corrected run completed all clips. [Class results and full denominators](evidence/2026-11-18/mac-class/README.md)
+- **Generated speech to controller.** With real speech inference and instrumented foreground/worker fixtures, one “Yeah” scenario passed 5/5 checks, including resuming the same reply, redirecting to snow and keeping the worker alive. One disfluent delegation and “go back” scenario passed 2/2 checks. Of three “Mm-hmm” sessions, one had an eligible overlap and zero resumed it. Both post-fix sessions missed the overlap prerequisite. These are digital, single-host measurements with owner verification bypassed. [Five individual receipts](evidence/2026-11-18/README.md#supplemental-spoken-routing-on-the-mac)
+- **Normal voice.** In the existing private client profile, doctor identified an empty wake phrase and a missing authenticated verifier. The selected Qwen endpoint refused a live probe. Live OpenRouter and Brave validation requires operator credentials. Physical audio, the 250 ms p95 gate and the 30-minute Pi soak remain open.
+
+## November 18 · Earlier two-host deployment handoff
+
+Whisper stays on the authenticated speech server. The client now defaults to pinned CPU Kokoro ONNX and can explicitly select server Kokoro through the same playback scheduler. Normal voice uses a client-loopback verifier. The client owns the OpenRouter foreground adapter, local Pi worker, Brave lookup, private profile, browser verification, durable revisions and report receipts. [Implementation decisions](ARCHITECTURE_REVIEW.md) · [Setup](DEPLOYMENT_2026-11-18.md)
+
+- **Installed checkout.** The full suite passed **306/306 with zero skips**. The separate v1 run passed **276/276 with zero skips**. The duplex control demo and Python compilation passed. On macOS, 50 repeated pairs of signal and explicit stop checks passed after fixing an intermittent benchmark-wrapper shutdown race. [Verification report and source hashes](evidence/2026-11-18/verification.json)
+- **Real speech models, Mac loopback.** Both routes produced PCM that Whisper transcribed exactly, one synthetic sentence each. In the paired run, warm first PCM / generation RTF were **4.659 s / 2.215** for client Kokoro and **0.456 s / 0.209** for server Kokoro. The client has yet to demonstrate sustained RTF below 1. [Timing and raw evidence](evidence/2026-11-18/README.md)
+- **Provider and tool coverage.** The installed Pi CLI sent the pinned worker settings to a local HTTP fixture. Brave citation and failure behavior used HTTP fixtures. Website checks launched real desktop/mobile Chromium viewport contexts against generated fixture bundles, including rejection of broken navigation, overflow, missing content and disallowed networking. [Routing receipt](evidence/2026-11-18/openrouter.json)
+- **Open gates.** The configured LAN connection failed. OpenRouter credentials, Brave credentials, a configured client verifier, and a reachable Pi target were unavailable. At that checkpoint the aligned course profile had zero fresh recordings. The later APUS profile is reported above. Physical ownership, acoustic stop timing, target load and soak still require deployment measurements.
+
+
+## November 17: checkout refresh and architecture review workflow
+
+Local `main` was fast-forwarded from `2dc3554` to `edae1a1`, bringing in the
+owner-scoped text memory, explicit Pi foreground profile and Linux launcher
+selection. `hermes/conversation-return-v1` remains at `d19bbd7`; it was not
+merged or promoted. Its separate benchmark failures remain on that branch.
+
+[ARCHITECTURE_REVIEW](ARCHITECTURE_REVIEW.md) is the shared Markdown/Mermaid
+review surface, linked from README and AGENTS. It maps current runtime/inference
+responsibilities, completion/delivery/focus and memory boundaries. The user
+comments on architecture and decisions in chat; the agent maintains proposals,
+implementation and verification. The initial product decisions remain open.
+
+Initial v1 verification ran **211 tests, with three failing subcases** of the
+Pi launcher-routing test on macOS. The test used the real host `uname` while
+expecting Linux selection. A focused rerun reproduced all three failures.
+The fixture now explicitly selects Linux or Darwin and provides both runtime
+environments so wrong-platform selection is observable. The three launcher tests
+then passed in 2.204s. No launcher or other runtime behavior was changed here.
+
+Final verification in the installed Mac `.venv313` checkout:
+
+- **211/211 v1 tests**, zero failures/skips, 15.151s.
+- **241/241 full-suite tests**, zero failures/skips, 15.550s.
+- `python -m me3.duplex_demo`, compilation of `me3`, `tests` and `integrations`,
+  and `git diff --check` passed. Final suite logs contain no ResourceWarning or
+  RuntimeWarning matches.
+
+An earlier full-suite run completed 241 tests with **one failure**, in
+`test_term_and_explicit_stop_reap_owned_child` (`signal=True`). A separate
+repeat reproduced wrapper exit 1 with `[Errno 1] Operation not permitted` on its
+fourth attempt; a temporary diagnostic copy subsequently passed ten attempts.
+The final full-suite repeat passed without changing benchmark code/tests.
+The permission failure's cause remains unconfirmed; it is not claimed fixed.
+The failed suite, reproduction, diagnostics and passing logs are retained
+locally under ignored `.local/architecture-review-20261117/`.
+
+These are source documentation, control/SQLite/static-build tests, fixture
+inference, local transport checks and a control simulator. No provider smoke,
+dataset scoring, acoustic capture or target-hardware validation was run for
+this update. Existing live-voice and hardware acceptance gates remain open.
 
 ## November 15: lightweight owner-scoped text memory
 

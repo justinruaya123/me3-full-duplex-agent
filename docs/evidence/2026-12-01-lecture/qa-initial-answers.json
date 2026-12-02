@@ -1,0 +1,132 @@
+{
+  "attention-cat": {
+    "status": "cited_answer",
+    "model_called": true,
+    "claims": [
+      {
+        "text": "The word “its” only makes sense because of “cat,” so attention points most strongly from “its” back to “cat” to capture that dependency.",
+        "id": "3a4c4ef861fa413494795a290840de20.7",
+        "path": "versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf",
+        "member": -1,
+        "sha256": "c8ad26cd2a8f391e89203db91b485a008c28de9a65001127df68aea0c05c1c92",
+        "page": 7,
+        "bbox": [
+          89,
+          367,
+          975,
+          465
+        ]
+      },
+      {
+        "text": "The guide explains that attention weights are learned measures of which words matter to other words.",
+        "id": "3a4c4ef861fa413494795a290840de20.7",
+        "path": "versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf",
+        "member": -1,
+        "sha256": "c8ad26cd2a8f391e89203db91b485a008c28de9a65001127df68aea0c05c1c92",
+        "page": 7,
+        "bbox": [
+          89,
+          208,
+          976,
+          357
+        ]
+      }
+    ],
+    "evidence_count": 4,
+    "prepare_ms": 1281.28,
+    "image_count": 4,
+    "model_ms": 13728.65,
+    "prompt": "In attention, why does its point at cat?",
+    "retrieval_ms": 34.98,
+    "candidates": [
+      {
+        "path": "versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf",
+        "page": 7
+      },
+      {
+        "path": "versions/2026/theory/transformer/slides/transformer.pdf",
+        "page": 7
+      },
+      {
+        "path": "versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf",
+        "page": 10
+      },
+      {
+        "path": "versions/2026/theory/transformer/slides/transformer.pdf",
+        "page": 15
+      }
+    ]
+  },
+  "cnn-orange": {
+    "status": "cited_answer",
+    "model_called": true,
+    "claims": [
+      {
+        "text": "The orange dot marks the selected output unit; orange dots on the lower layers show units that influence it. Together, those input units are its receptive field.",
+        "id": "3a4c4ef861fa413494795a290840de20.115",
+        "path": "versions/2026/theory/cnn/slides/cnn.pdf",
+        "member": -1,
+        "sha256": "cea544ad2dfa22f85eaa58b359d25ad6a3dcc4c3e9830e80fb4d077a8e1c5f5b",
+        "page": 8,
+        "bbox": [
+          343,
+          388,
+          684,
+          847
+        ]
+      },
+      {
+        "text": "The diagram shows that the receptive field widens with depth: with a 3 × 3 kernel, the marked span grows from 1 unit at the top layer to 3 in the middle and 5 at the bottom.",
+        "id": "3a4c4ef861fa413494795a290840de20.115",
+        "path": "versions/2026/theory/cnn/slides/cnn.pdf",
+        "member": -1,
+        "sha256": "cea544ad2dfa22f85eaa58b359d25ad6a3dcc4c3e9830e80fb4d077a8e1c5f5b",
+        "page": 8,
+        "bbox": [
+          273,
+          247,
+          688,
+          848
+        ]
+      },
+      {
+        "text": "Before max pooling, the example’s receptive field is 3.",
+        "id": "3a4c4ef861fa413494795a290840de20.132",
+        "path": "versions/2026/theory/cnn/slides/cnn.pdf",
+        "member": -1,
+        "sha256": "cea544ad2dfa22f85eaa58b359d25ad6a3dcc4c3e9830e80fb4d077a8e1c5f5b",
+        "page": 25,
+        "bbox": [
+          321,
+          411,
+          933,
+          832
+        ]
+      }
+    ],
+    "evidence_count": 4,
+    "prepare_ms": 1997.29,
+    "image_count": 4,
+    "model_ms": 13332.22,
+    "prompt": "CNN receptive field, what's with the orange dots?",
+    "retrieval_ms": 118.02,
+    "candidates": [
+      {
+        "path": "versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf",
+        "page": 8
+      },
+      {
+        "path": "versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf",
+        "page": 25
+      },
+      {
+        "path": "versions/2026/theory/cnn/slides/cnn.pdf",
+        "page": 8
+      },
+      {
+        "path": "versions/2026/theory/cnn/slides/cnn.pdf",
+        "page": 25
+      }
+    ]
+  }
+}

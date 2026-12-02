@@ -1,0 +1,130 @@
+{
+  "reviewer": "Codex, visual inspection of source pages",
+  "source_artifact": "study-acac6470-1ab6-4dfc-8a19-7b09d0a8518d.html",
+  "source_sha256": "450bbc8e7f670239df2d8beb419c27fa4bcc35da5dc5e505b1f14d32aa5500e2",
+  "reviewed_artifact": "neural-networks-reviewed.html",
+  "reviewed_sha256": "27cd45289936ca4300cb56bf859474704707c098e4cda19d4a2b485435707cc4",
+  "edits": [
+    {
+      "source": "versions/2026/theory/mlp/slides/mlp.pdf",
+      "page": 6,
+      "original_box": [
+        220,
+        257,
+        783,
+        731
+      ],
+      "reviewed_box": [
+        210,
+        238,
+        934,
+        749
+      ],
+      "reason": "Include the complete equation with the final bias term and the layer diagram."
+    },
+    {
+      "source": "versions/2026/theory/mlp/teaching-guide/mlp-guide.pdf",
+      "page": 6,
+      "original_box": [
+        89,
+        285,
+        914,
+        508
+      ],
+      "reviewed_box": [
+        76,
+        275,
+        987,
+        530
+      ],
+      "reason": "Include complete guide lines describing nonlinearity."
+    },
+    {
+      "source": "versions/2026/theory/cnn/slides/cnn.pdf",
+      "page": 5,
+      "original_box": [
+        29,
+        5,
+        935,
+        996
+      ],
+      "reviewed_box": [
+        24,
+        4,
+        973,
+        997
+      ],
+      "reason": "Keep the full stacked-filter diagram and include the rightmost feature-map dimension labels."
+    },
+    {
+      "source": "versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf",
+      "page": 5,
+      "original_box": [
+        88,
+        68,
+        916,
+        580
+      ],
+      "reviewed_box": [
+        76,
+        188,
+        988,
+        338
+      ],
+      "reason": "Focus on the explanatory paragraph about the filter depth and feature maps; include full lines."
+    },
+    {
+      "source": "versions/2026/theory/rnn/teaching-guide/rnn-guide.pdf",
+      "page": 5,
+      "original_box": [
+        89,
+        145,
+        915,
+        461
+      ],
+      "reviewed_box": [
+        76,
+        193,
+        987,
+        425
+      ],
+      "original_text": "The guide explains that each step uses the current input and previous hidden state to produce a new hidden state and output; the hidden state carries information from the past. The slide’s unfolded view shows the same block repeated across time.",
+      "reviewed_text": "The guide explains that each step uses the current input and previous hidden state to produce a new hidden state and output; the hidden state carries information from the past.",
+      "reason": "Focus on the guide equations and weight sharing and include complete lines."
+    },
+    {
+      "source": "versions/2026/theory/transformer/slides/transformer.pdf",
+      "page": 23,
+      "original_box": [
+        54,
+        0,
+        908,
+        963
+      ],
+      "reviewed_box": [
+        85,
+        26,
+        891,
+        754
+      ],
+      "reason": "Include the top encoder block and its connection to encoder-decoder attention."
+    },
+    {
+      "source": "versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf",
+      "page": 11,
+      "original_box": [
+        88,
+        129,
+        914,
+        496
+      ],
+      "reviewed_box": [
+        76,
+        190,
+        987,
+        491
+      ],
+      "reason": "Include full lines about Q, K and V, including the encoder-decoder comparison."
+    }
+  ]
+}

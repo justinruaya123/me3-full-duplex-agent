@@ -1,0 +1,160 @@
+//! One local control session. Audio and inference adapters never own an output lease.
+mod presentation;
+
+use serde_json::{json, Value};
+use std::collections::VecDeque;
+
+#[derive(Default)]
+pub struct Session {
+    revision: u64,
+    active: bool,
+    epoch: Option<u64>,
+    last_epoch: Option<u64>,
+    utterance: Option<String>,
+    final_text: Option<String>,
+    question: String,
+    first_segment: Option<Value>,
+    pending_delivery: Option<String>,
+    history: VecDeque<(String, String)>,
+}
+
+const TURN_CHARS: usize = 4000;
+const HISTORY_TURNS: usize = 6;
+pub const FRAME_BYTES: usize = 131_072;
+
+fn field<'a>(event: &'a Value, name: &str, max: usize) -> Result<&'a str, &'static str> {
+    event[name]
+        .as_str()
+        .filter(|s| !s.trim().is_empty() && s.chars().count() <= max)
+        .ok_or("invalid or missing event field")
+}
+
+impl Session {
+    fn revoke(&mut self) {
+        self.active = false;
+        self.epoch = None;
+        self.pending_delivery = None;
+        self.first_segment = None;
+    }
+
+    fn remember(&mut self, text: String) {
+        if self.history.len() >= HISTORY_TURNS {
+            self.history.pop_front();
+        }
+        self.history.push_back((self.question.clone(), text));
+    }
+
+    fn turn(&mut self, text: &str, epoch: Option<u64>) -> Result<Value, &'static str> {
+        self.revoke();
+        self.utterance = None;
+        self.final_text = None;
+        self.revision = self
+            .revision
+            .checked_add(1)
+            .ok_or("session revision exhausted")?;
+        self.epoch = epoch;
+        self.active = true;
+        self.question = text.trim().to_owned();
+        Ok(
+            json!({"op":"answer","revision":self.revision,"epoch":self.epoch,"text":self.question,"history":self.history}),
+        )
+    }
+
+    pub fn handle(&mut self, e: Value) -> Result<Value, &'static str> {
+        let idle = json!({"op":"idle"});
+        match field(&e, "kind", 32)? {
+            "reset" => {
+                *self = Self {
+                    revision: self.revision,
+                    ..Self::default()
+                };
+            }
+            "revoke" => {
+                self.revoke();
+                self.utterance = None;
+                self.final_text = None;
+            }
+            "onset" => {
+                self.utterance = Some(field(&e, "id", 128)?.into());
+                self.final_text = None;
+            }
+            "partial" => {}
+            "discard" if self.utterance.as_deref() == e["id"].as_str() => {
+                self.utterance = None;
+                self.final_text = None;
+            }
+            "final" if self.utterance.as_deref() == Some(field(&e, "id", 128)?) => {
+                self.final_text = Some(field(&e, "text", TURN_CHARS)?.trim().into());
+            }
+            "commit" => {
+                let id = field(&e, "id", 128)?;
+                let text = field(&e, "text", TURN_CHARS)?.trim();
+                let epoch = e["epoch"].as_u64().ok_or("invalid playback epoch")?;
+                if self.utterance.as_deref() == Some(id)
+                    && self.final_text.as_deref() == Some(text)
+                    && self.last_epoch.is_none_or(|last| epoch > last)
+                {
+                    self.last_epoch = Some(epoch);
+                    return self.turn(text, Some(epoch));
+                }
+            }
+            "discard" | "final" => {}
+            "typed" => return self.turn(field(&e, "text", TURN_CHARS)?, None),
+            "played" if e["revision"].as_u64() == Some(self.revision) => {
+                if let Some(text) = self.pending_delivery.take() {
+                    self.remember(text);
+                }
+            }
+            "played" => {}
+            "segment" => {
+                if !self.active
+                    || self.epoch.is_none()
+                    || self.epoch != e["epoch"].as_u64()
+                    || Some(self.revision) != e["revision"].as_u64()
+                    || self.first_segment.is_some()
+                {
+                    return Ok(idle);
+                }
+                let segment = &e["segment"];
+                let record = json!({"sources": e["sources"], "presentation":{
+                    "kind":"answer","speech":[segment],"visuals":[],"terminal":true}});
+                let (text, _) = presentation::validate(&record)?;
+                if e["sources"].as_array().is_some_and(|s| !s.is_empty())
+                    && segment["evidence_ids"].as_array().is_none_or(Vec::is_empty)
+                {
+                    return Err("grounded speech requires a source");
+                }
+                self.first_segment = Some(segment.clone());
+                return Ok(
+                    json!({"op":"speak","epoch":self.epoch,"revision":self.revision,"audio":text}),
+                );
+            }
+            "result" => {
+                if !self.active || e["revision"].as_u64() != Some(self.revision) {
+                    return Ok(idle);
+                }
+                let (speech, visuals) = presentation::validate(&e)?;
+                let audio = if let Some(first) = &self.first_segment {
+                    if e["presentation"]["kind"] != "answer"
+                        || &e["presentation"]["speech"][0] != first
+                    {
+                        return Err("terminal speech differs from the released segment");
+                    }
+                    speech
+                        .strip_prefix(first["text"].as_str().unwrap_or("").trim())
+                        .ok_or("inconsistent first segment")?
+                        .trim_start()
+                } else {
+                    speech.as_str()
+                };
+                self.active = false;
+                self.pending_delivery = Some(speech.clone());
+                return Ok(
+                    json!({"op":"present","revision":self.revision,"epoch":self.epoch,"speech":speech,"audio":audio,"visuals":visuals}),
+                );
+            }
+            _ => return Err("unknown session event"),
+        }
+        Ok(idle)
+    }
+}

@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { Type } from "typebox";
+import registerBeemo from "./pi_beemo.mjs";
 import { registerGitHub } from "./pi_github.mjs";
 import { registerPrototype } from "./pi_prototype.mjs";
 import { voiceMode } from "./pi_voice_mode.mjs";
@@ -292,6 +293,7 @@ export default function me3(pi) {
       } catch (err) { message("ME3: " + err.message); }
     },
   });
+  registerBeemo(pi);
   pi.on("session_shutdown", async event => {
     input = turn = folder = voiceInput = context = undefined;
     bridge.resumeProfile = mode.resumeProfile;

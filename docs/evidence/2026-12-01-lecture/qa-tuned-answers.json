@@ -1,0 +1,118 @@
+{
+  "attention-cat": {
+    "status": "cited_answer",
+    "model_called": true,
+    "claims": [
+      {
+        "text": "“ITS has its strongest attention with the word CAT” because “the word ‘its’ only makes sense because of ‘cat.’” The model is meant to learn that dependency, not make a coincidental link.",
+        "id": "3a4c4ef861fa413494795a290840de20.7",
+        "path": "versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf",
+        "member": -1,
+        "sha256": "c8ad26cd2a8f391e89203db91b485a008c28de9a65001127df68aea0c05c1c92",
+        "page": 7,
+        "bbox": [
+          88,
+          213,
+          953,
+          468
+        ]
+      },
+      {
+        "text": "The diagram shows the strongest attention arrow from “its” to “cat”; arrow width represents attention.",
+        "id": "3a4c4ef861fa413494795a290840de20.41",
+        "path": "versions/2026/theory/transformer/slides/transformer.pdf",
+        "member": -1,
+        "sha256": "2c670f96b1687bbde8edb2bba9987203e2f721b4b4d70a2d4172334716685ba0",
+        "page": 7,
+        "bbox": [
+          265,
+          246,
+          343,
+          507
+        ]
+      }
+    ],
+    "evidence_count": 4,
+    "prepare_ms": 2417.0,
+    "image_count": 4,
+    "model_ms": 13460.04,
+    "prompt": "In attention, why does its point at cat?",
+    "retrieval_ms": 89.45,
+    "candidates": [
+      {
+        "path": "versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf",
+        "page": 7
+      },
+      {
+        "path": "versions/2026/theory/transformer/slides/transformer.pdf",
+        "page": 7
+      },
+      {
+        "path": "versions/2026/theory/transformer/teaching-guide/transformer-guide.pdf",
+        "page": 10
+      },
+      {
+        "path": "versions/2026/theory/transformer/slides/transformer.pdf",
+        "page": 15
+      }
+    ]
+  },
+  "cnn-orange": {
+    "status": "cited_answer",
+    "model_called": true,
+    "claims": [
+      {
+        "text": "The orange circles are the units that influence the selected top output unit: together, they make up that unit’s receptive field. The highlighted region gets wider in earlier layers as you go deeper.",
+        "id": "3a4c4ef861fa413494795a290840de20.74",
+        "path": "versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf",
+        "member": -1,
+        "sha256": "ad474dbe355432e839eda25453b09b5ae005d65b4899ae43b67dba22b02db8f8",
+        "page": 8,
+        "bbox": [
+          89,
+          208,
+          921,
+          546
+        ]
+      },
+      {
+        "text": "The diagram shows one highlighted output unit, three highlighted units in the layer below, and five in the bottom layer, illustrating the receptive field growing with depth.",
+        "id": "3a4c4ef861fa413494795a290840de20.115",
+        "path": "versions/2026/theory/cnn/slides/cnn.pdf",
+        "member": -1,
+        "sha256": "cea544ad2dfa22f85eaa58b359d25ad6a3dcc4c3e9830e80fb4d077a8e1c5f5b",
+        "page": 8,
+        "bbox": [
+          269,
+          134,
+          695,
+          564
+        ]
+      }
+    ],
+    "evidence_count": 4,
+    "prepare_ms": 2751.6,
+    "image_count": 4,
+    "model_ms": 30833.51,
+    "prompt": "CNN receptive field, what's with the orange dots?",
+    "retrieval_ms": 791.52,
+    "candidates": [
+      {
+        "path": "versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf",
+        "page": 8
+      },
+      {
+        "path": "versions/2026/theory/cnn/teaching-guide/cnn-guide.pdf",
+        "page": 25
+      },
+      {
+        "path": "versions/2026/theory/cnn/slides/cnn.pdf",
+        "page": 8
+      },
+      {
+        "path": "versions/2026/theory/cnn/slides/cnn.pdf",
+        "page": 25
+      }
+    ]
+  }
+}
