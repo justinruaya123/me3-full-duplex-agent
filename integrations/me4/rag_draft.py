@@ -1,12 +1,28 @@
 """Grounded draft admission. Source membership and semantic support are distinct."""
+from collections import Counter
+from decimal import Decimal, localcontext
 import json
 import re
 
 START = re.compile(r'^\s*\{\s*"decision"\s*:\s*')
 RECORDS = re.compile(r'\s*,\s*"records"\s*:\s*\[\s*')
-NUMBER = re.compile(r'(?<!\w)[+−-]?\d+(?:[.,]\d+)*(?:\s*(?:°[CF]|[kM]?Hz|mV|µs|ms|%))?', re.I)
-IDENTIFIER = re.compile(r'\b[A-Za-z][A-Za-z0-9]*[-_][A-Za-z0-9]*\d[A-Za-z0-9]*\b')
-NEGATION = re.compile(r"\b(?:not|never|cannot|without|only|unless)\b", re.I)
+QUALIFICATION = re.compile(
+    r"\b(?:no|not|never|cannot|without|only|if|when|unless|except|however|but|"
+    r"provided|assuming|below|above|less|greater|under|over|at least|at most|"
+    r"approximately|about|between|from|maximum|minimum bound)\b|[<>=≤≥≈~±]", re.I,
+)
+OCR_PREFIX = "The OCR reads: "
+# Derived speech is exactly "Calculated: X unit plus|minus Y unit equals Z unit."
+# Each signed decimal operand is a literal in an unqualified native source.
+DECIMAL = r"[+−-]?[0-9]{1,12}(?:\.[0-9]{1,6})?"
+UNIT = r"(?:mV|V|kPa|Pa|ms|µs|s|kg|g|mm|cm|m)"
+CALCULATION = re.compile(
+    rf"Calculated: ({DECIMAL}) ({UNIT}) (plus|minus) ({DECIMAL}) \2 equals "
+    rf"({DECIMAL}) \2\.?"
+)
+OPERAND = re.compile(
+    rf"(?<![\w.+−-])({DECIMAL}) ({UNIT})(?=[.,;!?)\n]|$)"
+)
 
 
 def first_record(wire):
@@ -27,9 +43,68 @@ def first_record(wire):
     return None
 
 
-def words(text):
-    text = re.sub(r"(?m)^[ |:\-]+$", "", text).replace("<", " less than ").replace(">", " greater than ")
-    return re.findall(r"[\w]+|[−+<>≤≥%°µ]", text.casefold().replace("−", " minus ").replace("-", " minus "))
+def _spoken_text(source):
+    rows = [re.sub(r"\s*\|\s*", ", ", line.strip(" |")) for line in source.splitlines()
+            if line.strip() and not ("|" in line and re.fullmatch(r"[\s|:-]+", line))]
+    text = " ".join(rows).replace("<", " less than ").replace(">", " greater than ")
+    return " ".join(text.split())
+
+
+def _native_text(source):
+    return source.get("provenance", "native") == "native" and source["text"].strip() not in {
+        "[Image]", "[Image-only page]",
+    }
+
+
+def _supported_excerpt(line, sources):
+    label = line.startswith(OCR_PREFIX)
+    clean = " ".join(line.removeprefix(OCR_PREFIX).split()).replace("−", "-").removesuffix(".")
+    if not clean:
+        return False
+    for cited in sources:
+        if label and cited.get("provenance") != "ocr":
+            return False
+        if not label and not _native_text(cited):
+            return False
+        source = _spoken_text(cited["text"]).replace("−", "-")
+        if clean == source.removesuffix("."):
+            continue
+        # A shorter excerpt starts and ends on whole sentences. Preserve
+        # qualifications and tables as complete spans. Each cited source must
+        # support the sentence independently; separate claims can be records.
+        if QUALIFICATION.search(source) or "|" in cited["text"]:
+            return False
+        if not re.search(r"(?:^|(?<=[.!?]) )" + re.escape(clean)
+                         + r"(?:[.]?(?=$)|[.](?= ))", source):
+            return False
+    return True
+
+
+def _calculated(line, sources):
+    expr = CALCULATION.fullmatch(line)
+    if not expr or len(sources) > 2:
+        return False
+    left, unit, op, right, result = expr.groups()
+    numbers = [n.replace("−", "-") for n in (left, right, result)]
+    a, b, c = map(Decimal, numbers)
+    with localcontext(prec=24):
+        if (a + b if op == "plus" else a - b) != c:
+            return False
+    occurrences = Counter()
+    for i, source in enumerate(sources):
+        if not _native_text(source) or QUALIFICATION.search(source["text"]):
+            return False
+        text = re.sub(r"([+−-])\s+(?=[0-9])", r"\1", source["text"])
+        for match in OPERAND.finditer(text):
+            if match[2] == unit:
+                occurrences[(i, match[1].replace("−", "-"))] += 1
+    # Two distinct source occurrences; each cited span must supply an operand.
+    for i in range(len(sources)):
+        j = len(sources) - i - 1
+        left_key, right_key = (i, numbers[0]), (j, numbers[1])
+        if occurrences[left_key] and occurrences[right_key] > int(left_key == right_key):
+            return True
+    return False
 
 
 def validate_claim(record, items):
@@ -43,40 +118,18 @@ def validate_claim(record, items):
         raise ValueError("Answer requires a supported claim")
     if set(speech["evidence_ids"]) != {s["source"] for s in sources}:
         raise ValueError("Grounded speech references differ from support")
-    evidence = " ".join(s["text"] for s in sources)
+    admissible = _calculated if record["claim_type"] == "derived" else _supported_excerpt
     for line in (speech["text"], speech.get("text_without_visual")):
-        if not line:
-            continue
-        def numbers(text):
-            return {n.replace("−","-").replace(" ","") for n in NUMBER.findall(text)}
-        if not numbers(line) <= numbers(evidence) or not set(IDENTIFIER.findall(line)) <= set(IDENTIFIER.findall(evidence)):
-            raise ValueError("Unsupported numerical value or identifier")
-        # Use a conservative policy for claims about quantities and conditions.
-        # Citation membership alone cannot detect inversions with the same numbers.
-        clean = line.removeprefix("The OCR reads: ")
-        if NEGATION.search(evidence) and not NEGATION.search(clean):
-            raise ValueError("Grounded claim omitted a source qualification")
-        proposed = words(clean)
-        supported = [words(s["text"]) for s in sources]
-        if NUMBER.search(clean) or NEGATION.search(evidence) or IDENTIFIER.search(clean):
-            phrase = " " + " ".join(proposed) + " "
-            if not any(phrase in " " + " ".join(row) + " " for row in supported):
-                raise ValueError("Unsupported numerical or conditional clause")
-        else:
-            vocabulary = {word for row in supported for word in row}
-            if set(proposed) - vocabulary - {"the","a","an","is","are","it","in","of","this","that","and","so"}:
-                raise ValueError("Unsupported claim vocabulary")
+        if line is not None and not admissible(line, sources):
+            raise ValueError("Unsupported source statement or calculation")
 
 
 def extractive(items):
     records = []
     for i, item in enumerate(items):
-        rows = [re.sub(r"\s*\|\s*", ", ", line.strip(" |")) for line in item["text"].splitlines()
-                if line.strip() and not re.fullmatch(r"[\s|:-]+", line)]
-        text = " ".join(" ".join(line.split()) for line in rows)
-        text = text.replace("<", " less than ").replace(">", " greater than ")
+        text = _spoken_text(item["text"])
         if item.get("provenance") == "ocr":
-            text = "The OCR reads: " + text
+            text = OCR_PREFIX + text
         if not text or len(text) > 3800:
             raise ValueError("Extractive evidence does not fit a speech segment")
         speech = {"text":text, "evidence_ids":[item["source"]],
