@@ -14,6 +14,39 @@ may serve Whisper/Kokoro inference, and the configured foreground/worker
 providers may serve their selected models. Jobs, orchestration, artifacts,
 MCP and action execution remain on the Pi; workers never own speech output.
 
+## Beemo local document worker on Pi 5
+
+The shared-device profile uses one foreground retrieval process, one replaceable
+pending request, one intake process, one OCR worker and sequential MiniLM
+inference with one intra-op thread and spinning disabled. The local retrieval
+budget is cumulative across queueing, search, optional refinement and final
+source checks. Defaults are 250 ms for text and 750 ms for visual turns. Record
+the actual board RAM, OS, cooling, power, media configuration and corpus hash.
+
+For a **Pi 5 / Cortex-A76 only** release build on a 64-bit board, use a
+separate target directory. Keep the ordinary portable release separately.
+
+```sh
+CARGO_TARGET_DIR=.local/bmod-target-pi5 RUSTFLAGS="-C target-cpu=cortex-a76" cargo build --locked --release -p bmod
+.venv-pi/bin/python beemo/setup.py --install-rag-model .local/files-model
+ME3_PYTHON=.venv-pi/bin/python .local/bmod-target-pi5/release/bmod doctor --rag
+.venv-pi/bin/python -m unittest tests.test_rag_cancellation_v1 tests.test_rag_config_v1 -v
+.venv-pi/bin/python -m benchmarks.voice_rag.cancellation --count 100 --output /tmp/beemo-rag-cancellation.json
+```
+
+The installation command uses the pinned upstream revision and checks file
+sizes and SHA-256 before publishing a new directory. Existing complete
+installations are checked locally. Doctor reports index compatibility for the
+configured source/cache. Run it after managed intake has published a complete
+generation. Its warmth result applies to the independent doctor process.
+
+Measure one and two ONNX threads against the same corpus and query set under
+simultaneous capture, synthesis and intake. Set `ME4_RAG_ONNX_THREADS=2` only
+for that comparison. Capture packet times, cancellation/reap times, load,
+peak RSS, temperature/throttling, underruns and acoustic onset over 30 minutes.
+The cancellation probe measures control-process revocation and replacement
+using a synthetic blocked child. Target-device measurements remain open.
+
 ## Pull main without discarding work
 
 The repository is

@@ -9,6 +9,8 @@ from contextlib import closing, contextmanager
 from itertools import islice
 from pathlib import Path
 
+from me3.rag_control import checkpoint
+
 IMAGE_SUFFIXES = {".png", ".jpeg", ".jpg"}
 VISUAL_SUFFIXES = IMAGE_SUFFIXES | {".pdf"}
 MAX_PAGES = 1024
@@ -61,6 +63,7 @@ def page_image(data):
 
 
 def pages(name, data, number=None):
+    checkpoint()
     if Path(name).suffix.lower() in IMAGE_SUFFIXES:
         if number not in (None, 1):
             raise ValueError("Invalid image page")
@@ -71,6 +74,7 @@ def pages(name, data, number=None):
         if number is not None and not 1 <= number <= len(doc):
             raise ValueError("Invalid PDF page")
         for n in range(1, len(doc) + 1) if number is None else (number,):
+            checkpoint()
             with closing(doc[n - 1]) as page:
                 yield n, page_text(page)
 
@@ -88,6 +92,7 @@ def checked_box(box):
 
 
 def pdf_image(data, number):
+    checkpoint()
     with document(data) as doc, closing(doc[number - 1]) as page:
         w, h = page.get_size()
         if not all(math.isfinite(v) and v > 0 for v in (w, h)):
@@ -137,6 +142,7 @@ def attachment(jpeg):
 
 def ocr_terms(name, data, number, native_text):
     """Recognize search terms. The original page supplies all visual evidence."""
+    checkpoint()
     try:
         timeout = int(os.environ.get("ME3_OCR_TIMEOUT_SECONDS", "30"))
         if not 1 <= timeout <= 300:
@@ -210,6 +216,7 @@ def recognize_pages(name, data, sections, workers):
                              initializer=_init_ocr_document, initargs=(name, data)) as pool:
         # Keep at most one task per worker in flight, including on a failed page.
         while batch := list(islice(pending, size)):
+            checkpoint()
             for (page, _), text in zip(batch, pool.map(_recognize_page, batch), strict=True):
                 results[page] = text
     return results

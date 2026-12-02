@@ -179,10 +179,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check-runtime", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--index-example", nargs=2, type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--install-rag-model", type=Path, metavar="DIRECTORY",
+                        help="install and verify the pinned local MiniLM model, then exit")
     parser.add_argument("--setup-only", action="store_true")
     parser.add_argument("--legacy", action="store_true", help="Launch the previous Pi terminal")
     parser.add_argument("--reindex", action="store_true")
     args = parser.parse_args()
+    if args.install_rag_model:
+        sys.path.insert(0, str(CLIENT))
+        from me3.rag_assets import install
+
+        install(args.install_rag_model)
+        print("Local MiniLM assets verified.")
+        return
     if args.check_runtime:
         return check_runtime()
     if args.index_example:

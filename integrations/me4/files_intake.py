@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 from contextlib import ExitStack
+from functools import lru_cache
 import gzip
 import hashlib
 import json
@@ -10,8 +11,11 @@ import os
 from pathlib import Path
 import sqlite3
 import stat
-import sys
+import time
 
+from integrations.me4.rag_execution import IntakePriority, RetrievalExecutor
+from me3.rag_config import RagConfig
+from me3.rag_control import checkpoint
 from me3.file_collection import _ocr_signature, build, open_collection
 from me3.file_parents import encoder_fingerprint
 from me3.file_sources import MAX_ENTRIES, Source, selected_path
@@ -21,6 +25,7 @@ LECTURE_OCR = Path(__file__).resolve().parents[2] / "beemo/assets/lecture-ocr.js
 PROJECT_COLLECTION_BYTES = 128 * 1024 * 1024
 
 
+@lru_cache(maxsize=1)
 def bundled_ocr():
     if not LECTURE_OCR.is_file():
         return None
@@ -36,6 +41,7 @@ def fingerprint(root, model, ocr):
     with ExitStack() as stack:
         source = Source(root, stack)
         while pending:
+            checkpoint()
             parts = pending.pop()
             with source.open_directory(parts) as fd, os.scandir(fd) as entries:
                 for entry in entries:
@@ -72,39 +78,43 @@ def refresh(root, cache, embedder, *, ocr=True, saved_ocr=None):
     return build(
         root, cache, ocr=ocr, saved_ocr=saved_ocr, embedder=embedder, fingerprint=signature,
         unchanged=lambda: fingerprint(root, encoding, extraction) == signature,
-        ocr_workers=4 if sys.platform == "darwin" else 1,
+        ocr_workers=RagConfig.from_env(os.environ).ocr_workers,
         collection_bytes=PROJECT_COLLECTION_BYTES,
     )
 
 
-async def watch(env, notify):
-    root = Path(env["ME4_FILES_DIR"])
-    cache = Path(env["ME3_LECTURE_CACHE"])
-    model_dir = Path(env["ME4_FILES_MODEL_DIR"])
+def refresh_managed(root, cache, model_dir):
+    root, cache = Path(root), Path(cache)
+    embedder = local_embedder(Path(model_dir))
+    report = refresh(root, cache, embedder, saved_ocr=bundled_ocr())
+    if report is None:
+        with open_collection(root, cache) as collection:
+            report = collection.status()
+    return {"ready": report["ready"], "skipped": report["skipped"]}
+
+
+async def watch(env, notify, *, priority=None):
+    priority = priority or IntakePriority()
+    worker = RetrievalExecutor(config=RagConfig.from_env(env))
+    priority.attach(worker)
     previous = None
-    saved_ocr = None
-    ocr_loaded = False
-    while True:
-        try:
-            embedder = await asyncio.to_thread(local_embedder, model_dir)
-            if not ocr_loaded:
-                saved_ocr = await asyncio.to_thread(bundled_ocr)
-                ocr_loaded = True
-            report = await asyncio.to_thread(refresh, root, cache, embedder, saved_ocr=saved_ocr)
-            if report:
+    try:
+        while True:
+            try:
+                report = await worker.run(
+                    "managed-intake", time.monotonic() + 3600, refresh_managed,
+                    str(env["ME4_FILES_DIR"]), str(env["ME3_LECTURE_CACHE"]),
+                    str(env["ME4_FILES_MODEL_DIR"]))
                 message = f"{report['ready']} files indexed. {report['skipped']} skipped."
-            elif previous is None or previous.startswith("Index refresh pending"):
-                with open_collection(root, cache) as collection:
-                    counts = collection.status()
-                message = f"{counts['ready']} files indexed. {counts['skipped']} skipped."
-            else:
-                message = previous
-        except (OSError, ImportError, RuntimeError, ValueError, sqlite3.Error) as error:
-            message = f"Index refresh pending. {type(error).__name__} in local file intake."
-        if message != previous:
-            previous = message
-            notify({"kind": "files_index", "message": message})
-        await asyncio.sleep(2)
+            except (OSError, ImportError, RuntimeError, ValueError, sqlite3.Error) as error:
+                message = f"Index refresh pending. {type(error).__name__} in local file intake."
+            if message != previous:
+                previous = message
+                notify({"kind": "files_index", "message": message})
+            await asyncio.sleep(2)
+    finally:
+        priority.attach(None)
+        await worker.close()
 
 
 def main():

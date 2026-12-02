@@ -48,5 +48,27 @@
       "sha256": "b441fe06e6d5c19e1f12282ad03ed4a41528b7ec4c9486ce410a3cad47c74f65",
       "method": "sorted relative path and file sha256 pairs serialized as compact JSON"
     }
+  },
+  "file_embeddings": {
+    "id": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "base_url": "https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2",
+    "license": "Apache-2.0 (upstream model card)",
+    "precision": "float32",
+    "configuration": "The pinned ONNX graph and tokenizer.json supply model and tokenizer configuration. Host settings are included in the encoder fingerprint.",
+    "files": [
+      {
+        "name": "model.onnx",
+        "path": "onnx/model.onnx",
+        "bytes": 90405214,
+        "sha256": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452"
+      },
+      {
+        "name": "tokenizer.json",
+        "path": "tokenizer.json",
+        "bytes": 466247,
+        "sha256": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037"
+      }
+    ]
   }
 }

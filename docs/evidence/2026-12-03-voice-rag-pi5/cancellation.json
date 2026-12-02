@@ -1,0 +1,423 @@
+{
+  "host": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "os_release": "25.5.0",
+    "python": "3.13.6"
+  },
+  "method": "Local stalled fixture in supervised process, one named-pipe entry signal per turn",
+  "endpoints": {
+    "revoke_us": "host revoke entry through old Future cancellation",
+    "replacement_ms": "same entry through reaped old process and reply from new process"
+  },
+  "observations": [
+    {
+      "revoke_us": 6.458,
+      "replacement_ms": 146.47
+    },
+    {
+      "revoke_us": 4.167,
+      "replacement_ms": 114.89225
+    },
+    {
+      "revoke_us": 2.542,
+      "replacement_ms": 117.257125
+    },
+    {
+      "revoke_us": 2.584,
+      "replacement_ms": 118.720167
+    },
+    {
+      "revoke_us": 2.667,
+      "replacement_ms": 114.533584
+    },
+    {
+      "revoke_us": 2.209,
+      "replacement_ms": 122.587167
+    },
+    {
+      "revoke_us": 3.167,
+      "replacement_ms": 115.861417
+    },
+    {
+      "revoke_us": 2.792,
+      "replacement_ms": 116.778292
+    },
+    {
+      "revoke_us": 2.75,
+      "replacement_ms": 134.338541
+    },
+    {
+      "revoke_us": 2.084,
+      "replacement_ms": 114.441167
+    },
+    {
+      "revoke_us": 2.667,
+      "replacement_ms": 111.237875
+    },
+    {
+      "revoke_us": 2.292,
+      "replacement_ms": 113.9315
+    },
+    {
+      "revoke_us": 2.875,
+      "replacement_ms": 115.391792
+    },
+    {
+      "revoke_us": 2.333,
+      "replacement_ms": 117.282333
+    },
+    {
+      "revoke_us": 2.125,
+      "replacement_ms": 117.432208
+    },
+    {
+      "revoke_us": 2.208,
+      "replacement_ms": 119.1985
+    },
+    {
+      "revoke_us": 2.917,
+      "replacement_ms": 122.962792
+    },
+    {
+      "revoke_us": 7.25,
+      "replacement_ms": 126.725084
+    },
+    {
+      "revoke_us": 2.333,
+      "replacement_ms": 114.957291
+    },
+    {
+      "revoke_us": 2.584,
+      "replacement_ms": 114.980834
+    },
+    {
+      "revoke_us": 3.042,
+      "replacement_ms": 115.220584
+    },
+    {
+      "revoke_us": 1.959,
+      "replacement_ms": 113.821584
+    },
+    {
+      "revoke_us": 3.166,
+      "replacement_ms": 121.488333
+    },
+    {
+      "revoke_us": 2.667,
+      "replacement_ms": 116.0295
+    },
+    {
+      "revoke_us": 2.583,
+      "replacement_ms": 116.133708
+    },
+    {
+      "revoke_us": 4.417,
+      "replacement_ms": 132.451625
+    },
+    {
+      "revoke_us": 2.084,
+      "replacement_ms": 113.959292
+    },
+    {
+      "revoke_us": 2.459,
+      "replacement_ms": 112.730584
+    },
+    {
+      "revoke_us": 3.167,
+      "replacement_ms": 113.929083
+    },
+    {
+      "revoke_us": 2.625,
+      "replacement_ms": 113.397708
+    },
+    {
+      "revoke_us": 2.25,
+      "replacement_ms": 122.378875
+    },
+    {
+      "revoke_us": 2.584,
+      "replacement_ms": 115.72875
+    },
+    {
+      "revoke_us": 2.416,
+      "replacement_ms": 115.125083
+    },
+    {
+      "revoke_us": 2.667,
+      "replacement_ms": 136.898292
+    },
+    {
+      "revoke_us": 2.333,
+      "replacement_ms": 115.484041
+    },
+    {
+      "revoke_us": 3.167,
+      "replacement_ms": 112.635375
+    },
+    {
+      "revoke_us": 2.625,
+      "replacement_ms": 113.091667
+    },
+    {
+      "revoke_us": 1.667,
+      "replacement_ms": 114.848834
+    },
+    {
+      "revoke_us": 2.541,
+      "replacement_ms": 120.100041
+    },
+    {
+      "revoke_us": 2.583,
+      "replacement_ms": 116.625333
+    },
+    {
+      "revoke_us": 2.166,
+      "replacement_ms": 116.209666
+    },
+    {
+      "revoke_us": 3.041,
+      "replacement_ms": 116.611291
+    },
+    {
+      "revoke_us": 2.083,
+      "replacement_ms": 125.972083
+    },
+    {
+      "revoke_us": 2.666,
+      "replacement_ms": 114.349958
+    },
+    {
+      "revoke_us": 3.042,
+      "replacement_ms": 115.946917
+    },
+    {
+      "revoke_us": 1.709,
+      "replacement_ms": 114.370917
+    },
+    {
+      "revoke_us": 3.042,
+      "replacement_ms": 116.371542
+    },
+    {
+      "revoke_us": 2.166,
+      "replacement_ms": 123.206583
+    },
+    {
+      "revoke_us": 2.542,
+      "replacement_ms": 114.713709
+    },
+    {
+      "revoke_us": 2.167,
+      "replacement_ms": 117.697875
+    },
+    {
+      "revoke_us": 2.375,
+      "replacement_ms": 116.894041
+    },
+    {
+      "revoke_us": 2.833,
+      "replacement_ms": 115.766791
+    },
+    {
+      "revoke_us": 2.75,
+      "replacement_ms": 121.767
+    },
+    {
+      "revoke_us": 1.959,
+      "replacement_ms": 116.925542
+    },
+    {
+      "revoke_us": 2.167,
+      "replacement_ms": 122.53025
+    },
+    {
+      "revoke_us": 1.916,
+      "replacement_ms": 117.68725
+    },
+    {
+      "revoke_us": 2.0,
+      "replacement_ms": 116.554208
+    },
+    {
+      "revoke_us": 2.167,
+      "replacement_ms": 120.027042
+    },
+    {
+      "revoke_us": 2.083,
+      "replacement_ms": 117.241333
+    },
+    {
+      "revoke_us": 2.709,
+      "replacement_ms": 121.590625
+    },
+    {
+      "revoke_us": 2.833,
+      "replacement_ms": 135.569541
+    },
+    {
+      "revoke_us": 2.459,
+      "replacement_ms": 122.607417
+    },
+    {
+      "revoke_us": 2.167,
+      "replacement_ms": 118.082125
+    },
+    {
+      "revoke_us": 2.041,
+      "replacement_ms": 122.808375
+    },
+    {
+      "revoke_us": 3.25,
+      "replacement_ms": 114.116542
+    },
+    {
+      "revoke_us": 2.583,
+      "replacement_ms": 118.986
+    },
+    {
+      "revoke_us": 2.875,
+      "replacement_ms": 113.491792
+    },
+    {
+      "revoke_us": 2.291,
+      "replacement_ms": 110.615666
+    },
+    {
+      "revoke_us": 2.917,
+      "replacement_ms": 114.215625
+    },
+    {
+      "revoke_us": 2.292,
+      "replacement_ms": 116.661208
+    },
+    {
+      "revoke_us": 1.875,
+      "replacement_ms": 113.567333
+    },
+    {
+      "revoke_us": 2.167,
+      "replacement_ms": 112.156292
+    },
+    {
+      "revoke_us": 3.042,
+      "replacement_ms": 115.025458
+    },
+    {
+      "revoke_us": 2.792,
+      "replacement_ms": 116.28425
+    },
+    {
+      "revoke_us": 2.083,
+      "replacement_ms": 118.961875
+    },
+    {
+      "revoke_us": 2.959,
+      "replacement_ms": 126.650125
+    },
+    {
+      "revoke_us": 3.375,
+      "replacement_ms": 117.818917
+    },
+    {
+      "revoke_us": 3.292,
+      "replacement_ms": 116.133084
+    },
+    {
+      "revoke_us": 1.959,
+      "replacement_ms": 116.639167
+    },
+    {
+      "revoke_us": 2.0,
+      "replacement_ms": 118.15025
+    },
+    {
+      "revoke_us": 2.958,
+      "replacement_ms": 118.452
+    },
+    {
+      "revoke_us": 2.375,
+      "replacement_ms": 116.540458
+    },
+    {
+      "revoke_us": 1.917,
+      "replacement_ms": 136.868209
+    },
+    {
+      "revoke_us": 3.0,
+      "replacement_ms": 112.335583
+    },
+    {
+      "revoke_us": 2.75,
+      "replacement_ms": 114.515209
+    },
+    {
+      "revoke_us": 2.459,
+      "replacement_ms": 114.919917
+    },
+    {
+      "revoke_us": 2.791,
+      "replacement_ms": 246.345291
+    },
+    {
+      "revoke_us": 1.958,
+      "replacement_ms": 124.16525
+    },
+    {
+      "revoke_us": 2.625,
+      "replacement_ms": 114.594666
+    },
+    {
+      "revoke_us": 2.708,
+      "replacement_ms": 118.560791
+    },
+    {
+      "revoke_us": 2.375,
+      "replacement_ms": 115.930958
+    },
+    {
+      "revoke_us": 2.875,
+      "replacement_ms": 115.527583
+    },
+    {
+      "revoke_us": 2.25,
+      "replacement_ms": 121.068666
+    },
+    {
+      "revoke_us": 2.375,
+      "replacement_ms": 117.026209
+    },
+    {
+      "revoke_us": 8.0,
+      "replacement_ms": 124.605791
+    },
+    {
+      "revoke_us": 2.459,
+      "replacement_ms": 149.887917
+    },
+    {
+      "revoke_us": 2.209,
+      "replacement_ms": 112.015459
+    },
+    {
+      "revoke_us": 2.25,
+      "replacement_ms": 115.287791
+    },
+    {
+      "revoke_us": 2.708,
+      "replacement_ms": 118.028875
+    },
+    {
+      "revoke_us": 2.083,
+      "replacement_ms": 114.608
+    }
+  ],
+  "count": 100,
+  "failures": 0,
+  "revoke_p95_us": 3.375,
+  "replacement_p95_ms": 135.569541,
+  "peak_pending": 1,
+  "worker_after_close": null,
+  "host_fd_before": 7,
+  "host_fd_after": 7
+}
