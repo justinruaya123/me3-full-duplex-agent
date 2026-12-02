@@ -32,7 +32,13 @@ CARGO_TARGET_DIR=.local/bmod-target-pi5 RUSTFLAGS="-C target-cpu=cortex-a76" car
 ME3_PYTHON=.venv-pi/bin/python .local/bmod-target-pi5/release/bmod doctor --rag
 .venv-pi/bin/python -m unittest tests.test_rag_cancellation_v1 tests.test_rag_config_v1 -v
 .venv-pi/bin/python -m benchmarks.voice_rag.cancellation --count 100 --output /tmp/beemo-rag-cancellation.json
+.venv-pi/bin/python -m benchmarks.voice_rag.qualification --profile pi5-30m --model .local/files-model --output /tmp/beemo-rag-pi5-30m.json
 ```
+
+The [concurrent qualification runner](../benchmarks/voice_rag/QUALIFICATION.md)
+records indexing, hybrid retrieval, paced digital PCM, per-process CPU/RSS,
+temperature and firmware throttling where available. Add a local hardware
+manifest for cooling, power, storage, audio and Hailo configuration.
 
 The installation command uses the pinned upstream revision and checks file
 sizes and SHA-256 before publishing a new directory. Existing complete
