@@ -69,6 +69,20 @@ class GroundedHostTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(frames[-1]["presentation"]["kind"], "clarification")
             self.assertEqual(frames[-1]["items"], [])
 
+    async def test_explicit_csv_in_root_precedes_configured_course_default(self):
+        from integrations.me4.rag_host import collect, legacy_intent
+        query = "Read the amber pressure in calibration.csv."
+        self.assertTrue(legacy_intent(query)["must_ground"])
+        default = self.source / "versions/2026/theory"
+        default.mkdir(parents=True)
+        (default / "other.md").write_text("The amber pressure is 178 kPa.")
+        (self.source / "calibration.csv").write_text("The amber pressure is 42 kPa.")
+        build(self.source, self.cache, ocr=False)
+        env = {**self.host.env, "ME4_FILES_DIR":str(self.source), "ME4_FILES_MODEL_DIR":"fixture"}
+        data = collect(legacy_intent(query), env, model_factory=lambda _: None)
+        self.assertEqual([item["file"] for item in data["items"]], ["calibration.csv"])
+        self.assertIn("42 kPa", data["items"][0]["text"])
+
     async def test_provider_stream_revalidates_after_first_record_and_source_edit(self):
         self.host.env["ME4_RAG_MODEL_EVIDENCE"] = "1"
         query = "According to my textbook, what does the amber solenoid measure?"

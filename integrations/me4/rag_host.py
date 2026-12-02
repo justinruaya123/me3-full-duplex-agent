@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from integrations.me4.project_context import evidence_branch, managed_evidence_requests
 from me3.file_collection import open_collection
+from me3.file_sources import SUFFIXES
 from me3.file_visual import attachment
 from me3.lecture_match import has_evidence
 from me3.lecture_view import branch
@@ -15,14 +16,14 @@ from me3.local_file_embeddings import local_embedder
 DOCUMENT = re.compile(r"\b(?:files?|documents?|slides?|textbooks?|chapters?|lectures?|diagrams?|figures?|sources?)\b", re.I)
 VISUAL = re.compile(r"\b(?:figures?|diagrams?|plots?|arrows?|colou?rs?|drawings?|pictured)\b", re.I)
 PAGE = re.compile(r"\bpage\s+(\d{1,5})\b", re.I)
-EXTENSION = r"(?:pdf|md|txt|png|jpe?g|pptx|docx|xlsx)"
+EXTENSION = "(?:" + "|".join(sorted(re.escape(s[1:]) for s in SUFFIXES | {".xlsx"})) + ")"
 FILE = re.compile(rf'["`]([^"`]+\.{EXTENSION})["`]|(?<![\w./])([\w./-]+\.{EXTENSION})\b', re.I)
 COURSE = re.compile(r"\b(?:CS|EE|AI|MATH)\s*[-_]?\s*\d{2,3}\b", re.I)
 
 
 def legacy_intent(text):
     return {"resolved_query": text.removeprefix("/files ").strip(),
-            "must_ground": bool(DOCUMENT.search(text) or text.startswith("/files ")),
+            "must_ground": bool(DOCUMENT.search(text) or FILE.search(text) or text.startswith("/files ")),
             "scope_hints": [], "required_roles": [], "anchors": [],
             "visual": bool(VISUAL.search(text)), "reason": None}
 
@@ -84,8 +85,9 @@ def collect(intent, env, *, model_factory=local_embedder):
         if not hints and managed:
             hints = ["courses/" + re.sub(r"[\s_-]", "", m[0].lower()) for m in COURSE.finditer(original)]
             hints.extend("versions/" + year for year in re.findall(r"\b20\d{2}\b", original))
+        names = list(dict.fromkeys(m[1] or m[2] for m in FILE.finditer(original)))
         try:
-            plans = resolve_scopes(c, original, hints, managed)
+            plans = [(original, None)] if names and not hints else resolve_scopes(c, original, hints, managed)
         except ValueError as exc:
             if str(exc).startswith("scope_unavailable:"):
                 return empty("scope_unavailable")
@@ -96,7 +98,6 @@ def collect(intent, env, *, model_factory=local_embedder):
             return empty("scope_unavailable")
         roles = intent["required_roles"]
         anchors = []
-        names = list(dict.fromkeys(m[1] or m[2] for m in FILE.finditer(original)))
         selected = []
         if names:
             available = [path for (path,) in c.db.execute("SELECT path FROM members WHERE issue=''")

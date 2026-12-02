@@ -196,3 +196,16 @@ fn committed_asr_keeps_the_final_transcript_whitespace_and_signed_quantity() {
         .unwrap();
     assert_eq!(event["intent"]["original"], final_text);
 }
+
+#[test]
+fn a_named_file_requires_evidence_and_supersedes_prior_focus() {
+    let mut s = setup();
+    present(&mut s);
+    for q in ["What about \"Lab limits.MD\"?", "Explain calibration.csv."] {
+        let t = turn(&mut s, q);
+        assert_eq!(t["intent"]["must_ground"], true);
+        assert!(t["intent"]["reason"].is_null());
+        assert_eq!(t["intent"]["scope_hints"], json!([]));
+        assert_eq!(t["intent"]["resolved_query"], q);
+    }
+}

@@ -86,7 +86,43 @@ impl Focus {
         ]
         .iter()
         .any(|p| lower.starts_with(p));
-        let follows = self.document_context && deictic && !new_topic;
+        let named_file = lower.split_whitespace().any(|word| {
+            let word = word.trim_matches(|c: char| !c.is_alphanumeric());
+            word.rsplit_once('.').is_some_and(|(stem, ext)| {
+                !stem.is_empty()
+                    && matches!(
+                        ext,
+                        "adoc"
+                            | "csv"
+                            | "docx"
+                            | "htm"
+                            | "html"
+                            | "ipynb"
+                            | "jpeg"
+                            | "jpg"
+                            | "json"
+                            | "jsonl"
+                            | "log"
+                            | "markdown"
+                            | "md"
+                            | "org"
+                            | "pdf"
+                            | "png"
+                            | "pptx"
+                            | "rst"
+                            | "tex"
+                            | "text"
+                            | "toml"
+                            | "tsv"
+                            | "txt"
+                            | "xlsx"
+                            | "xml"
+                            | "yaml"
+                            | "yml"
+                    )
+            })
+        });
+        let follows = self.document_context && deictic && !new_topic && !named_file;
         let document = has(&[
             "textbook",
             "textbooks",
@@ -119,7 +155,8 @@ impl Focus {
         ]);
         let names_collection = scopes.iter().any(|s| s.starts_with("courses/"))
             || (!scopes.is_empty() && has(&["version", "edition", "theory", "syllabus"]));
-        let grounded = !lower.starts_with("/lookup ") && (document || follows || names_collection);
+        let grounded = !lower.starts_with("/lookup ")
+            && (document || named_file || follows || names_collection);
         if !grounded {
             scopes.clear();
         }
