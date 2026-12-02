@@ -117,8 +117,9 @@ class AdapterTests(unittest.IsolatedAsyncioTestCase):
     async def test_personal_voice_turn_uses_pi_speech_without_incidental_lecture_evidence(self):
         spoken = "That sounds like a good place to pause."
         with (patch.object(backend, "worker"), patch.object(backend, "emit") as emit,
-              patch.object(backend, "evidence", return_value=([], [])) as evidence):
-            host = backend.Host({})
+              patch.object(backend.RetrievalExecutor, "run", new_callable=AsyncMock) as evidence):
+            evidence.return_value = backend.rag_host.empty("no_match")
+            host = backend.Host({"ME3_LECTURE_SOURCE":"fixture", "ME3_LECTURE_CACHE":"unused"})
             host._generate_json = AsyncMock(return_value={"reply": spoken})
             for text in ("I suppose our break is over.", "Oh, most of my relatives live overseas.",
                          "You know, most of my relatives live overseas."):
@@ -135,7 +136,7 @@ class AdapterTests(unittest.IsolatedAsyncioTestCase):
                          "My textbook calls it pooling. Why?", "Can you check my understanding?"):
                 evidence.reset_mock()
                 await host.answer({"revision": 6, "epoch": 4, "text": text, "history": []})
-                evidence.assert_called_once()
+                self.assertEqual(sum(c.args[2] is backend.rag_host.collect for c in evidence.call_args_list), 1)
 
     async def test_visual_fallback_restores_only_the_missing_spoken_field(self):
         presentation = backend.simple_speech("First.")
