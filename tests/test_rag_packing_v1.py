@@ -141,3 +141,43 @@ class PackingTests(unittest.TestCase):
             before = p.stage_ns['source_verification']
             verify_evidence(c, p.items, stage_ns=p.stage_ns)
             self.assertGreater(p.stage_ns['source_verification'], before)
+
+    def test_named_file_filters_before_both_rankings_and_needs_topical_body(self):
+        from integrations.me4.rag_retrieval import retrieve
+        from test_rag_token_budget_v1 import TokenFixture
+        model = TokenFixture()
+        self.put('office/payroll.txt', 'The pressure rating is 812 kPa.')
+        self.put('slides/lens.md', 'The prism center is red.')
+        build(self.root, self.cache, ocr=False, embedder=model)
+        with open_collection(self.root, self.cache) as c:
+            for encoder in (None, model):
+                with self.subTest(hybrid=encoder is not None):
+                    for question in ('According to lens.md, what is the pressure rating?',
+                                     'What does "slides/lens.md" say about payroll?'):
+                        self.assertFalse(retrieve(c, [(question, None)], embedder=encoder,
+                                                  filename='slides/lens.md').items)
+                    items = retrieve(c, [('What color is the prism in lens.md?', None)],
+                                     embedder=encoder, filename='slides/lens.md').items
+                    self.assertEqual([i['file'] for i in items], ['slides/lens.md'])
+                    self.assertFalse(retrieve(c, [('pressure', None)], embedder=encoder,
+                                              filename='missing.pdf').items)
+                    with self.assertRaisesRegex(ValueError, 'scope'):
+                        retrieve(c, [('pressure', None)], filename='slides/lens.md',
+                                 anchors=[c.candidates('pressure')[0]])
+
+    def test_explicit_file_comparison_reserves_each_filename_or_marks_insufficiency(self):
+        from integrations.me4.rag_retrieval import retrieve
+        self.put('files/first.md', 'Pressure is 19 kPa.')
+        self.put('files/second.md', 'Pressure is 22 kPa.')
+        self.put('files/unrelated.md', 'Remarks about geometry.')
+        self.put('files/outside.md', 'Pressure is 991 kPa.')
+        build(self.root, self.cache, ocr=False)
+        with open_collection(self.root, self.cache) as c:
+            files = ['files/first.md', 'files/second.md']
+            q = 'Compare pressure in first.md and second.md.'
+            packet = retrieve(c, [(q, 'files')], filenames=files)
+            self.assertEqual({i['file'] for i in packet.items}, set(files))
+            self.assertIsNone(packet.reason)
+            p = retrieve(c, [('Compare pressure in first.md and unrelated.md', 'files')],
+                         filenames=[files[0], 'files/unrelated.md'])
+            self.assertEqual(p.reason, 'missing_role')

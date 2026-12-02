@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field, replace
 import hashlib
 import itertools
+from pathlib import PurePosixPath
 import re
 import time
 
@@ -38,6 +39,7 @@ class Candidate:
     role: str
     lexical_rank: int | None = None
     dense_rank: int | None = None
+    path: str = ""
 
 
 def _scope(path, directory):
@@ -73,16 +75,24 @@ def _relevant(query, directory, body, filename):
     return bool(topics & text)
 
 
-def _candidates(c, request, encoder, timings):
+def _candidates(c, request, encoder, timings, filename, requested_files):
     query, directory, *expected = request
+    if filename:
+        # The document was selected by name. Its title is not supporting text
+        # for a question about the contents (or for a claim in another file).
+        names = {s for f in requested_files for s in (f, PurePosixPath(f).name)}
+        for name in sorted(names, key=len, reverse=True):
+            query = re.sub(re.escape(name), "", query, flags=re.I)
+        if not _topics(query, directory):
+            return []
     if directory == ".":
         directory = None
     if encoder is None:
         ranked = [(None, row[0], i, None) for i, row in enumerate(c._ranked_rows(
-            query, query, None, False, CANDIDATE_DEPTH, directory=directory,
+            query, query, filename, False, CANDIDATE_DEPTH, directory=directory,
         ), 1)]
     else:
-        ranked = candidate_children(c, query, embedder=encoder, directory=directory,
+        ranked = candidate_children(c, query, filename, embedder=encoder, directory=directory,
                                     vector_cache=DENSE_CACHE, single_query=True, stage_ns=timings)
     candidates = []
     for parent, child, lex, dense in ranked:
@@ -90,13 +100,15 @@ def _candidates(c, request, encoder, timings):
         row = c.span_location(c._ref(child))[0]
         path, page, body = row[2], row[3], row[6]
         extra = row[7]
-        if not _scope(path, directory) or not _relevant(query, directory, body + " " + extra, path):
+        if not _scope(path, directory) or (filename is not None and path != filename):
+            continue
+        if not _relevant(query, directory, body + " " + extra, "" if filename else path):
             continue
         # A directory can have an instructor-defined role; the caller assigned
         # it to this specific scoped search. Globally, infer from the source.
         role = expected[0] if expected and directory else _role(path)
         identity = (row[1], page if page else (parent or child))
-        candidates.append(Candidate(identity, c._ref(child), directory or ".", role, lex, dense))
+        candidates.append(Candidate(identity, c._ref(child), directory or ".", role, lex, dense, path))
     return candidates
 
 
@@ -213,9 +225,14 @@ def _item(hit, candidate, number):
 
 def retrieve(collection, requests, *, embedder=None, required_roles=(),
              visual_required=False, anchors=(), check=None, token_budget=TOKEN_BUDGET,
-             trace=False):
+             trace=False, filename=None, filenames=()):
     if not 1 <= len(requests) <= MAX_HITS or not 1 <= token_budget <= TOKEN_BUDGET:
         raise ValueError("Invalid retrieval plan or token budget")
+    if (filename is not None and filenames) or isinstance(filenames, str):
+        raise ValueError("Select named documents once")
+    requested_files = tuple(dict.fromkeys([filename] if filename is not None else filenames))
+    if len(requested_files) > MAX_HITS:
+        raise ValueError("Select up to four named documents")
     collection.current()
     metrics = dict.fromkeys(("query_embedding", "candidate_search", "anchored_read",
                              "source_verification"), 0) if trace else {}
@@ -228,23 +245,28 @@ def retrieve(collection, requests, *, embedder=None, required_roles=(),
                 raise ValueError("Too many anchors")
             row = collection.span_location(ref)[0]
             scoped = next((r for r in requests if _scope(row[2], r[1])), None)
-            if scoped is None:
+            if scoped is None or (requested_files and row[2] not in requested_files):
                 raise ValueError("Anchor outside permitted scope")
             ranked.append(Candidate((row[1], row[3] or row[0]), ref,
-                                    scoped[1] or ".", _role(row[2])))
+                                    scoped[1] or ".", _role(row[2]), path=row[2]))
     else:
         queries = []
         for request in requests:
             query_branches(request[0])  # Validate query byte limit.
-            if len(requests) == 1:
+            if len(requests) == 1 and not requested_files:
                 queries.extend((part, *request[1:]) for part in query_branches(request[0]))
             else:
                 queries.append(request)
         lists = []
-        for request in queries:
+        branches = [(request, f) for request in queries for f in (requested_files or (None,))
+                    if f is None or _scope(f, request[1])]
+        if len(branches) > MAX_HITS:
+            raise ValueError("Named documents and scopes exceed the subquery budget")
+        for request, f in branches:
             if check:
                 check()
-            lists.append(_candidates(collection, request, embedder, metrics if trace else None))
+            lists.append(_candidates(collection, request, embedder, metrics if trace else None,
+                                     f, requested_files))
         ranked = [item for row in itertools.zip_longest(*lists) for item in row if item][:64]
     if trace:
         now = time.monotonic_ns()
@@ -263,6 +285,10 @@ def retrieve(collection, requests, *, embedder=None, required_roles=(),
     visual = next((c for c in ranked if collection.span_location(c.ref)[0][3]), None)
     if visual_required and visual:
         ordered.append(visual)
+    for path in requested_files:
+        match = next((c for c in ranked if c.path == path), None)
+        if match is not None:
+            ordered.append(match)
     for role in required_roles:
         match = next((c for c in ranked if c.role == role), None)
         if match is not None:
@@ -294,9 +320,10 @@ def retrieve(collection, requests, *, embedder=None, required_roles=(),
                 or len(refs) + len(selected) > MAX_HITS):
             reason = "budget_exhausted"
             continue
-        if not texts or (candidate.role, texts[0]) in excerpts:
+        identity = (candidate.path if requested_files else "", candidate.role, texts[0] if texts else "")
+        if not texts or identity in excerpts:
             continue
-        excerpts.add((candidate.role, texts[0]))
+        excerpts.add(identity)
         selected.extend((r, candidate) for r in refs)
         selected_refs.update(refs)
         size += amount
@@ -312,8 +339,11 @@ def retrieve(collection, requests, *, embedder=None, required_roles=(),
              enumerate(zip(verified, selected, strict=True), 1)]
     collection.current()
     missing = [r for r in required_roles if not any(i["role"] == r for i in items)]
-    return PackedEvidence(items, missing, tokens, collection.generation,
-                          reason if missing or not items else None, metrics)
+    if len(requested_files) > 1 and set(requested_files) - {i["file"] for i in items}:
+        reason = reason or "missing_role"
+    elif not missing and items:
+        reason = None
+    return PackedEvidence(items, missing, tokens, collection.generation, reason, metrics)
 
 
 def verify_evidence(collection, items, *, directories=None, check=None, stage_ns=None):
