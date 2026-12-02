@@ -591,6 +591,8 @@ class Host:
             "unsupported_claim": "I could not verify the proposed answer against the passage.",
             "provider_unavailable": "The configured foreground is unavailable.",
         }
+        if self.delivery_trace and self.delivery_trace[0]["revision"] == revision:
+            self.delivery_trace[1].abstention(reason if reason in messages else "unsupported_claim")
         text = messages.get(reason, "Which source should I use?")
         if research:
             text += " For a deeper review, use /task with the source and question."
@@ -609,6 +611,7 @@ class Host:
         for attempt in range(2):
             items = data["items"]
             packet = rag_host.make_packet(key, intent, data)
+            trace.packet(packet, configured_provider=remote_allowed)
             labels = [item["source"] for item in items]
 
             async def admission(records, *, terminal=False):
@@ -698,6 +701,8 @@ class Host:
             except ValueError:
                 self.abstain(rev, "unsupported_claim", public_visuals)
                 return
+            if first is None:
+                trace.mark("first_grounded_record")
             speech = [record["speech"] for record in records]
             presentation = {"kind":"answer", "terminal":True, "speech":speech, "visuals":[*draft["visuals"], *public_visuals]}
             trace.mark("presentation_ready")

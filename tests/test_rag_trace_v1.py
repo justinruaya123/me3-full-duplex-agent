@@ -38,3 +38,19 @@ class TraceTests(unittest.IsolatedAsyncioTestCase):
             await worker.run(key, time.monotonic()+4, warm_model, "/no-such-synthetic-model")
         self.assertEqual(received[0][0], key)
         self.assertGreater(received[0][1], 0)
+
+    async def test_packet_trace_keeps_only_opaque_support_ids_and_outcome(self):
+        from integrations.me4.rag_trace import TurnTrace
+        sink = io.StringIO()
+        trace = TurnTrace(sink, "session", "private owner", 3, None)
+        trace.packet({
+            "packet_id":"a"*32, "generation":"b"*32, "query_scope_fingerprint":"c"*64,
+            "items":[{"source_id":"private-name.md", "source_digest":"d"*64, "span_ids":["e"*64]}],
+        }, configured_provider=False)
+        trace.abstention("no_match")
+        data = sink.getvalue()
+        self.assertNotIn("private", data)
+        self.assertIn("e"*64, data)
+        rows = [json.loads(line) for line in data.splitlines()]
+        self.assertEqual(rows[0]["inference"], "local_extractive")
+        self.assertEqual(rows[-1]["reason"], "no_match")
