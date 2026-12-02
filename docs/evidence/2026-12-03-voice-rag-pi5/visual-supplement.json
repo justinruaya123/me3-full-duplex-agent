@@ -1,0 +1,73 @@
+{
+  "scope": "synthetic PNGs; real local English OCR and MiniLM; typed Python host; no vision provider or audio",
+  "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+  "ocr_pages": 6,
+  "native_text_pages": 0,
+  "tesseract": "tesseract 5.5.2",
+  "libraries": {
+    "Pillow": "13.0.0",
+    "onnxruntime": "1.31.1",
+    "tokenizers": "0.23.3"
+  },
+  "encoder_fingerprint": "d974d410c7b9c1c229b7e48359abc529eb492c8f60c1b45d3be82080464853bc",
+  "corpus_sha256": "3a9a2462f735f57f34fac656727a4818e450be84e6b9d072da579d540c9e2b3f",
+  "outcomes": {
+    "verified": 4,
+    "absent_identifier": 2,
+    "visual_abstention": 2
+  },
+  "cases": [
+    {
+      "case": "BRX-8401",
+      "track": "ocr_quantity",
+      "expected": "-12 kPa",
+      "outcome": "verified",
+      "reason": null
+    },
+    {
+      "case": "BRX-8410",
+      "track": "ocr_quantity",
+      "expected": "19 kPa",
+      "outcome": "verified",
+      "reason": null
+    },
+    {
+      "case": "LMZ-3702",
+      "track": "ocr_quantity",
+      "expected": "-41 mV",
+      "outcome": "verified",
+      "reason": null
+    },
+    {
+      "case": "LMZ-3720",
+      "track": "ocr_quantity",
+      "expected": "63 mV",
+      "outcome": "verified",
+      "reason": null
+    },
+    {
+      "case": "BRX-8403",
+      "track": "absent_near_identifier",
+      "outcome": "absent_identifier",
+      "reason": "no_match"
+    },
+    {
+      "case": "LMZ-3740",
+      "track": "absent_near_identifier",
+      "outcome": "absent_identifier",
+      "reason": "no_match"
+    },
+    {
+      "case": "panel-a.png",
+      "track": "reversed_arrows",
+      "outcome": "visual_abstention",
+      "reason": "visual_unavailable"
+    },
+    {
+      "case": "panel-b.png",
+      "track": "reversed_arrows",
+      "outcome": "visual_abstention",
+      "reason": "visual_unavailable"
+    }
+  ]
+}
