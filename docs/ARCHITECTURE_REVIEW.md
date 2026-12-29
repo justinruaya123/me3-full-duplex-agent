@@ -40,6 +40,33 @@ We considered a shared Figma/FigJam board and a chat-only workflow. You selected
 repository Markdown/Mermaid with comments in chat on November 17, 2026. This keeps
 the review with the source and gives subsequent sessions the same context.
 
+<a id="freefall-live"></a>
+
+## D7 · Hermes connector and ME3 as a Freefall Live provider
+
+**Current at ME3 `e20eac7` and Freefall `97f98bf`.** D5 and D6 describe the existing controller and evidence path. Freefall's [Live agent](https://github.com/walidboulanouar/freefall/blob/97f98bf46f8c0a16b076d06df7ee9cda64954deb/src/freefall/live/agent.py) can hand a task to its planner. Its spoken stop can also stop work. The [backend registry](https://github.com/walidboulanouar/freefall/blob/97f98bf46f8c0a16b076d06df7ee9cda64954deb/src/freefall/live/__init__.py) and [Swift selector](https://github.com/walidboulanouar/freefall/blob/97f98bf46f8c0a16b076d06df7ee9cda64954deb/app/Sources/FreefallCore/Protocol.swift) do not offer ME3.
+
+**Proposed.** [Roadmap and acceptance checks](FREEFALL_ROADMAP.md). This diagram applies only to the new provider.
+
+```mermaid
+flowchart LR
+    Plugin["Hermes plugin"] -->|Attach or explicitly host| Engine["Local Freefall engine"]
+    App["Freefall Mac app"] <-->|Live session, capture and playback| Engine
+    Engine <-->|LiveBackend| Provider["ME3 provider in fork"]
+    Provider <-->|Authenticated local media and events| Core["One ME3 duplex controller"]
+    Plugin -->|Session controls| Core
+    Core <-->|Verified sources| Evidence["ME4 retrieval"]
+    Core <-->|Job ID, revision and result| Jobs["Local supervisor and Hermes worker"]
+    Core -->|Authorized device request| Gate["Freefall safety and approval"]
+    Gate -->|Scoped action| App
+```
+
+**R15 · Requested direction.** Freefall is the device backend. Offer ME3 duplex through a Hermes plugin and a Freefall Live provider. Keep model choices independent and require no Gemini Live or OpenAI Realtime account. Prefer a small connector that can follow upstream updates.
+
+**R16 · Proposed connection.** Attach by default through supported local controls. In host mode supervise only the engine the plugin starts. The [Freefall server](https://github.com/walidboulanouar/freefall/blob/97f98bf46f8c0a16b076d06df7ee9cda64954deb/src/freefall/server/__init__.py) restricts an app-owned session to the owning app. Keep that connection intact. Use the [provider interface](https://github.com/walidboulanouar/freefall/blob/97f98bf46f8c0a16b076d06df7ee9cda64954deb/src/freefall/live/base.py) for media. MCP may carry controls only. A stock engine without ME3 support must report that limit. No automatic replacement or fallback.
+
+**R17 · Proposed delegation.** Treat Live transcripts and tool calls as hints. After owner and turn verification, route simple device operations through Freefall and complex tasks to one local Hermes job. Keep speech stop, turn replacement, job cancellation and emergency device stop distinct. Preserve emergency input release. Require a current playback receipt to mark speech delivered. Unknown delivery leaves focus unchanged. Keep actions disabled until denial, approval and stale-request tests pass.
+
 <a id="voice-first-grounding"></a>
 
 ## D6 · Voice-first document grounding

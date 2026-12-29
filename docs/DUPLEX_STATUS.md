@@ -1,5 +1,9 @@
 # Implementation and qualification status
 
+## December 29 · Hermes and Freefall Live planning
+
+[Proposal D7](ARCHITECTURE_REVIEW.md#freefall-live) and the [roadmap](FREEFALL_ROADMAP.md) cover a shared ME3 provider and Hermes connector. The source comparison used ME3 main `e20eac7`, ME4 `90947a9` and Freefall `97f98bf`. No runtime behavior changed. The connector, provider, device actions and microphone path remain unqualified. Prior Beemo measurements apply only to the named baselines.
+
 ## December 3 · Voice-first RAG qualification
 
 Rust now binds document intent and delivery focus to the active owner and turn.

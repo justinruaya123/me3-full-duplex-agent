@@ -1,4 +1,8 @@
-# ME3: Pi-default full-duplex agent
+# ME3 / ME4 · Hermes and Freefall Live
+
+The next goal is to use ME3 as a voice provider in Freefall Live and connect Hermes for longer jobs. Follow the [roadmap](docs/FREEFALL_ROADMAP.md) and [architecture proposal D7](docs/ARCHITECTURE_REVIEW.md#freefall-live).
+
+**Planning stage.** The plugin and provider are pending. The instructions below run the existing Pi.dev and Beemo baseline.
 
 ## Mac Beemo
 
