@@ -23,6 +23,25 @@ Dates are planning estimates. Each milestone depends on the previous acceptance 
 | [Jan 18–22 · Work and actions](https://github.com/justinruaya123/me3-full-duplex-agent/milestone/3) | [#10 Delegate to Hermes](https://github.com/justinruaya123/me3-full-duplex-agent/issues/10) → [#11 Verify sources and actions](https://github.com/justinruaya123/me3-full-duplex-agent/issues/11) | One durable job, a cited follow-up and one approved test action. No duplicate dispatch or unapproved input. |
 | [Jan 25–29 · Mac preview](https://github.com/justinruaya123/me3-full-duplex-agent/milestone/4) | [#12 Measure the app](https://github.com/justinruaya123/me3-full-duplex-agent/issues/12) → [#13 Package and rehearse updates](https://github.com/justinruaya123/me3-full-duplex-agent/issues/13) | A clean install, an upstream compatibility check, measured limits and a tested rollback. |
 
+```mermaid
+gantt
+    title Proposed Mac preview · January 2027
+    dateFormat YYYY-MM-DD
+    axisFormat %b %d
+    section Connection
+    Hermes connector       :ff01, 2027-01-04, 5d
+    Freefall Live provider :ff02, 2027-01-04, 5d
+    section Voice
+    Model profiles         :ff03, 2027-01-11, 2d
+    Interruptible reply    :ff04, after ff03, 3d
+    section Work and actions
+    Hermes delegation      :ff05, 2027-01-18, 2d
+    Actions and evidence   :ff06, after ff05, 3d
+    section Mac preview
+    Mac measurements       :ff07, 2027-01-25, 3d
+    Update and rollback    :ff08, after ff07, 2d
+```
+
 ## Who does what
 
 | User intent | Proposed owner | Limits |
